@@ -1,16 +1,22 @@
-## Hi there 👋
+I'm an industrial engineer. I build [IE Showdown](https://ieshowdown.com), a free site for manufacturing technicians and engineers.
 
-<!--
-**EngineerSalcido/EngineerSalcido** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+**IE Showdown** has:
+- [Shop Floor Showdown](https://ieshowdown.com), a competitive IE trivia game
+- [Shop Floor Academy](https://ieshowdown.com/academy), 124 lessons
+- the [IE Showdown Podcast](https://ieshowdown.com/podcast)
+- a [line simulator](https://ieshowdown.com/sim/)
 
-Here are some ideas to get you started:
+I also built a math adventure game for my son, offline-first, with progress sync and no login.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+I build with Grok Bot agents and Grok Build.
+
+[X @EngineerSalcido](https://x.com/EngineerSalcido) · [LinkedIn](https://www.linkedin.com/in/arturo-salcido/)
+
+
+
+
+
+
+
+
+
