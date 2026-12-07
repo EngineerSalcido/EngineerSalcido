@@ -417,6 +417,7 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       renderer.xr.enabled = true;
+      renderer.setClearColor(0x0C0E11, 1);
       container.appendChild(renderer.domElement);
 
       var scene = new THREE.Scene();
@@ -554,6 +555,63 @@
         new THREE.MeshStandardMaterial({ color:0x2A2D33, emissive:0x8B5CF6, emissiveIntensity:0.7, roughness:0.5 }));
       hubPad.position.set(0, 0.05, 8); scene.add(hubPad);
       makeInteractive(hubPad, 'goto:hub');
+
+      /* ============ ALWAYS-VISIBLE VR FALLBACK (unlit) ============
+         Everything below uses MeshBasicMaterial / LineBasicMaterial, which
+         ignore lights, environment and tone exposure — so even if a
+         headset quirk darkens the lit scene, a VR session can never
+         present pure black: grid underfoot, a warm horizon band all
+         around, a glowing ring at the spawn pad, and a hub sign directly
+         in front of the spawn point (Tael's orb hovers beside it). */
+      (function buildVRFallback(){
+        var grid = new THREE.GridHelper(108, 54, 0xFF6E14, 0x4A4238);
+        grid.position.y = 0.02;
+        grid.material.transparent = true;
+        grid.material.opacity = 0.32;
+        grid.material.depthWrite = false;
+        scene.add(grid);
+
+        var bandC = canvasTexture(64, 256, function(ctx,w,h){
+          var gr = ctx.createLinearGradient(0,0,0,h);
+          gr.addColorStop(0.0, '#0C0E11');
+          gr.addColorStop(0.42, '#14161A');
+          gr.addColorStop(0.55, '#4A2408');
+          gr.addColorStop(0.62, '#B35A17');
+          gr.addColorStop(0.68, '#3A1E08');
+          gr.addColorStop(0.78, '#14161A');
+          gr.addColorStop(1.0, '#0C0E11');
+          ctx.fillStyle = gr; ctx.fillRect(0,0,w,h);
+        });
+        var band = new THREE.Mesh(
+          new THREE.CylinderGeometry(52, 52, 26, 40, 1, true),
+          new THREE.MeshBasicMaterial({ map: bandC.tex, side: THREE.BackSide, fog: false }));
+        band.position.y = 8;
+        scene.add(band);
+
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.05, 10, 48),
+          new THREE.MeshBasicMaterial({ color: 0xFF8C3A, fog: false }));
+        ring.rotation.x = Math.PI/2;
+        ring.position.set(0, 0.07, 8);
+        scene.add(ring);
+
+        var signC = canvasTexture(1024, 320, function(ctx,w,h){
+          ctx.fillStyle = '#14161A'; ctx.fillRect(0,0,w,h);
+          ctx.fillStyle = '#FF6E14'; ctx.fillRect(0,0,w,12); ctx.fillRect(0,h-12,w,12);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#FF6E14'; ctx.font = '600 44px "Barlow Condensed","Arial Narrow", sans-serif';
+          ctx.fillText('IE SHOWDOWN · XR HUB', w/2, 92);
+          ctx.fillStyle = '#F2EDE7'; ctx.font = '700 84px "Barlow Condensed","Arial Narrow", sans-serif';
+          ctx.fillText('YOU ARE ON THE FLOOR', w/2, 196);
+          ctx.fillStyle = '#CFC8BC'; ctx.font = '500 42px "Barlow","Helvetica Neue", sans-serif';
+          ctx.fillText('Look around — four glowing portals, four doors', w/2, 262);
+        });
+        var sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44),
+          new THREE.MeshBasicMaterial({ map: signC.tex, fog: false, side: THREE.DoubleSide }));
+        sign.position.set(0, 2.35, 7.2);
+        // No rotation: a plane's front face points +Z, toward the spawn
+        // point at z=14; DoubleSide keeps it readable from behind too.
+        scene.add(sign);
+      })();
 
       /* ================= QUIZ ARENA (north) ================= */
       var quizBoard = canvasTexture(1400, 800, function(){});
@@ -1128,38 +1186,90 @@
         return 'protocol: ' + location.protocol + ', secure context: ' + (window.isSecureContext ? 'yes' : 'no') +
           ', framed: ' + framed + ', WebXR: ' + (('xr' in navigator) ? 'present' : 'absent');
       }
-      async function enterVR(){
+      /* Session setup aligned with the working Castings build:
+         - Most capable configuration FIRST, plainest last, optionalFeatures
+           only (never requiredFeatures). The old plain-first order was the
+           black-screen bug: Quest grants a plain session immediately, but
+           with no local-floor granted, three.js's default local-floor
+           reference-space request fails inside setSession() and the session
+           presents a null pose — pure black in both eyes.
+         - Probe which reference space the granted session actually supports
+           and hand three.js exactly that type BEFORE setSession().
+         - On start, clear the camera's flat-mode eye offset when the space
+           is local-floor (the headset pose already carries eye height);
+           for local/viewer spaces keep the 1.6 m offset, since their origin
+           sits at the headset's start position. */
+      var vrBusy = false;
+      function startXRSession(session){
+        var types = ['local-floor', 'local', 'viewer'];
+        function probe(j){
+          if (j >= types.length) return Promise.resolve('viewer');
+          return session.requestReferenceSpace(types[j]).then(
+            function(){ return types[j]; },
+            function(){ return probe(j + 1); });
+        }
+        return probe(0).then(function(type){
+          renderer.xr.setReferenceSpaceType(type);
+          return renderer.xr.setSession(session).then(function(){ return type; });
+        }).then(function(type){
+          if (type === 'local-floor') camera.position.set(0, 0, 0);
+          else camera.position.set(0, 1.6, 0);
+          camera.rotation.set(0, 0, 0);
+        });
+      }
+      function enterVR(){
         banner.style.display = 'none';
-        if (!('xr' in navigator) || !navigator.xr){
+        if (!('xr' in navigator) || !navigator.xr || !navigator.xr.requestSession){
           showBanner('<b>No WebXR on this device/browser.</b> Open this page in the Quest browser to try VR — the flat preview works everywhere else. [Diagnostics — ' + diagnostics() + ']');
           return;
         }
-        var attempts = [
-          { label:'plain (no features)', opts: undefined },
-          { label:'optional local-floor', opts:{ optionalFeatures:['local-floor'] } },
-          { label:'optional local-floor + bounded-floor', opts:{ optionalFeatures:['local-floor','bounded-floor'] } },
-          { label:'required local-floor', opts:{ requiredFeatures:['local-floor'] } }
+        if (vrBusy || renderer.xr.isPresenting) return;
+        vrBusy = true;
+        var configs = [
+          { optionalFeatures:['local-floor','bounded-floor','hand-tracking'] },
+          { optionalFeatures:['local-floor','bounded-floor'] },
+          { optionalFeatures:['local-floor'] },
+          { optionalFeatures:['local'] },
+          {}
         ];
         var lastErr = null;
-        for (var i=0;i<attempts.length;i++){
-          try {
-            var session = attempts[i].opts === undefined
-              ? await navigator.xr.requestSession('immersive-vr')
-              : await navigator.xr.requestSession('immersive-vr', attempts[i].opts);
-            await renderer.xr.setSession(session);
-            document.getElementById('st-mode').textContent = 'VR';
-            document.getElementById('start').classList.add('hidden');
-            session.addEventListener('end', function(){ document.getElementById('st-mode').textContent = 'Flat'; });
-            return;
-          } catch(e){ lastErr = e; }
+        function errText(err){ return err ? ((err.name ? err.name + ': ' : '') + (err.message || String(err))) : 'unknown error'; }
+        function fail(err){
+          vrBusy = false;
+          var framed = false;
+          try { framed = window.self !== window.top; } catch(e){ framed = true; }
+          showBanner('<b>Could not start VR.</b> Exact error: ' + errText(err) + '.' +
+            (framed ? ' This page is running inside a frame (like the Muse Library), which does not pass VR permission into the frame — VR can\u2019t start here no matter the settings. It needs this page open as a top-level HTTPS page.' : '') +
+            ' [Diagnostics — ' + diagnostics() + ']');
         }
-        var framed = false;
-        try { framed = window.self !== window.top; } catch(e){ framed = true; }
-        showBanner('<b>Could not start VR.</b> The headset refused every session setup, including the plainest one. Exact error: ' +
-          (lastErr ? (lastErr.name + ': ' + lastErr.message) : 'unknown') + '.' +
-          (framed ? ' This page is running inside a frame (like the Muse Library), which does not pass VR permission into the frame — VR can\u2019t start here no matter the settings. It needs this page open as a top-level HTTPS page.' : '') +
-          ' [Diagnostics — ' + diagnostics() + ']');
+        function attempt(i){
+          if (i >= configs.length){ fail(lastErr); return; }
+          navigator.xr.requestSession('immersive-vr', configs[i]).then(function(session){
+            startXRSession(session).then(function(){
+              vrBusy = false;
+              document.getElementById('st-mode').textContent = 'VR';
+              document.getElementById('start').classList.add('hidden');
+            }, function(err){
+              try { session.end(); } catch(e){}
+              fail(err);
+            });
+          }, function(err){
+            lastErr = err;
+            // Only a configuration refusal falls through to the simpler
+            // config; a denial or gesture error stops immediately.
+            if (err && err.name === 'NotSupportedError') attempt(i + 1);
+            else fail(err);
+          });
+        }
+        attempt(0);
       }
+      renderer.xr.addEventListener('sessionend', function(){
+        // Restore the flat-mode eye: offset + drag-look orientation.
+        camera.position.set(0, 1.6, 0);
+        document.getElementById('st-mode').textContent = 'Flat';
+        vrBusy = false;
+        applyLook();
+      });
       document.getElementById('btn-vr').addEventListener('click', enterVR);
       document.getElementById('btn-enter-vr').addEventListener('click', enterVR);
       document.getElementById('btn-enter-flat').addEventListener('click', function(){
