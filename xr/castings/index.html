@@ -149,9 +149,9 @@
     <p>You're standing in the aisle of a high-pressure die-casting shop. Molten metal,
        a two-thousand-ton press, a robot, quench steam — walk the line, watch the cycle,
        then run the shift and answer the andon.</p>
-    <div class="ctl">Drag to look around · Tap a station to walk there · In the Quest browser, tap <b>Enter VR</b>.<br/>
-    Seated is fine — every stop is a teleport, no walking needed.<br/>
-    If Enter VR is refused inside the Library frame, tap <b>Open VR page</b> — VR needs this page open as its own top-level page.</div>
+    <div class="ctl"><b>On this screen:</b> Drag to look around · Tap a glowing station pad or a station button to teleport there · Use the bottom dock for Start Shift, Tour and Andon.<br/>
+    <b>In VR (Quest):</b> Point a controller ray at a large labeled station pad/board or at the floating <b>Control Panel</b> and pull the trigger (or pinch) to teleport and push buttons. Thumbstick left/right = snap-turn 30°, push forward = teleport step forward. No controllers? Look at a pad or button and hold your gaze on it for about a second — it will select itself. The Control Panel (Start Shift · Answer Andon · Next Station + all stations) floats beside you at every stop.<br/>
+    Seated is fine — every stop is a teleport, no walking needed. If Enter VR is refused inside the Library frame, tap <b>Open VR page</b> — VR needs this page open as its own top-level page.</div>
     <div class="go">
       <button id="btnEnter">Step onto the floor</button>
       <button id="btnStartVR">Enter VR</button>
@@ -934,6 +934,8 @@ function flyTo(name,instant){
   dragYaw=0; dragPitch=0;
   tael.userData.target=new THREE.Vector3(v.tael[0],v.tael[1],v.tael[2]);
   taelSay(v.line);
+  if(typeof positionVRPanel==='function') positionVRPanel();
+  if(typeof refreshVRPanel==='function') refreshVRPanel();
 }
 var tourOn=false, tourTimer=0, tourOrder=['furnace','dcm','robot','trim','quench','inspect','overview'], tourIdx=0;
 document.querySelectorAll('#stationRow button').forEach(function(b){
@@ -951,27 +953,146 @@ window.addEventListener('pointermove',function(e){
 });
 window.addEventListener('pointerup',function(){ dragging=false; });
 
-/* click / tap picking in preview: teleport pads + andon board */
+/* click / tap picking + VR picking: teleport pads, boards, panel, andon */
 var raycaster=new THREE.Raycaster(), pointerV=new THREE.Vector2();
-var pads=[];
+var pads=[]; var interactiveVR=[];   // every raycast target that works in VR + flat preview
+var PAD_LABELS={furnace:'1 · MELT FURNACE',dcm:'2 · DIE-CAST',robot:'3 · ROBOT',trim:'4 · TRIM',quench:'5 · QUENCH',inspect:'6 · INSPECTION',overview:'OVERVIEW'};
+function padBoardTex(txt){
+  return canvasTex(512,128,function(g,w,h){
+    g.fillStyle='rgba(10,14,24,.94)'; g.fillRect(0,0,w,h);
+    g.fillStyle='#FF6E14'; g.fillRect(0,0,w,10); g.fillRect(0,h-10,w,10);
+    g.strokeStyle='rgba(242,237,231,.5)'; g.lineWidth=3; g.strokeRect(3,3,w-6,h-6);
+    g.fillStyle='#F2EDE7'; g.font='800 44px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(txt,w/2,h/2+6);
+    g.fillStyle='#ffb37a'; g.font='600 26px system-ui,sans-serif';
+    g.fillText('POINT + TRIGGER TO GO HERE',w/2,h/2+42);
+  });
+}
 Object.keys(VIEWS).forEach(function(name){
   var v=VIEWS[name];
-  var pad=new THREE.Mesh(new THREE.RingGeometry(0.42,0.6,28),
-    new THREE.MeshBasicMaterial({color:0xff6e14,transparent:true,opacity:0.85,side:THREE.DoubleSide}));
-  pad.rotation.x=-Math.PI/2; pad.position.set(v.pos[0],0.03,v.pos[2]);
-  pad.name='pad:'+name; scene.add(pad); pads.push(pad);
+  var grp=new THREE.Group(); grp.position.set(v.pos[0],0,v.pos[2]); scene.add(grp);
+  // large floor pad: outer ring + filled disc — easy controller target
+  var padMat=new THREE.MeshBasicMaterial({color:0xff6e14,transparent:true,opacity:0.9,side:THREE.DoubleSide});
+  var pad=new THREE.Mesh(new THREE.RingGeometry(0.78,1.08,36),padMat);
+  pad.rotation.x=-Math.PI/2; pad.position.y=0.04;
+  pad.name='pad:'+name; pad.userData={vrAction:'teleport',view:name,baseColor:0xff6e14,kind:'pad',baseOpacity:0.9};
+  grp.add(pad); pads.push(pad); interactiveVR.push(pad);
+  var discMat=new THREE.MeshBasicMaterial({color:0xff6e14,transparent:true,opacity:0.22,side:THREE.DoubleSide});
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(0.78,36),discMat);
+  disc.rotation.x=-Math.PI/2; disc.position.y=0.035;
+  disc.name='pad:'+name; disc.userData={vrAction:'teleport',view:name,baseColor:0xff6e14,kind:'pad',baseOpacity:0.22};
+  grp.add(disc); pads.push(disc); interactiveVR.push(disc);
+  // tall labeled board above the pad — readable and hittable from across the aisle
+  var board=new THREE.Mesh(new THREE.PlaneGeometry(2.3,0.58),
+    new THREE.MeshBasicMaterial({map:padBoardTex(PAD_LABELS[name]||name),side:THREE.DoubleSide,transparent:true}));
+  board.position.set(0,2.35,0); board.name='pad:'+name;
+  board.userData={vrAction:'teleport',view:name,baseColor:0xffffff,kind:'board'};
+  grp.add(board); interactiveVR.push(board);
+  var poleL=box(0.05,0.9,0.05,M.iron,-1.05,1.85,0,grp,false); poleL.castShadow=false;
+  var poleR=box(0.05,0.9,0.05,M.iron,1.05,1.85,0,grp,false); poleR.castShadow=false;
 });
+interactiveVR.push(andonMesh);
+andonMesh.userData={vrAction:'andon',baseColor:0xffffff,kind:'board'};
+function activateVRTarget(obj){
+  if(!obj) return;
+  var u=obj.userData||{};
+  if(u.vrAction==='teleport'&&u.view){ stopTour(); flyTo(u.view); blip(660); return; }
+  if(u.vrAction==='andon'||obj.name==='andonBoard'){ if(andonState==='alert') respondAndon(); return; }
+  if(u.vrAction==='panel'){ handlePanelAction(u.panelAction); return; }
+  if(obj.name&&obj.name.indexOf('pad:')===0){ stopTour(); flyTo(obj.name.slice(4)); }
+}
 renderer.domElement.addEventListener('click',function(e){
   if(renderer.xr.isPresenting) return;
   pointerV.set((e.clientX/window.innerWidth)*2-1,-(e.clientY/window.innerHeight)*2+1);
   raycaster.setFromCamera(pointerV,camera);
-  var hits=raycaster.intersectObjects(pads.concat([andonMesh]),false);
-  if(hits.length){
-    var n=hits[0].object.name;
-    if(n==='andonBoard'){ if(andonState==='alert') respondAndon(); }
-    else { stopTour(); flyTo(n.slice(4)); }
-  }
+  var hits=raycaster.intersectObjects(interactiveVR,false);
+  if(hits.length) activateVRTarget(hits[0].object);
 });
+
+/* ============================================================ VR control panel (works inside the headset) */
+var vrPanel=new THREE.Group(); scene.add(vrPanel);
+var vrPanelBtns={};
+function panelBtnTex(label,bg,fg){
+  return canvasTex(512,132,function(g,w,h){
+    g.fillStyle=bg; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(242,237,231,.65)'; g.lineWidth=4; g.strokeRect(3,3,w-6,h-6);
+    g.fillStyle=fg||'#F2EDE7'; g.font='800 40px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(label,w/2,h/2+14);
+  });
+}
+function makePanelButton(id,label,bg,fg,x,y,w){
+  var tex=panelBtnTex(label,bg,fg);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w||1.18,0.30),
+    new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true}));
+  m.position.set(x,y,0.02);
+  m.userData={vrAction:'panel',panelAction:id,baseColor:0xffffff,kind:'panelBtn',label:label,bg:bg,fg:fg,tex:tex};
+  m.name='panel:'+id;
+  vrPanel.add(m); interactiveVR.push(m); vrPanelBtns[id]=m;
+  return m;
+}
+(function buildVRPanel(){
+  var bg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.05),
+    new THREE.MeshBasicMaterial({color:0x0a0f1c,transparent:true,opacity:0.94,side:THREE.DoubleSide}));
+  vrPanel.add(bg);
+  var frame=new THREE.Mesh(new THREE.PlaneGeometry(2.64,0.09),
+    new THREE.MeshBasicMaterial({color:0xff6e14,side:THREE.DoubleSide}));
+  frame.position.set(0,1.03,0.01); vrPanel.add(frame);
+  var title=new THREE.Mesh(new THREE.PlaneGeometry(2.3,0.30),
+    new THREE.MeshBasicMaterial({map:panelBtnTex('CONTROL PANEL','#14161A','#FFB37A'),transparent:true,side:THREE.DoubleSide}));
+  title.position.set(0,0.82,0.02); vrPanel.add(title);
+  makePanelButton('go:furnace','FURNACE','#232a3d',null,-0.62,0.50);
+  makePanelButton('go:dcm','DIE-CAST','#232a3d',null,0.62,0.50);
+  makePanelButton('go:robot','ROBOT','#232a3d',null,-0.62,0.16);
+  makePanelButton('go:trim','TRIM','#232a3d',null,0.62,0.16);
+  makePanelButton('go:quench','QUENCH','#232a3d',null,-0.62,-0.18);
+  makePanelButton('go:inspect','INSPECTION','#232a3d',null,0.62,-0.18);
+  makePanelButton('start','▶ START SHIFT','#FF6E14','#14161A',-0.62,-0.54);
+  makePanelButton('andon','⚠ ANDON','#5a1616',null,0.62,-0.54);
+  makePanelButton('next','NEXT STATION →','#2f4f6e',null,-0.62,-0.86);
+  makePanelButton('go:overview','OVERVIEW','#232a3d',null,0.62,-0.86);
+  vrPanel.position.set(-21.6,1.45,0.6);
+  vrPanel.lookAt(-25,1.45,2.6);
+})();
+function refreshVRPanel(){
+  // Start button greys out while running / done; Andon button lights red only during an alert
+  try{
+    if(vrPanelBtns.start){
+      var s=vrPanelBtns.start, running=(typeof shift!=='undefined'&&(shift.running||shift.done));
+      s.material.map=panelBtnTex(running?(shift.done?'SHIFT DONE':'SHIFT RUNNING…'):'▶ START SHIFT',running?'#3a3f47':'#FF6E14',running?'#cdbfa9':'#14161A');
+      s.material.needsUpdate=true;
+    }
+    if(vrPanelBtns.andon){
+      var a=vrPanelBtns.andon, alert=(typeof andonState!=='undefined'&&andonState==='alert');
+      a.material.map=panelBtnTex(alert?'⚠ ANSWER ANDON!':'⚠ ANDON',alert?'#c22626':'#5a1616','#FFFFFF');
+      a.material.needsUpdate=true;
+    }
+  }catch(e){}
+}
+function positionVRPanel(){
+  try{
+    var v=VIEWS[curView]; if(!v||!vrPanel) return;
+    var px=v.pos[0], pz=v.pos[2];
+    var fx=v.look[0]-px, fz=v.look[2]-pz; var fl=Math.hypot(fx,fz)||1; fx/=fl; fz/=fl;
+    var rx=-fz, rz=fx; // right vector
+    // float to the right and slightly ahead of the visitor — in reach of a ray, out of the station view
+    vrPanel.position.set(px+rx*1.55+fx*0.55,1.42,pz+rz*1.55+fz*0.55);
+    vrPanel.lookAt(px,1.42,pz);
+  }catch(e){}
+}
+function handlePanelAction(action){
+  if(!action) return;
+  if(action.indexOf('go:')===0){ stopTour(); flyTo(action.slice(3)); blip(660); return; }
+  if(action==='next'){
+    var order=['furnace','dcm','robot','trim','quench','inspect','overview'];
+    var idx=order.indexOf(curView); flyTo(order[(idx+1)%order.length]); blip(700); return;
+  }
+  if(action==='start'){
+    var b=document.getElementById('btnShift');
+    if(b&&!b.disabled) b.click();
+    refreshVRPanel(); return;
+  }
+  if(action==='andon'){ if(andonState==='alert') respondAndon(); refreshVRPanel(); return; }
+}
 
 /* ============================================================ audio (synth, off by default) */
 var AC=null, masterGain=null, soundOn=false, clankTimer=null;
@@ -1049,7 +1170,7 @@ var btnShift=document.getElementById('btnShift'), btnAndon=document.getElementBy
 btnShift.addEventListener('click',function(){
   if(shift.running||shift.done) return;
   shift.running=true; shift.taktT=0;
-  btnShift.disabled=true; btnShift.textContent='Shift running…';
+  btnShift.disabled=true; btnShift.textContent='Shift running…'; refreshVRPanel();
   setMsg('Line is live. Parts flow — watch the queue at Trim.');
   taelSay('Shift\'s running. Takt is 12 seconds (example). I\'ll call the andon if the die-cast machine needs you.');
   blip(520);
@@ -1057,7 +1178,7 @@ btnShift.addEventListener('click',function(){
 function fireAndon(){
   andonState='alert'; drawAndon(); setStack('dcm','r');
   shift.andonCount++;
-  btnAndon.style.display='inline-block';
+  btnAndon.style.display='inline-block'; refreshVRPanel();
   setMsg('⚠ ANDON — die-cast machine held. Respond to restart the line.');
   taelSay('Andon! The die-cast machine is held — a bad shot, most likely. Tap the red andon board (or the Respond button) and we\'ll restart clean.');
   clank(0.2);
@@ -1065,14 +1186,14 @@ function fireAndon(){
 function respondAndon(){
   if(andonState!=='alert') return;
   andonState='clear'; drawAndon(); setStack('dcm','g');
-  btnAndon.style.display='none';
+  btnAndon.style.display='none'; refreshVRPanel();
   setMsg('Andon answered. Line restarting — nice catch.');
   taelSay('Answered and cleared. That pause cost us takt beats — that\'s the Decide step: stop, fix, restart. Flow\'s back.');
   blip(780);
 }
 btnAndon.addEventListener('click',respondAndon);
 function endShift(){
-  shift.running=false; shift.done=true;
+  shift.running=false; shift.done=true; refreshVRPanel();
   btnShift.textContent='Shift complete';
   var txt='Shipped '+shift.shipped+' of '+TARGET+' target · WIP at Trim peaked at '+shift.wipPeak+
     ' · Andons: '+shift.andonCount+' (answered). '+(shift.shipped>=TARGET?
@@ -1249,6 +1370,7 @@ function enterVR(){
 btnVR.addEventListener('click',enterVR);
 btnStartVR.addEventListener('click',enterVR);
 renderer.xr.addEventListener('sessionstart',function(){
+  controllersDetected=false; gazeTimer=0; gazeTarget=null;
   if(tael.userData.bubble) tael.userData.bubble.visible=true;
   /* Entering VR straight from the start card steps onto the floor too, so
      startVisible clears and the render loop runs at full rate in XR. */
@@ -1257,28 +1379,125 @@ renderer.xr.addEventListener('sessionstart',function(){
 renderer.xr.addEventListener('sessionend',function(){
   camera.position.set(0,1.7,0);
   if(tael.userData.bubble) tael.userData.bubble.visible=false;
+  if(gazeReticle) gazeReticle.visible=false;
+  vrControllers.forEach(function(r){ r.cursor.visible=false; });
   vrBusy=false; setVRButtons(false);
 });
-/* controller rays: select = teleport pad / andon */
+/* ---------- VR interaction: controller rays + hover + trigger/pinch, thumbstick, gaze dwell ---------- */
+var vrControllers=[], controllersDetected=false, hoveredSet={};
+var gazeReticle=null, gazeTarget=null, gazeTimer=0, snapCooldown=0;
+function setHover(obj,on){
+  if(!obj||!obj.material) return;
+  var u=obj.userData||{};
+  if(u.kind==='pad'){ obj.material.color.setHex(on?0x7dff9a:(u.baseColor||0xff6e14)); obj.material.opacity=on?1:(u.baseOpacity!=null?u.baseOpacity:0.9); }
+  else if(obj.material.color){ obj.material.color.setHex(on?0xffd9a0:0xffffff); }
+}
+function clearHover(key){
+  if(hoveredSet[key]){ setHover(hoveredSet[key],false); hoveredSet[key]=null; }
+}
+function castFromObject(srcObj){
+  var m=new THREE.Matrix4().identity().extractRotation(srcObj.matrixWorld);
+  var rc=new THREE.Raycaster();
+  rc.ray.origin.setFromMatrixPosition(srcObj.matrixWorld);
+  rc.ray.direction.set(0,0,-1).applyMatrix4(m);
+  rc.far=30;
+  var hits=rc.intersectObjects(interactiveVR,false);
+  return hits.length?hits[0]:null;
+}
 function makeController(idx){
   var c=renderer.xr.getController(idx);
-  var geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-6)]);
-  var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xff8c3a,transparent:true,opacity:0.7}));
-  c.add(line); player.add(c);
+  var geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-9)]);
+  var lineMat=new THREE.LineBasicMaterial({color:0xff8c3a,transparent:true,opacity:0.9});
+  var line=new THREE.Line(geo,lineMat); line.name='ray'; c.add(line);
+  // bright cursor dot that rides to the hit point
+  var cursor=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,10),
+    new THREE.MeshBasicMaterial({color:0x7dff9a}));
+  cursor.visible=false; scene.add(cursor);
+  var rec={ctrl:c,line:line,lineMat:lineMat,cursor:cursor,hover:null,key:'ctrl'+idx};
+  c.addEventListener('connected',function(e){ controllersDetected=true; if(gazeReticle) gazeReticle.visible=false; });
+  c.addEventListener('disconnected',function(){ clearHover(rec.key); rec.hover=null; cursor.visible=false; });
   c.addEventListener('selectstart',function(){
-    var m=new THREE.Matrix4().identity().extractRotation(c.matrixWorld);
-    raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
-    raycaster.ray.direction.set(0,0,-1).applyMatrix4(m);
-    var hits=raycaster.intersectObjects(pads.concat([andonMesh]),false);
-    if(hits.length){
-      var n=hits[0].object.name;
-      if(n==='andonBoard'){ if(andonState==='alert') respondAndon(); }
-      else { stopTour(); flyTo(n.slice(4)); }
-    }
+    // trigger pull AND hand-tracking pinch both arrive here
+    var hit=castFromObject(c);
+    if(hit) activateVRTarget(hit.object);
   });
+  c.addEventListener('squeezestart',function(){
+    var hit=castFromObject(c);
+    if(hit) activateVRTarget(hit.object);
+  });
+  player.add(c); vrControllers.push(rec);
   return c;
 }
 makeController(0); makeController(1);
+/* gaze reticle: small ring fixed in view centre, only used when no controller is detected */
+(function buildGaze(){
+  var grp=new THREE.Group(); grp.position.set(0,0,-1.4);
+  var ring=new THREE.Mesh(new THREE.RingGeometry(0.022,0.03,24),
+    new THREE.MeshBasicMaterial({color:0xffb37a,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthTest:false}));
+  ring.renderOrder=999; grp.add(ring);
+  var prog=new THREE.Mesh(new THREE.RingGeometry(0.034,0.042,24),
+    new THREE.MeshBasicMaterial({color:0x7dff9a,transparent:true,opacity:0,side:THREE.DoubleSide,depthTest:false}));
+  prog.renderOrder=999; grp.add(prog); grp.userData.prog=prog;
+  grp.visible=false; camera.add(grp); gazeReticle=grp;
+})();
+function updateVRInteraction(dt){
+  if(!renderer.xr.isPresenting) return;
+  snapCooldown=Math.max(0,snapCooldown-dt);
+  var anyHover=false;
+  vrControllers.forEach(function(rec){
+    var hit=castFromObject(rec.ctrl);
+    if(hit){
+      anyHover=true;
+      if(rec.hover!==hit.object){ clearHover(rec.key); rec.hover=hit.object; hoveredSet[rec.key]=hit.object; setHover(hit.object,true); }
+      rec.cursor.visible=true; rec.cursor.position.copy(hit.point);
+      rec.lineMat.color.setHex(0x7dff9a); rec.lineMat.opacity=1;
+      // shorten the visible ray to the hit point
+      var d=rec.ctrl.worldToLocal(hit.point.clone());
+      rec.line.geometry.setFromPoints([new THREE.Vector3(0,0,0),d]);
+    }else{
+      if(rec.hover){ clearHover(rec.key); rec.hover=null; }
+      rec.cursor.visible=false; rec.lineMat.color.setHex(0xff8c3a); rec.lineMat.opacity=0.9;
+      rec.line.geometry.setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-9)]);
+    }
+  });
+  /* gaze-dwell fallback — only when no controller has ever connected this session */
+  if(!controllersDetected){
+    if(gazeReticle) gazeReticle.visible=true;
+    var rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0,0),camera); rc.far=30;
+    var hits=rc.intersectObjects(interactiveVR,false);
+    var target=hits.length?hits[0].object:null;
+    if(target!==gazeTarget){ gazeTarget=target; gazeTimer=0; clearHover('gaze'); if(target){ hoveredSet['gaze']=target; setHover(target,true); } }
+    if(target){
+      gazeTimer+=dt;
+      if(gazeReticle&&gazeReticle.userData.prog) gazeReticle.userData.prog.material.opacity=Math.min(0.95,gazeTimer/1.2);
+      if(gazeTimer>=1.2){ gazeTimer=0; activateVRTarget(target); }
+    }else if(gazeReticle&&gazeReticle.userData.prog){ gazeReticle.userData.prog.material.opacity=0; }
+  }else if(gazeReticle){ gazeReticle.visible=false; }
+  /* thumbstick: snap-turn (X) + discrete teleport step (Y) — instant moves only, never a glide */
+  try{
+    var session=renderer.xr.getSession();
+    if(session&&snapCooldown<=0){
+      for(var si2=0;si2<session.inputSources.length;si2++){
+        var src=session.inputSources[si2]; if(!src.gamepad) continue;
+        var ax=src.gamepad.axes||[];
+        var sx=(ax.length>2?ax[2]:ax[0])||0, sy=(ax.length>3?ax[3]:ax[1])||0;
+        if(Math.abs(sx)>0.72){
+          player.rotateY(sx>0? -Math.PI/6 : Math.PI/6); // snap 30°, no smooth rotation = no shake
+          snapCooldown=0.38; break;
+        }
+        if(sy<-0.72||sy>0.72){
+          var dir=new THREE.Vector3(); camera.getWorldDirection(dir); dir.y=0;
+          if(dir.lengthSq()>0.001){ dir.normalize().multiplyScalar(sy<-0.72?2.4:-2.4);
+            player.position.x=Math.max(-46,Math.min(46,player.position.x+dir.x));
+            player.position.z=Math.max(-1,Math.min(12,player.position.z+dir.z));
+            player.position.y=0;
+          }
+          snapCooldown=0.38; break;
+        }
+      }
+    }
+  }catch(e){}
+}
 
 /* ============================================================ start / enter */
 var startVisible=true;
@@ -1450,6 +1669,7 @@ function animate(){
       andonMesh.material.color.setScalar(Math.sin(t*6)>0?1:0.45);
     } else andonMesh.material.color.setScalar(1);
     updateParticles(dt,t);
+    updateVRInteraction(dt);
     if(renderSkip===1||frameNo%renderSkip===0) renderer.render(scene,camera);
   }catch(err){ showErr('Render: '+(err&&err.message||err)); }
 }
