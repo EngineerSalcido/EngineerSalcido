@@ -576,10 +576,44 @@
       var headR = cyl(0.09, 0.09, 1.0, M.steel, -9.62, 0.9, 0); headR.rotation.x = Math.PI / 2;
       var tailR = cyl(0.09, 0.09, 1.0, M.steel, 9.62, 0.9, 0); tailR.rotation.x = Math.PI / 2;
     })();
-    var beltParts = [];
+    /* Belt parts are three InstancedMeshes (flange / boss / bolt) so the
+       line can carry a genuinely packed upstream queue — 52 parts — for
+       three draw calls. Their positions are a pure function of the audio
+       clock (see updateFlow): a density map squeezes them together
+       before the bottleneck and stretches them out, starved, after it. */
+    var BELT_N = 52, beltState = [];
+    var beltDisc, beltBoss, beltBolt;
     (function buildBeltParts(){
-      for (var i = 0; i < 14; i++){
-        var p = makePart(0.9); p.position.y = 0.95; scene.add(p); beltParts.push(p);
+      beltDisc = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.099, 0.099, 0.032, 18), M.part, BELT_N);
+      beltBoss = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 0.063, 14), M.partD, BELT_N);
+      beltBolt = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 0.027, 0.144), M.partD, BELT_N);
+      [beltDisc, beltBoss, beltBolt].forEach(function(im){
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.castShadow = true; im.frustumCulled = false; scene.add(im);
+      });
+      for (var i = 0; i < BELT_N; i++) beltState.push({ x: -9.4, z: 0 });
+    })();
+    /* line-side flow lamps on the front channel rail: amber creeping
+       upstream, red stopped at the constraint, dim/starved downstream,
+       green continuous once the constraint breaks */
+    var FLOW_N = 36, flowLamps;
+    (function buildFlowLamps(){
+      flowLamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.17, 0.04, 0.02),
+        new THREE.MeshBasicMaterial({ color: 0xffffff }), FLOW_N);
+      flowLamps.frustumCulled = false;
+      var m4 = new THREE.Matrix4(), c = new THREE.Color(0x222222);
+      for (var i = 0; i < FLOW_N; i++){
+        m4.makeTranslation(-9.25 + i * 0.53, 1.0, 0.605);
+        flowLamps.setMatrixAt(i, m4); flowLamps.setColorAt(i, c);
+      }
+      scene.add(flowLamps);
+    })();
+    /* parts shuttling belt <-> pile: backing up into the heap while the
+       jam forms, draining back onto the belt while the fix lands */
+    var transferParts = [];
+    (function buildTransfer(){
+      for (var i = 0; i < 5; i++){
+        var p = makePart(0.9); p.visible = false; scene.add(p); transferParts.push(p);
       }
     })();
 
@@ -886,8 +920,59 @@
       }
     })();
     /* bottleneck tag over station 3, revealed at its beat */
-    var bnTag = labelPlane("BOTTLENECK", 1.9, { fs: 64, color: "#14161A", bg: "#FF6E14" });
-    bnTag.position.set(ST_X[2], 3.62, -1.85); bnTag.visible = false; scene.add(bnTag);
+    var bnTag = labelPlane("BOTTLENECK", 2.15, { fs: 64, color: "#14161A", bg: "#FF6E14" });
+    bnTag.position.set(ST_X[2], 3.68, -1.85); bnTag.visible = false; scene.add(bnTag);
+    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 3.1, { fs: 54, color: "#0e1a10", bg: "#53d769" });
+    flowTag.position.set(ST_X[2], 3.68, -1.85); flowTag.visible = false; scene.add(flowTag);
+    /* three-segment stack light on the bottleneck bench: red while it
+       constrains the line, amber mid-fix, green once it runs at takt */
+    var bnStack = {
+      r: new THREE.MeshStandardMaterial({ color: 0x1a0505, emissive: 0xff2a1a, emissiveIntensity: 0.08 }),
+      a: new THREE.MeshStandardMaterial({ color: 0x1a1005, emissive: 0xffa63d, emissiveIntensity: 0.08 }),
+      g: new THREE.MeshStandardMaterial({ color: 0x051a08, emissive: 0x53ff7a, emissiveIntensity: 0.08 })
+    };
+    (function buildStack(){
+      cyl(0.07, 0.09, 0.05, M.iron, 3.3, 0.99, -2.28);
+      cyl(0.022, 0.022, 1.62, M.iron, 3.3, 1.8, -2.28);
+      cyl(0.078, 0.078, 0.17, bnStack.g, 3.3, 2.32, -2.28);
+      cyl(0.078, 0.078, 0.17, bnStack.a, 3.3, 2.5, -2.28);
+      cyl(0.078, 0.078, 0.17, bnStack.r, 3.3, 2.68, -2.28);
+      cyl(0.085, 0.085, 0.035, M.iron, 3.3, 2.79, -2.28);
+    })();
+    /* hanging line counter over the conveyor: queue/WIP climbing while
+       output lags, then WIP draining as output pace picks up */
+    var flowPair = cnv(1024, 180), flowCtx = flowPair[1];
+    var flowTex = ctex(flowPair[0]), lastFlowKey = "";
+    function drawFlowBoard(wip, out, status, arrow){
+      var key = wip + "|" + out + "|" + status;
+      if (key === lastFlowKey) return;
+      lastFlowKey = key;
+      var x = flowCtx;
+      x.fillStyle = "#101216"; x.fillRect(0, 0, 1024, 180);
+      x.fillStyle = status === "FLOWING" ? "#53d769" : status === "FIXING" ? "#ffa63d" : "#FF6E14";
+      x.fillRect(0, 0, 1024, 12);
+      x.textBaseline = "middle";
+      x.fillStyle = "#9aa0a6"; x.font = "700 34px 'Avenir Next','Segoe UI',Arial,sans-serif"; x.textAlign = "left";
+      x.fillText("QUEUE / WIP", 36, 52);
+      x.fillText("OUTPUT", 392, 52);
+      x.fillStyle = "#F2EDE7"; x.font = "800 76px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(String(wip) + " " + arrow, 36, 128);
+      x.fillText(String(out) + " ↑", 392, 128);
+      x.fillStyle = status === "FLOWING" ? "#53d769" : status === "FIXING" ? "#ffa63d" : "#ff5a3c";
+      x.font = "800 54px 'Avenir Next','Segoe UI',Arial,sans-serif"; x.textAlign = "right";
+      x.fillText(status, 988, 104);
+      x.strokeStyle = "rgba(255,255,255,0.16)"; x.lineWidth = 3; x.strokeRect(2, 2, 1020, 176);
+      flowTex.needsUpdate = true;
+    }
+    (function buildFlowBoard(){
+      box(3.5, 0.68, 0.07, M.iron, -0.65, 3.38, 0.12);
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(3.38, 0.594),
+        new THREE.MeshBasicMaterial({ map: flowTex }));
+      p.position.set(-0.65, 3.38, 0.165); scene.add(p);
+      cyl(0.018, 0.018, 2.35, M.iron, -2.1, 4.9, 0.12);
+      cyl(0.018, 0.018, 2.35, M.iron, 0.8, 4.9, 0.12);
+      drawFlowBoard(58, 96, "CONSTRAINT", "↑");
+    })();
 
     /* ---------------- queue crates (before station 1) ---------------- */
     function makeCrate(x, y, z, filled){
@@ -1356,8 +1441,8 @@
         bx.fillStyle = ORG; bx.fillRect(210, 265, 500 * (0.909 + 0.091 * p), 52);
         bText(Math.round(60 + 6 * p) + " s", 760, 292, 56, INK, "left");
         bText("Shift output", 210, 400, 40, GRY, "left", 600);
-        bx.fillStyle = "#d8d2c4"; bx.fillRect(210, 435, 780, 52);
-        bx.fillStyle = INK; bx.fillRect(210, 435, 780 * ((480 - 44 * p) / 480), 52);
+        bx.fillStyle = "#d8d2c4"; bx.fillRect(210, 435, 520, 52);
+        bx.fillStyle = INK; bx.fillRect(210, 435, 520 * ((480 - 44 * p) / 480), 52);
         bText(Math.round(480 - 44 * p) + " parts", 760, 462, 56, INK, "left");
         bText(Math.round(44 * p) + " parts never made", 600, 590, 64, ORG);
         bText("…across one eight-hour shift.", 600, 665, 40, GRY, "center", 600);
@@ -1739,7 +1824,8 @@
     window.__opener = { state: 'loading', t: 0, paused: true, readyState: 0, hasPlayed: false, err: '',
       backend: 'element', source: '', duration: 0, canPlay: {},
       console: { hidden: false, pos: [0, 0.9, -1.32], dragging: false },
-      pile: { visible: 0, total: pileTotal, pokes: 0 } };
+      pile: { visible: 0, total: pileTotal, pokes: 0 },
+      flow: { jam: 0, wip: 0, output: 0, upstream: 0, downstream: 0, status: '' } };
     syncConsoleState();
 
     /* ---------------- source candidates ---------------- */
@@ -2278,16 +2364,151 @@
     var queueCounts = [18, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 10, 10, 10, 10];
     var queueFlat = [];
     queueCrates.forEach(function(c){ c.parts.forEach(function(p){ queueFlat.push(p); }); });
+    function pw(t, pts){
+      if (t <= pts[0][0]) return pts[0][1];
+      for (var i = 1; i < pts.length; i++){
+        if (t <= pts[i][0])
+          return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * smooth(pts[i - 1][0], pts[i][0], t);
+      }
+      return pts[pts.length - 1][1];
+    }
     function pileCount(bi, t){
-      /* counts of individual castings: a modest heap early, building
-         part by part through the flow/bottleneck beats, cleared after */
-      if (bi < 7) return 58;
-      if (bi === 7) return Math.round(58 + 138 * clamp01((t - BEATS[7].t) / beatSpan(7)));
-      if (bi === 8) return 214;
-      if (bi === 9) return Math.round(214 + 146 * clamp01((t - BEATS[9].t) / beatSpan(9)));
-      if (bi <= 12) return pileTotal;
-      if (bi === 13) return 262;
-      return 64;
+      /* counts of individual castings, continuous in t: a modest heap
+         early, building part by part through the flow / bottleneck /
+         bigger-pile beats to a full heap for the cost math, then
+         draining part by part through Measure·Find·Fix into the neat
+         station — never a sudden swap */
+      return Math.round(pw(t, [[0, 58], [37.04, 58], [42.48, 154], [48.24, 238],
+        [55.44, 330], [63.707, 360], [72.24, 150], [77.44, 52], [95.253, 44]]));
+    }
+    /* ---- the conveyor tells the bottleneck story ----
+       jam(t): 0 = balanced flow at takt, 1 = hard constraint. It is
+       already half-formed in the opening (buried vs. waiting), closes
+       fully across Watch-the-flow → Bottleneck, holds through the cost
+       math, then releases gradually across Measure·Find·Fix so the
+       neat station inherits a line that is already flowing. */
+    function jamAmount(t){
+      if (t < 37.04) return 0.5;
+      if (t < 48.24) return 0.5 + 0.5 * smooth(37.04, 48.24, t);
+      if (t < 65.8) return 1;
+      if (t < 75.5) return 1 - smooth(65.8, 75.5, t);
+      return 0;
+    }
+    function wipAt(t){
+      return Math.round(pw(t, [[0, 58], [37.04, 84], [48.24, 126], [63.707, 164],
+        [72.24, 86], [77.44, 44], [82.4, 40], [95.253, 40]]));
+    }
+    function outputAt(t){
+      return Math.round(pw(t, [[0, 96], [37.04, 132], [48.24, 143], [63.707, 158],
+        [72.24, 190], [77.44, 212], [82.4, 228], [95.253, 262]]));
+    }
+    /* belt travel U(t) = integral of line speed (slow while jammed,
+       takt pace once flowing), tabulated once so seeking stays exact */
+    var BELT_L = 18.8, travelTab = [];
+    (function buildTravel(){
+      var u = 0;
+      for (var t = 0; t <= DUR + 0.25; t += 0.25){
+        travelTab.push(u);
+        u += (0.5 - 0.22 * jamAmount(t + 0.125)) * 0.25;
+      }
+    })();
+    function beltTravel(t){
+      var f = Math.max(0, Math.min(travelTab.length - 1.001, t / 0.25));
+      var i = Math.floor(f);
+      return travelTab[i] + (travelTab[i + 1] - travelTab[i]) * (f - i);
+    }
+    /* density map: uniform flow coordinate u -> belt x. Jammed, most of
+       the line's parts are squeezed upstream of station 3 and creep
+       through the constraint zone (x 1.75–2.95) while downstream is
+       stretched starved-empty; flowing, the map is the identity and
+       parts run evenly spaced the whole length. */
+    function beltX(u, jam){
+      var bal = -9.4 + u, jx;
+      if (u < 14.2) jx = -9.4 + u * (11.15 / 14.2);
+      else if (u < 17.0) jx = 1.75 + (u - 14.2) * (1.2 / 2.8);
+      else jx = 2.95 + (u - 17.0) * (6.45 / 1.8);
+      return bal + (jx - bal) * jam;
+    }
+    var _fm4 = new THREE.Matrix4(), _fq = new THREE.Quaternion(), _fe = new THREE.Euler(),
+        _fp = new THREE.Vector3(), _fs = new THREE.Vector3(1, 1, 1), _fc = new THREE.Color();
+    function updateFlow(t, elapsed){
+      var jam = jamAmount(t), travel = beltTravel(t);
+      var upstream = 0, downstream = 0;
+      for (var i = 0; i < BELT_N; i++){
+        var u = (i * (BELT_L / BELT_N) + travel) % BELT_L;
+        var x = beltX(u, jam), z = (i % 2 ? 0.21 : -0.21);
+        beltState[i].x = x; beltState[i].z = z;
+        if (x < 1.75) upstream++; else if (x > 2.95) downstream++;
+        var ry = i * 0.7;
+        _fq.setFromEuler(_fe.set(0, ry, 0));
+        _fm4.compose(_fp.set(x, 0.966, z), _fq, _fs); beltDisc.setMatrixAt(i, _fm4);
+        _fm4.compose(_fp.set(x, 0.995, z), _fq, _fs); beltBoss.setMatrixAt(i, _fm4);
+        _fm4.compose(_fp.set(x + Math.cos(ry) * 0.081, 0.968, z - Math.sin(ry) * 0.081), _fq, _fs);
+        beltBolt.setMatrixAt(i, _fm4);
+      }
+      beltDisc.instanceMatrix.needsUpdate = true;
+      beltBoss.instanceMatrix.needsUpdate = true;
+      beltBolt.instanceMatrix.needsUpdate = true;
+      /* flow lamps */
+      for (var f = 0; f < FLOW_N; f++){
+        var fx = -9.25 + f * 0.53;
+        var greenPulse = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 3.4 - fx * 1.9)), 3);
+        var jr, jg, jb;
+        if (fx < 1.75){            /* amber, creeping toward the constraint */
+          var ap = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * 1.15 - fx * 1.9)), 3);
+          jr = 1.0 * ap; jg = 0.45 * ap; jb = 0.06 * ap;
+        } else if (fx <= 2.95){    /* red, stopped at the constraint */
+          var rp = 0.55 + 0.45 * Math.sin(elapsed * 4.5);
+          jr = rp; jg = 0.08 * rp; jb = 0.04 * rp;
+        } else {                   /* starved downstream: barely lit */
+          jr = 0.10; jg = 0.13; jb = 0.17;
+        }
+        _fc.setRGB(
+          jr * jam + 0.16 * greenPulse * (1 - jam),
+          jg * jam + 0.95 * greenPulse * (1 - jam),
+          jb * jam + 0.30 * greenPulse * (1 - jam));
+        flowLamps.setColorAt(f, _fc);
+      }
+      if (flowLamps.instanceColor) flowLamps.instanceColor.needsUpdate = true;
+      /* belt <-> pile transfer parts */
+      var backingUp = t > 37.04 && t < 55.44;
+      var draining = t > 63.707 && t < 77.44;
+      var pileTopY = 0.38 + 0.42 * (pileVisible / Math.max(1, pileTotal));
+      for (var k = 0; k < transferParts.length; k++){
+        var tp = transferParts[k];
+        tp.visible = backingUp || draining;
+        if (!tp.visible) continue;
+        var ph = (t * 0.42 + k / transferParts.length) % 1;
+        var from = backingUp ? [1.15, 1.0, 0.18] : [1.05, pileTopY, 1.05];
+        var to = backingUp ? [1.05, pileTopY, 1.05] : [1.5, 1.0, 0.1];
+        tp.position.set(
+          from[0] + (to[0] - from[0]) * ph,
+          from[1] + (to[1] - from[1]) * ph + Math.sin(ph * Math.PI) * 0.34,
+          from[2] + (to[2] - from[2]) * ph);
+        tp.rotation.y = k * 1.3 + ph * 2.2;
+        var sc = 0.35 + 0.65 * Math.sqrt(Math.sin(ph * Math.PI));
+        tp.scale.setScalar(sc);
+      }
+      /* stack light, tags, counter */
+      bnStack.r.emissiveIntensity = jam > 0.55 ? 1.7 + 0.7 * Math.sin(elapsed * 5) : 0.08 + jam * 0.5;
+      bnStack.a.emissiveIntensity = (jam > 0.2 && jam <= 0.75) ? 1.5 : 0.08;
+      bnStack.g.emissiveIntensity = jam < 0.35 ? 1.9 : 0.08;
+      bnTag.visible = t >= 37.04 && jam > 0.3;
+      bnTag.material.opacity = clamp01((jam - 0.3) / 0.35);
+      flowTag.visible = t > 63.707 && t < 82.4 && jam < 0.42;
+      flowTag.material.opacity = clamp01((0.42 - jam) / 0.3);
+      var status = t < 65.8 ? "CONSTRAINT" : jam > 0.18 ? "FIXING" : "FLOWING";
+      var wip = wipAt(t), out = outputAt(t);
+      drawFlowBoard(wip, out, status, t < 63.707 ? "↑" : t < 77.44 ? "↓" : "→");
+      if (window.__opener && window.__opener.flow){
+        window.__opener.flow.jam = Math.round(jam * 1000) / 1000;
+        window.__opener.flow.wip = wip;
+        window.__opener.flow.output = out;
+        window.__opener.flow.upstream = upstream;
+        window.__opener.flow.downstream = downstream;
+        window.__opener.flow.status = status;
+      }
+      return jam;
     }
     function applyState(t, elapsed){
       var bi = beatAt(t), local = t - BEATS[bi].t, span = beatSpan(bi);
@@ -2302,15 +2523,20 @@
       var qc = queueCounts[bi];
       for (var i = 0; i < queueFlat.length; i++) queueFlat[i].visible = i < qc;
       setPileVisible(pileCount(bi, t), elapsed);
-      /* station 3 = bottleneck from its beat on */
-      var glow = bi >= 8 ? (bi === 9 ? 0.85 + 0.5 * Math.sin(elapsed * 7) : 0.75) : 0.04;
+      /* the line itself: packed upstream, starved downstream, then the
+         constraint breaks and balanced flow takes over (updateFlow) */
+      var jam = updateFlow(t, elapsed);
+      var glow = jam > 0.55 ? 0.7 + 0.35 * Math.sin(elapsed * 7) : 0.04 + jam * 0.4;
+      stationGlow[2].emissive.setHex(jam > 0.35 ? 0xFF6E14 : 0x2fae4e);
       stationGlow[2].emissiveIntensity = glow;
       stationGlow[0].emissiveIntensity = bi === 9 ? (Math.sin(elapsed * 10) > 0 ? 0.5 : 0.05) : 0.04;
       stationGlow[1].emissiveIntensity = bi === 9 ? (Math.sin(elapsed * 10 + 2) > 0 ? 0.5 : 0.05) : 0.04;
       stationGlow[3].emissiveIntensity = 0.04;
-      stationLampMat[2].emissive.setHex(bi >= 8 ? 0xff2222 : 0x53ff7a);
-      stationLampMat[2].emissiveIntensity = bi >= 8 ? 1.8 : 1.4;
-      bnTag.visible = bi >= 8 && bi <= 13;
+      stationLampMat[2].emissive.setHex(jam > 0.55 ? 0xff2222 : jam > 0.18 ? 0xffa63d : 0x53ff7a);
+      stationLampMat[2].emissiveIntensity = jam > 0.55 ? 1.9 : 1.5;
+      /* station 4 waits, starved, while the constraint holds */
+      stationLampMat[3].emissive.setHex(jam > 0.55 ? 0xffa63d : 0x53ff7a);
+      stationLampMat[3].emissiveIntensity = jam > 0.55 ? 0.55 : 1.4;
       /* highlight frames — faint now; the warm light pool does the pointing */
       HL.queue.opacity = bi === 0 ? 0.5 : 0;
       HL.rack.opacity = bi === 1 ? 0.5 : 0;
@@ -2323,16 +2549,7 @@
         (bi === 7 || bi === 8) ? [1.05, 0.6] : bi === 14 ? [-8.8, 3.4] : null;
       if (glowAt){ hlGlow.visible = true; hlGlow.position.x = glowAt[0]; hlGlow.position.z = glowAt[1]; }
       else hlGlow.visible = false;
-      /* belt parts: pure function of t — jammed spacing before the bottleneck, even flow after the fix */
-      var speed = bi >= 14 ? 0.85 : 0.5;
-      for (var b = 0; b < beltParts.length; b++){
-        var phase = ((t * speed + b * 1.35) % 18.6);
-        var bx2 = -9.3 + phase;
-        if (bi < 14 && bx2 > 0.4 && bx2 < 2.1) bx2 = 0.4 - (bx2 - 0.4) * 0.12;   /* bunch at the bottleneck */
-        beltParts[b].position.x = bx2;
-        beltParts[b].position.z = (b % 2 ? 0.18 : -0.16);
-        beltParts[b].rotation.y = b * 0.7;
-      }
+      /* belt parts, flow lamps, stack light and counters: updateFlow above */
       /* stopwatch needle: one revolution per minute of film time */
       if (swNeedle) swNeedle.rotation.z = -((t % 60) / 60) * Math.PI * 2;
       /* captions */
