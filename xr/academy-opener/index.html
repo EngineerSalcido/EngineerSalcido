@@ -84,6 +84,8 @@
       <button id="btnBack" class="cbtn" type="button">−10s</button>
       <button id="btnFwd" class="cbtn" type="button">+10s</button>
       <input id="seek" type="range" min="0" max="95253" value="0" step="50" aria-label="Seek" />
+      <button id="btnConsoleHide" class="cbtn" type="button">Hide console</button>
+      <button id="btnConsoleReset" class="cbtn" type="button">Reset console</button>
       <button id="btnVR" class="cbtn" type="button">Enter VR</button>
       <button id="btnOpenVR" class="cbtn" type="button" style="display:none">Open VR page</button>
     </div>
@@ -96,7 +98,9 @@
           bottleneck, the stopwatch bench, and every diagram board change in sync with the voice — pause, seek,
           or restart and the whole room follows.</p>
         <p><strong>Move:</strong> tap a glowing floor pad — Queue, Bottleneck, Stopwatch, Neat Station — or aim a
-          controller ray (or your gaze) at the console buttons to play, pause, and skip.</p>
+          controller ray (or your gaze) at the console buttons to play, pause, and skip. Hold the trigger (or
+          squeeze) on the console's <strong>DRAG TO MOVE</strong> handle to place it where you want; <strong>HIDE</strong>
+          collapses it to a small SHOW tab, and RESET puts it back. Click the pile to nudge it.</p>
         <div class="row">
           <button id="btnStartPlay" class="cbtn primary" type="button">▶&nbsp; Play the opener</button>
           <button id="btnStartVR" class="cbtn" type="button">Enter VR</button>
@@ -602,6 +606,235 @@
     }
     var stationGlow = [];   /* emissive machine material per station */
     var stationLampMat = [];
+
+    /* ---- station detail kit: shared geometry/materials so the extra
+       housings, fasteners, hoses, sensors and tooling stay cheap on Quest.
+       Each station gets the common kit plus its own process tooling:
+       1 infeed/load, 2 assembly, 3 machining (the bottleneck), 4 inspect. */
+    var _unitBox = new THREE.BoxGeometry(1, 1, 1);
+    var _unitCyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 14);
+    var _unitCyl6 = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
+    var _unitSph = new THREE.SphereGeometry(0.5, 12, 9);
+    var DM = {
+      dark:  new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.62, metalness: 0.55 }),
+      mid:   new THREE.MeshStandardMaterial({ color: 0x565b62, roughness: 0.45, metalness: 0.8 }),
+      lite:  new THREE.MeshStandardMaterial({ color: 0xa7adb5, roughness: 0.32, metalness: 0.9 }),
+      blue:  new THREE.MeshStandardMaterial({ color: 0x2c4a66, roughness: 0.55, metalness: 0.3 }),
+      hoseB: new THREE.MeshStandardMaterial({ color: 0x1f4d73, roughness: 0.7, metalness: 0.05 }),
+      hoseK: new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.85, metalness: 0.05 }),
+      red:   new THREE.MeshStandardMaterial({ color: 0xb02318, roughness: 0.42, metalness: 0.15 }),
+      yel:   new THREE.MeshStandardMaterial({ color: 0xd9a514, roughness: 0.5, metalness: 0.1 }),
+      tape:  new THREE.MeshStandardMaterial({ color: 0xc75b12, roughness: 0.8, metalness: 0 }),
+      tapeW: new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: 0.85, metalness: 0 }),
+      guard: new THREE.MeshPhysicalMaterial({ color: 0xbdd3de, roughness: 0.12, metalness: 0,
+               transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
+      ledG:  new THREE.MeshStandardMaterial({ color: 0x0a140a, emissive: 0x53ff7a, emissiveIntensity: 1.5 }),
+      ledA:  new THREE.MeshStandardMaterial({ color: 0x140e04, emissive: 0xffa63d, emissiveIntensity: 0.85 }),
+      ledR:  new THREE.MeshStandardMaterial({ color: 0x140404, emissive: 0xff3322, emissiveIntensity: 1.3 }),
+      binB:  new THREE.MeshStandardMaterial({ color: 0x33566e, roughness: 0.75, metalness: 0.05 }),
+      binG:  new THREE.MeshStandardMaterial({ color: 0x4c554e, roughness: 0.75, metalness: 0.05 }),
+      paper: new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.92, metalness: 0 })
+    };
+    function dbox(g, w, h, d, mat, x, y, z, ry, rz, rx){
+      var m = new THREE.Mesh(_unitBox, mat);
+      m.scale.set(w, h, d); m.position.set(x, y, z);
+      m.rotation.set(rx || 0, ry || 0, rz || 0); g.add(m); return m;
+    }
+    function dcyl(g, r, h, mat, x, y, z, rx, rz, hex){
+      var m = new THREE.Mesh(hex ? _unitCyl6 : _unitCyl, mat);
+      m.scale.set(r * 2, h, r * 2); m.position.set(x, y, z);
+      m.rotation.set(rx || 0, 0, rz || 0); g.add(m); return m;
+    }
+    function dsph(g, r, mat, x, y, z){
+      var m = new THREE.Mesh(_unitSph, mat);
+      m.scale.setScalar(r * 2); m.position.set(x, y, z); g.add(m); return m;
+    }
+    function dhose(g, pts, r, mat){
+      var v = pts.map(function(p){ return new THREE.Vector3(p[0], p[1], p[2]); });
+      var m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), 20, r, 6), mat);
+      g.add(m); return m;
+    }
+    function plateTexture(name, sub){
+      var pair = cnv(320, 120), x = pair[1];
+      x.fillStyle = "#191b1f"; x.fillRect(0, 0, 320, 120);
+      x.fillStyle = "#FF6E14"; x.fillRect(0, 0, 320, 14);
+      x.fillStyle = "#F2EDE7"; x.font = "800 44px Arial"; x.textAlign = "center";
+      x.fillText(name, 160, 62);
+      x.fillStyle = "#9aa0a6"; x.font = "700 27px Arial";
+      x.fillText(sub, 160, 100);
+      x.strokeStyle = "rgba(255,255,255,0.25)"; x.lineWidth = 3; x.strokeRect(2, 2, 316, 116);
+      return ctex(pair[0]);
+    }
+    function stationDetail(s, g, x){
+      var names = [["INFEED", "LOAD · QUEUE"], ["ASSEMBLY", "FIT · FASTEN"],
+                   ["MACHINING", "CUT · FINISH"], ["INSPECT", "CHECK · PACK"]];
+      /* floor: operator-zone tape, corner ticks, oil stain, scuffed threshold */
+      dbox(g, 2.9, 0.012, 0.07, DM.tape, 0, 0.012, 1.28);
+      dbox(g, 0.07, 0.012, 1.35, DM.tape, -1.45, 0.012, 0.62);
+      dbox(g, 0.07, 0.012, 1.35, DM.tape, 1.45, 0.012, 0.62);
+      dbox(g, 2.9, 0.012, 0.05, DM.tapeW, 0, 0.011, 0.05);
+      var stain = new THREE.Mesh(new THREE.CircleGeometry(0.62, 22),
+        new THREE.MeshBasicMaterial({ color: 0x050506, transparent: true, opacity: 0.34, depthWrite: false }));
+      stain.rotation.x = -Math.PI / 2; stain.position.set(0.25, 0.014, 0.55);
+      stain.scale.set(1.35, 0.8, 1); stain.renderOrder = 1; g.add(stain);
+      /* bench: steel edge strip, drawer unit, leveler feet, under-shelf bin */
+      dbox(g, 2.62, 0.035, 0.03, DM.mid, 0, 0.9, 0.56);
+      dbox(g, 0.72, 0.72, 0.82, DM.dark, -0.82, 0.47, 0);
+      for (var dr = 0; dr < 3; dr++){
+        dbox(g, 0.64, 0.18, 0.025, DM.mid, -0.82, 0.68 - dr * 0.22, 0.425);
+        dcyl(g, 0.013, 0.3, DM.lite, -0.82, 0.68 - dr * 0.22, 0.45, 0, Math.PI / 2);
+      }
+      [[-1.18, 0.42], [1.18, 0.42], [-1.18, -0.42], [1.18, -0.42]].forEach(function(p){
+        dcyl(g, 0.028, 0.09, DM.lite, p[0], 0.06, p[1]);
+        dcyl(g, 0.065, 0.025, DM.dark, p[0], 0.014, p[1]);
+      });
+      dbox(g, 0.62, 0.3, 0.5, s % 2 ? DM.binG : DM.binB, 0.82, 0.24, 0.05);
+      dbox(g, 0.66, 0.045, 0.54, DM.dark, 0.82, 0.41, 0.05);
+      /* housing seams, side access panel + fasteners, door hinges + latch */
+      dbox(g, 0.018, 1.06, 0.02, DM.dark, -0.585, 1.6, 0.16);
+      dbox(g, 0.018, 1.06, 0.02, DM.dark, 0.585, 1.6, 0.16);
+      dbox(g, 0.02, 0.62, 0.5, DM.mid, -0.585, 1.72, -0.12);
+      [[1.46, -0.32], [1.46, 0.08], [1.98, -0.32], [1.98, 0.08]].forEach(function(p){
+        dcyl(g, 0.017, 0.025, DM.lite, -0.6, p[0], p[1], 0, Math.PI / 2, true);
+      });
+      dbox(g, 0.05, 0.14, 0.045, DM.dark, -0.53, 1.86, 0.33);
+      dbox(g, 0.05, 0.14, 0.045, DM.dark, -0.53, 1.3, 0.33);
+      dbox(g, 0.045, 0.16, 0.04, DM.lite, 0.3, 1.58, 0.345);
+      var eye = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 18), DM.mid);
+      eye.position.set(-0.28, 2.38, -0.1); g.add(eye);
+      /* name plate + data plate + hazard stripe */
+      var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.195),
+        new THREE.MeshStandardMaterial({ map: plateTexture(names[s][0], names[s][1]), roughness: 0.55, metalness: 0.3 }));
+      plate.position.set(-0.14, 2.02, 0.333); g.add(plate);
+      dbox(g, 0.2, 0.13, 0.012, DM.lite, 0.38, 1.78, 0.328);
+      for (var hz = 0; hz < 5; hz++)
+        dbox(g, 0.07, 0.035, 0.012, hz % 2 ? DM.dark : DM.yel, -0.42 + hz * 0.085, 1.1, 0.333, 0, 0.5);
+      /* operator controls: e-stop, pushbuttons, indicator LEDs */
+      dcyl(g, 0.055, 0.025, DM.yel, 0.44, 1.32, 0.335, Math.PI / 2);
+      dcyl(g, 0.042, 0.045, DM.red, 0.44, 1.32, 0.355, Math.PI / 2);
+      dcyl(g, 0.026, 0.03, DM.ledG, 0.3, 1.32, 0.34, Math.PI / 2);
+      dcyl(g, 0.026, 0.03, DM.dark, 0.16, 1.32, 0.34, Math.PI / 2);
+      dsph(g, 0.016, DM.ledA, 0.44, 1.5, 0.34);
+      dsph(g, 0.016, DM.ledG, 0.36, 1.5, 0.34);
+      /* stack-light segments under the existing top lamp */
+      dcyl(g, 0.052, 0.09, DM.ledA, -0.95, 2.46, -0.2);
+      dcyl(g, 0.052, 0.09, DM.ledG, -0.95, 2.35, -0.2);
+      dcyl(g, 0.065, 0.03, DM.dark, -0.95, 2.28, -0.2);
+      /* air prep on the left flank: regulator, gauge, filter bowl + blue hose */
+      dbox(g, 0.09, 0.16, 0.09, DM.mid, -0.66, 1.42, 0.22);
+      dcyl(g, 0.045, 0.16, DM.guard, -0.66, 1.24, 0.22);
+      dcyl(g, 0.04, 0.02, DM.paper, -0.66, 1.56, 0.27, Math.PI / 2);
+      dhose(g, [[-0.66, 1.5, 0.22], [-0.85, 1.75, 0.3], [-0.7, 1.15, 0.48], [-0.35, 0.99, 0.42]], 0.016, DM.hoseB);
+      dhose(g, [[0.58, 1.9, -0.35], [0.85, 1.7, -0.1], [0.9, 1.05, 0.3], [0.72, 0.98, 0.45]], 0.02, DM.hoseK);
+      /* photo-eye sensor watching the belt + reflector + its cable */
+      dcyl(g, 0.018, 0.42, DM.dark, 0.95, 1.15, 0.78);
+      dbox(g, 0.07, 0.11, 0.06, DM.dark, 0.95, 1.4, 0.78);
+      dsph(g, 0.015, DM.ledR, 0.95, 1.43, 0.82);
+      dbox(g, 0.05, 0.09, 0.015, DM.lite, 0.95, 1.4, 1.32);
+      dhose(g, [[0.95, 1.34, 0.78], [1.02, 1.0, 0.7], [0.9, 0.97, 0.4]], 0.01, DM.hoseK);
+      /* clear guard over the work zone, framed */
+      var gd = dbox(g, 0.98, 0.52, 0.012, DM.guard, -0.05, 1.28, 0.52);
+      gd.renderOrder = 4;
+      dbox(g, 1.02, 0.035, 0.035, DM.mid, -0.05, 1.56, 0.52);
+      dbox(g, 1.02, 0.035, 0.035, DM.mid, -0.05, 1.0, 0.52);
+      dbox(g, 0.035, 0.56, 0.035, DM.mid, -0.55, 1.28, 0.52);
+      dbox(g, 0.035, 0.56, 0.035, DM.mid, 0.45, 1.28, 0.52);
+
+      if (s === 0){ /* INFEED: roller bed, converging guides, blank stack, pusher */
+        dbox(g, 0.85, 0.05, 0.55, DM.dark, -0.95, 0.97, 0.28);
+        for (var r0 = 0; r0 < 5; r0++)
+          dcyl(g, 0.032, 0.5, DM.lite, -1.28 + r0 * 0.17, 1.01, 0.28, Math.PI / 2);
+        dbox(g, 0.8, 0.07, 0.025, DM.mid, -0.95, 1.08, 0.02, 0.16);
+        dbox(g, 0.8, 0.07, 0.025, DM.mid, -0.95, 1.08, 0.54, -0.16);
+        for (var bk = 0; bk < 6; bk++)
+          dcyl(g, 0.11, 0.028, bk % 2 ? DM.mid : DM.lite, 0.92, 0.99 + bk * 0.03, -0.3);
+        dcyl(g, 0.055, 0.42, DM.blue, -0.2, 1.12, -0.42, 0, Math.PI / 2);
+        dcyl(g, 0.018, 0.3, DM.lite, 0.12, 1.12, -0.42, 0, Math.PI / 2);
+        dbox(g, 0.03, 0.16, 0.3, DM.dark, 0.28, 1.1, -0.42);
+        dhose(g, [[-0.38, 1.16, -0.42], [-0.6, 1.35, -0.2], [-0.66, 1.45, 0.15]], 0.013, DM.hoseB);
+      } else if (s === 1){ /* ASSEMBLY: pegboard + tools, parts bins, task lamp, fixture */
+        var peg = dbox(g, 1.7, 1.05, 0.04, M.crate, 0, 1.78, -0.56);   /* slotted pegboard texture */
+        peg.castShadow = false;
+        dbox(g, 0.035, 0.34, 0.02, DM.lite, -0.62, 1.78, -0.52, 0, 0.12);       /* wrench */
+        var wr = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 16), DM.lite);
+        wr.position.set(-0.64, 1.98, -0.52); g.add(wr);
+        dcyl(g, 0.02, 0.3, M.bench, -0.35, 1.72, -0.52, 0, 0.08);               /* hammer */
+        dbox(g, 0.16, 0.05, 0.05, DM.mid, -0.36, 1.9, -0.52);
+        [-0.08, 0.1, 0.28].forEach(function(tx2, i){                              /* drivers */
+          dcyl(g, 0.026, 0.13, i === 1 ? DM.blue : DM.red, tx2, 1.9, -0.52);
+          dcyl(g, 0.008, 0.2, DM.lite, tx2, 1.73, -0.52);
+        });
+        dbox(g, 0.3, 0.2, 0.02, DM.paper, 0.62, 1.82, -0.53, 0, -0.06);          /* work sheet */
+        dbox(g, 0.3, 0.045, 0.025, DM.tape, 0.62, 1.9, -0.525, 0, -0.06);
+        for (var bn = 0; bn < 4; bn++){
+          var bin = dbox(g, 0.24, 0.15, 0.3, bn % 2 ? DM.binG : DM.binB, -0.75 + bn * 0.3, 1.05, -0.34, 0, 0, -0.18);
+          bin.castShadow = true;
+          dcyl(g, 0.045, 0.04, DM.lite, -0.75 + bn * 0.3, 1.14, -0.3, 0, 0, true);
+        }
+        dcyl(g, 0.02, 0.55, DM.dark, 1.05, 1.25, -0.4, 0, -0.5);                 /* task lamp */
+        dcyl(g, 0.02, 0.45, DM.dark, 0.88, 1.62, -0.35, 0.5, 0.9);
+        var shade = dcyl(g, 0.09, 0.13, DM.dark, 0.68, 1.72, -0.22, 0.7, 0.4);
+        shade.scale.x = 0.2; shade.scale.z = 0.2;
+        dsph(g, 0.035, DM.ledA, 0.66, 1.68, -0.18);
+        dbox(g, 0.5, 0.04, 0.36, DM.mid, 0.55, 0.99, 0.32);                      /* fixture plate */
+        dbox(g, 0.06, 0.14, 0.06, DM.dark, 0.36, 1.07, 0.32);
+        dcyl(g, 0.014, 0.34, DM.red, 0.42, 1.16, 0.32, 0, -0.9);                 /* clamp lever */
+        dsph(g, 0.028, DM.red, 0.56, 1.22, 0.32);
+      } else if (s === 2){ /* MACHINING: motor fins, tool carousel, coolant, chips, andon */
+        dcyl(g, 0.17, 0.34, DM.dark, 0.22, 2.5, -0.12);
+        for (var fn = 0; fn < 8; fn++){
+          var fa2 = fn / 8 * Math.PI * 2;
+          dbox(g, 0.025, 0.3, 0.07, DM.mid, 0.22 + Math.cos(fa2) * 0.19, 2.5, -0.12 + Math.sin(fa2) * 0.19, -fa2);
+        }
+        dcyl(g, 0.3, 0.06, DM.mid, -0.95, 1.35, 0.25);                           /* tool carousel */
+        dcyl(g, 0.035, 0.42, DM.dark, -0.95, 1.14, 0.25);
+        for (var tc = 0; tc < 8; tc++){
+          var ta = tc / 8 * Math.PI * 2;
+          dcyl(g, 0.028, 0.16, DM.lite, -0.95 + Math.cos(ta) * 0.24, 1.28, 0.25 + Math.sin(ta) * 0.24, 0, 0, true);
+        }
+        dhose(g, [[0.5, 2.05, 0.1], [0.72, 1.8, 0.35], [0.55, 1.45, 0.5], [0.3, 1.28, 0.45]], 0.028, DM.hoseK);
+        dcyl(g, 0.02, 0.12, DM.blue, 0.27, 1.24, 0.44, 0.8, 0.5);                /* coolant nozzle */
+        dbox(g, 0.55, 0.34, 0.45, DM.dark, 1.0, 0.72, 0.55);                     /* chip bin */
+        for (var sw = 0; sw < 7; sw++){
+          var curl = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 12), DM.lite);
+          curl.position.set(0.85 + (sw % 3) * 0.14, 0.92, 0.45 + Math.floor(sw / 3) * 0.13);
+          curl.rotation.set(sw * 1.1, sw * 0.7, 0); g.add(curl);
+        }
+        dhose(g, [[1.28, 2.6, 0.3], [1.3, 2.0, 0.34], [1.28, 1.55, 0.3]], 0.011, DM.yel); /* andon cord */
+        dcyl(g, 0.025, 0.14, DM.yel, 1.28, 1.46, 0.3);
+        dbox(g, 0.7, 0.04, 0.5, DM.mid, -0.15, 0.98, 0.78, 0, 0, 0.22);          /* queue chute */
+        dbox(g, 0.7, 0.09, 0.03, DM.dark, -0.15, 1.0, 1.02, 0, 0, 0.22);
+      } else { /* INSPECT: ring lamp, gauge, go/no-go fixture, printer, scanner, tray */
+        dcyl(g, 0.02, 0.6, DM.dark, -1.05, 1.28, -0.35, 0, 0.45);
+        var ringL = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.028, 10, 28),
+          new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 1.1, roughness: 0.4 }));
+        ringL.position.set(-0.82, 1.62, -0.2); ringL.rotation.x = 0.9; g.add(ringL);
+        var lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), DM.guard);
+        lens.position.copy(ringL.position); lens.rotation.x = 0.9 - Math.PI / 2; g.add(lens);
+        dcyl(g, 0.018, 0.34, DM.dark, 0.15, 1.14, -0.4);                         /* gauge stand */
+        dcyl(g, 0.085, 0.035, DM.dark, 0.15, 1.36, -0.4, Math.PI / 2);
+        dcyl(g, 0.072, 0.012, DM.paper, 0.15, 1.36, -0.378, Math.PI / 2);
+        dbox(g, 0.012, 0.06, 0.008, DM.red, 0.17, 1.38, -0.37, 0, -0.7);
+        dbox(g, 0.52, 0.04, 0.38, DM.lite, 0.62, 0.99, 0.3);                     /* fixture */
+        [[0.45, 0.18], [0.79, 0.18], [0.45, 0.42], [0.79, 0.42]].forEach(function(p){
+          dcyl(g, 0.016, 0.09, DM.dark, p[0], 1.05, p[1]);
+        });
+        dcyl(g, 0.09, 0.05, DM.mid, 0.62, 1.04, 0.3);
+        dbox(g, 0.34, 0.2, 0.3, DM.dark, -0.55, 1.07, 0.38);                     /* label printer */
+        dcyl(g, 0.07, 0.16, DM.paper, -0.55, 1.22, 0.3, 0, Math.PI / 2);
+        dbox(g, 0.16, 0.005, 0.22, DM.paper, -0.55, 1.13, 0.58, 0, 0, 0.35);
+        dsph(g, 0.014, DM.ledG, -0.42, 1.12, 0.54);
+        dcyl(g, 0.016, 0.3, DM.dark, 1.08, 1.12, -0.15);                         /* scanner */
+        dbox(g, 0.07, 0.16, 0.1, DM.dark, 1.08, 1.32, -0.15, 0, 0, 0.25);
+        dbox(g, 0.05, 0.07, 0.012, DM.ledR, 1.06, 1.36, -0.09, 0, 0, 0.25);
+        dbox(g, 0.6, 0.05, 0.42, DM.binG, -0.15, 0.99, -0.38);                   /* finished tray */
+        for (var ft = 0; ft < 4; ft++)
+          dcyl(g, 0.075, 0.045, DM.lite, -0.36 + ft * 0.15, 1.04, -0.38);
+        dbox(g, 0.34, 0.26, 0.34, DM.red, 1.05, 0.55, 0.72);                     /* reject bin */
+        var rlb = labelPlane("REJECT", 0.3, { fs: 52, color: "#F2EDE7" });
+        rlb.position.set(x + 1.05, 0.58, -1.85 + 0.9); scene.add(rlb);
+      }
+    }
     (function buildStations(){
       for (var s = 0; s < 4; s++){
         var x = ST_X[s], g = new THREE.Group(); g.position.set(x, 0, -1.85); scene.add(g);
@@ -649,6 +882,7 @@
         /* a couple of parts waiting on each bench */
         var p1 = makePart(0.85); p1.position.set(x - 0.8, 0.97, -1.7); scene.add(p1);
         var p2 = makePart(0.85); p2.position.set(x + 0.85, 0.97, -2.0); p2.rotation.y = 1.2; scene.add(p2);
+        stationDetail(s, g, x);
       }
     })();
     /* bottleneck tag over station 3, revealed at its beat */
@@ -709,34 +943,198 @@
       lb.position.set(-11.8, 3.6, -3.4); scene.add(lb);
     })();
 
-    /* ---------------- the pile before station 3 ---------------- */
-    var pileParts = [];
+    /* ---------------- the pile before station 3 ----------------
+       A real heap, not a blob: ~360 instanced castings in five part
+       geometries (flanged boss, gear blank, hex, ring, shaft), laid
+       down base-first at a repose angle so growth adds parts that
+       drop and settle, with spill rolling out onto the concrete.
+       Instance colour varies iron-dark to machined-bright with a few
+       rusty pieces; a cast-grain bump map, contact-shadow discs and
+       real cast/receive shadows sell the weight. Poke it (controller
+       trigger / squeeze, controller tip, or a flat click) and the top
+       parts nudge and settle — visual only, narration untouched. */
+    var PILE_CENTER = new THREE.Vector3(1.05, 0.32, 1.05);
+    var pileTotal = 0, pileVisible = -1, pilePokes = 0, pileLastPoke = -9;
+    var pileMeshes = [], pileItems = [], pileActive = [];
     (function buildPile(){
-      /* castings, not machined parts: rough dark iron mixed with brighter
-         machined faces, every piece at its own scale and tumble angle */
-      var castMat = new THREE.MeshStandardMaterial({ color: 0x4a4c4f, roughness: 0.82, metalness: 0.55 });
-      for (var i = 0; i < 24; i++){
-        var p = makePart(0.95);
-        if (i % 2 === 0) p.traverse(function(m){ if (m.isMesh) m.material = castMat; });
-        var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.62;
-        var layer = Math.floor(i / 9);
-        p.position.set(1.05 + Math.cos(a) * rr, 0.05 + layer * 0.085, 1.05 + Math.sin(a) * rr * 0.7);
-        p.rotation.set(rnd() * 0.9 - 0.45, rnd() * Math.PI, rnd() * 0.7 - 0.35);
-        p.scale.setScalar(0.78 + rnd() * 0.5);
-        scene.add(p); pileParts.push(p);
+      var s32 = 1234567;
+      function pr(){ s32 |= 0; s32 = s32 + 0x6D2B79F5 | 0;
+        var t = Math.imul(s32 ^ s32 >>> 15, 1 | s32);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+      /* cast grain bump */
+      var bp = cnv(256, 256), bx2 = bp[1];
+      bx2.fillStyle = "#808080"; bx2.fillRect(0, 0, 256, 256);
+      for (var n = 0; n < 9000; n++){
+        var gv = 70 + Math.floor(pr() * 120);
+        bx2.fillStyle = "rgb(" + gv + "," + gv + "," + gv + ")";
+        bx2.fillRect(pr() * 256, pr() * 256, 1.6, 1.6);
       }
-      /* spilled castings that rolled off the heap */
-      [[0.15, 1.7, 0.4], [2.0, 1.55, 1.1], [1.7, 0.35, 1.25]].forEach(function(sp){
-        var p = makePart(0.9);
-        p.traverse(function(m){ if (m.isMesh) m.material = castMat; });
-        p.position.set(sp[0], 0.04, sp[1]);
-        p.rotation.set(Math.PI / 2 * sp[2], rnd() * 3, 0);
-        p.scale.setScalar(0.85 + rnd() * 0.3);
-        scene.add(p);
+      for (var pit = 0; pit < 260; pit++){
+        bx2.fillStyle = "rgba(30,30,30,0.5)";
+        bx2.beginPath(); bx2.arc(pr() * 256, pr() * 256, 0.8 + pr() * 2.2, 0, 7); bx2.fill();
+      }
+      var bump = ctex(bp[0]); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(3, 3);
+      function castMat(rough, metal){
+        return new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: metal,
+          bumpMap: bump, bumpScale: 0.25, flatShading: true, envMapIntensity: 0.95 });
+      }
+      /* five part geometries */
+      var lathePts = [[0.001,-0.022],[0.105,-0.022],[0.115,-0.005],[0.115,0.018],[0.058,0.03],
+                      [0.052,0.078],[0.038,0.09],[0.001,0.09]].map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+      var ringPts = [[0.042,-0.03],[0.085,-0.03],[0.095,-0.01],[0.095,0.02],[0.085,0.035],
+                     [0.042,0.035],[0.036,0.01],[0.036,-0.015],[0.042,-0.03]].map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+      var geos = [
+        { geo: new THREE.LatheGeometry(lathePts, 18), mat: castMat(0.58, 0.85), share: 0.34 },
+        { geo: new THREE.CylinderGeometry(0.105, 0.105, 0.052, 12), mat: castMat(0.66, 0.8), share: 0.22 },
+        { geo: new THREE.CylinderGeometry(0.078, 0.078, 0.062, 6), mat: castMat(0.5, 0.9), share: 0.16 },
+        { geo: new THREE.LatheGeometry(ringPts, 18), mat: castMat(0.44, 0.92), share: 0.16 },
+        { geo: new THREE.CylinderGeometry(0.034, 0.034, 0.26, 12), mat: castMat(0.4, 0.95), share: 0.12 }
+      ];
+      var N = 360, R = 0.88, H = 0.64;
+      var perGeo = geos.map(function(){ return []; });
+      var col = new THREE.Color();
+      for (var i = 0; i < N; i++){
+        var f = i / N;                                   /* growth rank: base first, apex last */
+        var spill = i >= N - 42;                         /* last ranks roll out onto the floor */
+        var a = pr() * Math.PI * 2, pos, tilt;
+        if (spill){
+          var sa = -0.4 + pr() * 2.4;                    /* spill toward the aisle / camera side */
+          var sr = R + 0.08 + Math.pow(pr(), 1.6) * 0.85;
+          pos = new THREE.Vector3(PILE_CENTER.x + Math.cos(sa) * sr, 0.045 + pr() * 0.03,
+                                  PILE_CENTER.z + Math.sin(sa) * sr * 0.82);
+          tilt = pr() < 0.3 ? 1.2 + pr() * 0.5 : pr() * 0.5;
+        } else {
+          var rMax = R * (1 - 0.88 * Math.pow(f, 0.85));
+          var rr = rMax * (0.3 + 0.7 * Math.sqrt(pr())); /* surface-biased: dense silhouette */
+          var ySurf = H * Math.max(0, 1 - rr / R);
+          var y = Math.max(0.04, ySurf * (0.72 + 0.34 * pr()) - 0.015);
+          pos = new THREE.Vector3(PILE_CENTER.x + Math.cos(a) * rr, y,
+                                  PILE_CENTER.z + Math.sin(a) * rr * 0.84);
+          tilt = pr() < 0.22 ? 0.9 + pr() * 1.1 : pr() * 0.75;   /* some fully tumbled */
+        }
+        var e = new THREE.Euler((pr() - 0.5) * 2 * tilt, pr() * Math.PI * 2, (pr() - 0.5) * 2 * tilt);
+        var sc = 0.78 + pr() * 0.62;
+        var item = { rank: i, pos: pos, quat: new THREE.Quaternion().setFromEuler(e),
+          scale: new THREE.Vector3(sc * (0.9 + pr() * 0.25), sc * (0.85 + pr() * 0.3), sc * (0.9 + pr() * 0.25)),
+          born: -1, pokeAt: -1, pokeDir: new THREE.Vector3(), mesh: null, idx: 0 };
+        /* colour: mostly iron greys, some machined bright, a few rusty */
+        var u = pr();
+        if (u < 0.08) col.setHSL(0.06, 0.38, 0.2 + pr() * 0.1);
+        else if (u < 0.34) col.setHSL(0.6, 0.03, 0.52 + pr() * 0.22);
+        else col.setHSL(0.58, 0.04, 0.16 + pr() * 0.24);
+        item.color = col.clone();
+        var pick = pr(), acc = 0, gi = 0;
+        for (var k = 0; k < geos.length; k++){ acc += geos[k].share; if (pick <= acc){ gi = k; break; } }
+        perGeo[gi].push(item); pileItems.push(item);
+      }
+      pileTotal = N;
+      var m4 = new THREE.Matrix4();
+      geos.forEach(function(gd, gi){
+        var list = perGeo[gi];                            /* already rank-ascending */
+        var im = new THREE.InstancedMesh(gd.geo, gd.mat, list.length);
+        im.castShadow = true; im.receiveShadow = true;
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        list.forEach(function(item, idx){
+          item.mesh = im; item.idx = idx;
+          m4.compose(item.pos, item.quat, item.scale);
+          im.setMatrixAt(idx, m4);
+          im.setColorAt(idx, item.color);
+        });
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.count = 0;
+        scene.add(im); pileMeshes.push(im);
+      });
+      /* contact shadow / AO: a soft dark pool the heap sits in, plus a
+         tighter core — grounds the pile even where the spot shadow is soft */
+      [[2.5, 0.42], [1.7, 0.4]].forEach(function(cfg){
+        var pair = cnv(256, 256), cx = pair[1];
+        var grad = cx.createRadialGradient(128, 128, 8, 128, 128, 128);
+        grad.addColorStop(0, "rgba(0,0,0," + cfg[1] + ")");
+        grad.addColorStop(0.62, "rgba(0,0,0," + cfg[1] * 0.55 + ")");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        cx.fillStyle = grad; cx.fillRect(0, 0, 256, 256);
+        var disc = new THREE.Mesh(new THREE.PlaneGeometry(cfg[0], cfg[0] * 0.84),
+          new THREE.MeshBasicMaterial({ map: ctex(pair[0]), transparent: true, depthWrite: false }));
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.set(PILE_CENTER.x, 0.016, PILE_CENTER.z);
+        disc.renderOrder = 1; scene.add(disc);
       });
       var lb = labelPlane("THE PILE", 1.0, { fs: 56, color: "#FF6E14", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(1.05, 0.9, 1.55); scene.add(lb);
+      lb.position.set(1.05, 1.02, 1.62); scene.add(lb);
     })();
+    var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
+    function pileCompose(item, dropY, wobble){
+      _pp.copy(item.pos); _pp.y += dropY;
+      _pe.set(wobble, wobble * 0.6, -wobble * 0.8);
+      _pq.setFromEuler(_pe).multiply(item.quat);
+      _pm4.compose(_pp, _pq, item.scale);
+      item.mesh.setMatrixAt(item.idx, _pm4);
+      item.mesh.instanceMatrix.needsUpdate = true;
+    }
+    function setPileVisible(count, elapsed){
+      count = Math.max(0, Math.min(pileTotal, Math.round(count)));
+      if (count === pileVisible) return;
+      var grew = count - pileVisible;
+      pileVisible = count;
+      pileMeshes.forEach(function(im){ im.count = 0; });
+      for (var i = 0; i < pileItems.length; i++){
+        var item = pileItems[i];
+        if (item.rank < count){
+          item.mesh.count = Math.max(item.mesh.count, item.idx + 1);
+          if (grew > 0 && grew <= 26 && item.rank >= count - grew && item.born < 0){
+            item.born = elapsed; pileActive.push(item);
+          }
+        } else item.born = -1;
+      }
+      if (window.__opener && window.__opener.pile) window.__opener.pile.visible = count;
+    }
+    function pokePile(fromPoint, elapsed){
+      if (elapsed - pileLastPoke < 0.45) return;
+      pileLastPoke = elapsed; pilePokes++;
+      var top = pileItems.filter(function(it){
+        return it.rank < pileVisible && it.pos.y > 0.26;
+      }).sort(function(p, q){
+        return p.pos.distanceToSquared(fromPoint) - q.pos.distanceToSquared(fromPoint);
+      }).slice(0, 7);
+      top.forEach(function(item, i){
+        item.pokeAt = elapsed + i * 0.03;
+        item.pokeDir.copy(item.pos).sub(fromPoint); item.pokeDir.y = 0;
+        if (item.pokeDir.lengthSq() < 0.001) item.pokeDir.set(0.4, 0, 0.6);
+        item.pokeDir.normalize();
+        if (pileActive.indexOf(item) < 0) pileActive.push(item);
+      });
+      if (window.__opener && window.__opener.pile) window.__opener.pile.pokes = pilePokes;
+    }
+    function updatePile(elapsed){
+      for (var i = pileActive.length - 1; i >= 0; i--){
+        var item = pileActive[i], done = true, drop = 0, wob = 0;
+        if (item.born >= 0){
+          var u = (elapsed - item.born) / 0.5;
+          if (u < 1){ done = false; drop += 0.17 * (1 - u) * (1 - u); wob += 0.35 * (1 - u); }
+          else item.born = -2;
+        }
+        if (item.pokeAt >= 0){
+          var v = (elapsed - item.pokeAt) / 0.7;
+          if (v < 0) done = false;
+          else if (v < 1){
+            done = false;
+            var amp = Math.sin(v * Math.PI) * (1 - v * 0.55);
+            drop += 0.028 * amp; wob += 0.16 * amp;
+            _pp.copy(item.pos).addScaledVector(item.pokeDir, 0.035 * amp);
+            _pe.set(wob, wob * 0.6, -wob * 0.8);
+            _pq.setFromEuler(_pe).multiply(item.quat);
+            _pp.y += drop;
+            _pm4.compose(_pp, _pq, item.scale);
+            item.mesh.setMatrixAt(item.idx, _pm4);
+            item.mesh.instanceMatrix.needsUpdate = true;
+            continue;
+          } else item.pokeAt = -1;
+        }
+        if (done){ pileCompose(item, 0, 0); pileActive.splice(i, 1); }
+        else pileCompose(item, drop, wob);
+      }
+    }
 
     /* ---------------- stopwatch bench ---------------- */
     var swNeedle, swGroup;
@@ -1050,19 +1448,93 @@
       return null;
     }
 
-    /* ---------------- 3D console (rides the rig, always in reach) ---------------- */
+    /* ---------------- 3D console (rides the rig, always in reach) ----------------
+       Movable + hideable: hold trigger/squeeze (or mouse-drag in flat
+       preview) on the DRAG TO MOVE handle and the console follows the
+       ray at grab distance, re-aiming itself at you; release to place.
+       Placement is rig-relative, so it stays put across beats and
+       teleports. HIDE collapses it to a SHOW CONSOLE tab at the same
+       spot; RESET (console, tab row, or flat bar) restores home. */
+    var CONSOLE_HOME = new THREE.Vector3(0, 0.9, -1.32);
     var consoleG = new THREE.Group();
-    consoleG.position.set(0, 0.9, -1.32); consoleG.rotation.x = 0.38;
+    consoleG.position.copy(CONSOLE_HOME);
+    consoleG.rotation.order = 'YXZ'; consoleG.rotation.x = 0.38;
     consoleG.scale.setScalar(1.12);
     faceG.add(consoleG);
+    var showTabG = new THREE.Group();
+    showTabG.position.copy(CONSOLE_HOME);
+    showTabG.rotation.order = 'YXZ'; showTabG.rotation.x = 0.38;
+    showTabG.scale.setScalar(1.12);
+    showTabG.visible = false;
+    faceG.add(showTabG);
+    var consoleHidden = false;
+    var consoleDrag = { active: false, controller: null, flat: false, dist: 1.3, offset: new THREE.Vector3() };
+    function orientConsole(){
+      [consoleG, showTabG].forEach(function(gr){
+        var p = gr.position;
+        var horiz = Math.max(0.25, Math.hypot(p.x, p.z));
+        gr.rotation.y = Math.atan2(-p.x, -p.z);
+        gr.rotation.x = Math.max(-0.12, Math.min(0.68, Math.atan2(1.45 - p.y, horiz) * 0.85));
+        gr.rotation.z = 0;
+      });
+    }
+    function syncConsoleState(){
+      if (window.__opener && window.__opener.console){
+        window.__opener.console.hidden = consoleHidden;
+        window.__opener.console.pos = [consoleG.position.x, consoleG.position.y, consoleG.position.z];
+        window.__opener.console.dragging = consoleDrag.active;
+      }
+      var hb = document.getElementById('btnConsoleHide');
+      if (hb) hb.textContent = consoleHidden ? 'Show console' : 'Hide console';
+    }
+    function placeConsole(local){
+      consoleG.position.set(
+        Math.max(-1.7, Math.min(1.7, local.x)),
+        Math.max(0.42, Math.min(1.95, local.y)),
+        Math.max(-2.3, Math.min(-0.55, local.z)));
+      showTabG.position.copy(consoleG.position);
+      orientConsole(); syncConsoleState();
+    }
+    function setConsoleHidden(h){
+      consoleHidden = !!h;
+      consoleG.visible = !consoleHidden;
+      showTabG.visible = consoleHidden;
+      showTabG.position.copy(consoleG.position);
+      orientConsole(); syncConsoleState();
+    }
+    function resetConsole(){
+      placeConsole(CONSOLE_HOME.clone());
+      setConsoleHidden(false);
+    }
+    function beginConsoleDrag(origin, dir, controller, flat){
+      faceG.updateMatrixWorld(true);
+      var world = new THREE.Vector3();
+      consoleG.getWorldPosition(world);
+      consoleDrag.dist = Math.max(0.6, Math.min(2.6, origin.distanceTo(world)));
+      consoleDrag.offset.copy(world).addScaledVector(dir, -consoleDrag.dist).sub(origin);
+      consoleDrag.active = true; consoleDrag.controller = controller || null;
+      consoleDrag.flat = !!flat;
+      syncConsoleState();
+    }
+    function updateConsoleDrag(origin, dir){
+      if (!consoleDrag.active) return;
+      faceG.updateMatrixWorld(true);
+      var point = origin.clone().addScaledVector(dir, consoleDrag.dist).add(consoleDrag.offset);
+      placeConsole(faceG.worldToLocal(point));
+    }
+    function endConsoleDrag(controller){
+      if (controller && consoleDrag.controller && controller !== consoleDrag.controller) return;
+      consoleDrag.active = false; consoleDrag.controller = null; consoleDrag.flat = false;
+      syncConsoleState();
+    }
     (function buildConsole(){
       var back = box(1.34, 0.68, 0.04, new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6, metalness: 0.3 }), 0, 0, -0.02, consoleG);
       back.material.emissive = new THREE.Color(0xFF6E14); back.material.emissiveIntensity = 0.05;
       var title = labelPlane("ACADEMY OPENER — CONSOLE", 0.8, { fs: 46, color: "#c9c2b4" });
       title.position.set(0, 0.27, 0.01); consoleG.add(title);
     })();
-    function makeButton(w, h, x, y, label, action, bgc){
-      var g = new THREE.Group(); g.position.set(x, y, 0.01); consoleG.add(g);
+    function makeButton(w, h, x, y, label, action, bgc, parent){
+      var g = new THREE.Group(); g.position.set(x, y, 0.01); (parent || consoleG).add(g);
       var bg = box(w, h, 0.03, new THREE.MeshStandardMaterial({ color: 0x23252b, roughness: 0.5, metalness: 0.3 }), 0, 0, 0, g);
       var pair = cnv(256, Math.round(256 * h / w)), cx = pair[1];
       var tex = ctex(pair[0]);
@@ -1071,7 +1543,13 @@
       face.position.z = 0.017; g.add(face);
       function draw(txt){
         cx.fillStyle = bgc || "#23252b"; cx.fillRect(0, 0, pair[0].width, pair[0].height);
-        cx.font = "800 " + Math.round(pair[0].height * 0.42) + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        var fs2 = Math.round(pair[0].height * 0.42);
+        cx.font = "800 " + fs2 + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        var tw2 = cx.measureText(txt).width;
+        if (tw2 > pair[0].width - 18){
+          fs2 = Math.max(12, Math.floor(fs2 * (pair[0].width - 18) / tw2));
+          cx.font = "800 " + fs2 + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        }
         cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = "#F2EDE7";
         cx.fillText(txt, pair[0].width / 2, pair[0].height / 2 + 2);
         tex.needsUpdate = true;
@@ -1085,6 +1563,31 @@
     makeButton(0.19, 0.13, -0.325, 0.10, "−10s", "back");
     makeButton(0.19, 0.13, 0.325, 0.10, "+10s", "fwd");
     makeButton(0.19, 0.13, 0.545, 0.10, "⌂ HOME", "home");
+    makeButton(0.22, 0.105, -0.53, -0.235, "HIDE", "console-hide");
+    makeButton(0.22, 0.105, 0.53, -0.235, "RESET", "console-reset");
+    /* grab handle above the panel */
+    var handleMat = new THREE.MeshStandardMaterial({ color: 0x8a3d08, roughness: 0.45, metalness: 0.3,
+      emissive: 0xFF6E14, emissiveIntensity: 0.35 });
+    (function buildHandle(){
+      var bar = box(0.94, 0.1, 0.05, handleMat, 0, 0.425, 0, consoleG);
+      box(0.05, 0.07, 0.04, handleMat, -0.38, 0.365, -0.01, consoleG);
+      box(0.05, 0.07, 0.04, handleMat, 0.38, 0.365, -0.01, consoleG);
+      for (var r = 0; r < 7; r++)
+        box(0.018, 0.07, 0.012, new THREE.MeshStandardMaterial({ color: 0x2a1608, roughness: 0.7 }),
+          -0.42 + r * 0.035, 0.425, 0.028, consoleG);
+      var lb = labelPlane("DRAG TO MOVE", 0.58, { fs: 54, color: "#F2EDE7" });
+      lb.position.set(0.08, 0.425, 0.032); consoleG.add(lb);
+      regAction(bar, "console-drag"); regAction(lb, "console-drag");
+    })();
+    /* collapsed SHOW tab — same spot, always reachable, never a trap */
+    (function buildShowTab(){
+      box(0.56, 0.24, 0.04, new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6, metalness: 0.3,
+        emissive: 0xFF6E14, emissiveIntensity: 0.12 }), 0, 0, -0.02, showTabG);
+      makeButton(0.48, 0.16, 0, 0, "SHOW CONSOLE", "console-show", "#a34a08", showTabG);
+    })();
+    document.getElementById('btnConsoleHide').addEventListener('click', function(){ setConsoleHidden(!consoleHidden); });
+    document.getElementById('btnConsoleReset').addEventListener('click', resetConsole);
+    orientConsole();
     /* progress track on the console */
     var seekPair = cnv(512, 40), seekCtx = seekPair[1];
     var seekTex = ctex(seekPair[0]);
@@ -1234,7 +1737,10 @@
     var audioState = 'loading';
     var audioErrName = '';
     window.__opener = { state: 'loading', t: 0, paused: true, readyState: 0, hasPlayed: false, err: '',
-      backend: 'element', source: '', duration: 0, canPlay: {} };
+      backend: 'element', source: '', duration: 0, canPlay: {},
+      console: { hidden: false, pos: [0, 0.9, -1.32], dragging: false },
+      pile: { visible: 0, total: pileTotal, pokes: 0 } };
+    syncConsoleState();
 
     /* ---------------- source candidates ---------------- */
     var CANDIDATES = (function buildCandidates(){
@@ -1513,6 +2019,10 @@
       else if (action === 'back') doSeek(tNow() - 10);
       else if (action === 'fwd') doSeek(tNow() + 10);
       else if (action === 'home') goView('home');
+      else if (action === 'console-hide') setConsoleHidden(true);
+      else if (action === 'console-show') setConsoleHidden(false);
+      else if (action === 'console-reset') resetConsole();
+      else if (action === 'console-drag') { /* hold-to-drag only; a tap does nothing */ }
       else if (action === 'seek' && hit && hit.uv) doSeek(hit.uv.x * DUR);
       else if (action.indexOf('view:') === 0) goView(action.slice(5));
     }
@@ -1645,24 +2155,39 @@
         hovered.material.emissiveIntensity = Math.max(0.85, hovered.userData.baseEI);
       }
     }
+    function isShown(o){ while (o){ if (!o.visible) return false; o = o.parent; } return true; }
+    function shownInteractables(){ return interactables.filter(isShown); }
     function rayFromObject(obj){
       var m = new THREE.Matrix4().identity().extractRotation(obj.matrixWorld);
       raycaster.ray.origin.setFromMatrixPosition(obj.matrixWorld);
       raycaster.ray.direction.set(0, 0, -1).applyMatrix4(m);
-      return raycaster.intersectObjects(interactables, false);
+      return raycaster.intersectObjects(shownInteractables(), false);
+    }
+    function rayHitsPile(){
+      var closest = new THREE.Vector3();
+      raycaster.ray.closestPointToPoint(PILE_CENTER, closest);
+      return closest.distanceTo(PILE_CENTER) < 0.72 &&
+             raycaster.ray.origin.distanceTo(closest) < 7;
+    }
+    function pressRay(c){
+      var hits = rayFromObject(c);
+      var target = hits.length ? findAction(hits[0].object) : null;
+      if (target && target.userData.action === 'console-drag'){
+        beginConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone(), c, false);
+        return;
+      }
+      if (target){ doAction(target.userData.action, hits[0]); return; }
+      if (rayHitsPile()) pokePile(PILE_CENTER, clk.elapsedTime);
     }
     function makeController(idx){
       var c = renderer.xr.getController(idx);
       var geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -6)]);
       var line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff8c3a, transparent: true, opacity: 0.75 }));
       c.add(line); player.add(c);
-      c.addEventListener('selectstart', function(){
-        var hits = rayFromObject(c);
-        if (hits.length){
-          var target = findAction(hits[0].object);
-          if (target) doAction(target.userData.action, hits[0]);
-        }
-      });
+      c.addEventListener('selectstart', function(){ pressRay(c); });
+      c.addEventListener('squeezestart', function(){ pressRay(c); });
+      c.addEventListener('selectend', function(){ endConsoleDrag(c); });
+      c.addEventListener('squeezeend', function(){ endConsoleDrag(c); });
       return c;
     }
     var controllers = [makeController(0), makeController(1)];
@@ -1674,8 +2199,9 @@
       if (!renderer.xr.isPresenting) return;
       camera.getWorldPosition(camPos); camera.getWorldDirection(camDir);
       raycaster.ray.origin.copy(camPos); raycaster.ray.direction.copy(camDir);
-      var hits = raycaster.intersectObjects(interactables, false);
+      var hits = raycaster.intersectObjects(shownInteractables(), false);
       var target = hits.length ? findAction(hits[0].object) : null;
+      if (target && target.userData.action === 'console-drag') target = null;  /* drag needs a hand */
       if (target !== dwellTarget){ dwellTarget = target; dwellTime = 0; drawReticle(0); }
       if (dwellTarget){
         dwellTime += dt;
@@ -1687,31 +2213,52 @@
       }
     }
 
-    /* ---------------- flat input: drag-look + click ---------------- */
+    /* ---------------- flat input: drag-look, console drag, click ---------------- */
     var dragging = false, lastPX = 0, lastPY = 0, downAt = 0, downX = 0, downY = 0;
     var dom = renderer.domElement;
+    function flatRay(e){
+      var ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1,
+                                  -(e.clientY / window.innerHeight) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      return raycaster;
+    }
     dom.addEventListener('pointerdown', function(e){
-      dragging = true; lastPX = downX = e.clientX; lastPY = downY = e.clientY; downAt = performance.now();
+      lastPX = downX = e.clientX; lastPY = downY = e.clientY; downAt = performance.now();
       dom.setPointerCapture(e.pointerId);
+      if (!renderer.xr.isPresenting){
+        var hits = flatRay(e).intersectObjects(shownInteractables(), false);
+        var target = hits.length ? findAction(hits[0].object) : null;
+        if (target && target.userData.action === 'console-drag'){
+          beginConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone(), null, true);
+          dragging = false;
+          return;
+        }
+      }
+      dragging = true;
     });
     dom.addEventListener('pointermove', function(e){
-      if (!dragging || renderer.xr.isPresenting) return;
+      if (renderer.xr.isPresenting) return;
+      if (consoleDrag.active && consoleDrag.flat){
+        flatRay(e);
+        updateConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone());
+        return;
+      }
+      if (!dragging) return;
       var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
       lastPX = e.clientX; lastPY = e.clientY;
       faceG.rotation.y -= dx * 0.0042;
       pitchG.rotation.x = Math.max(-1.1, Math.min(1.1, pitchG.rotation.x - dy * 0.0042));
     });
     dom.addEventListener('pointerup', function(e){
+      var wasConsoleDrag = consoleDrag.active && consoleDrag.flat;
+      if (wasConsoleDrag) endConsoleDrag(null);
       dragging = false;
       var moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (moved < 6 && performance.now() - downAt < 400 && !renderer.xr.isPresenting){
-        var ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-        raycaster.setFromCamera(ndc, camera);
-        var hits = raycaster.intersectObjects(interactables, false);
-        if (hits.length){
-          var target = findAction(hits[0].object);
-          if (target) doAction(target.userData.action, hits[0]);
-        }
+      if (!wasConsoleDrag && moved < 6 && performance.now() - downAt < 400 && !renderer.xr.isPresenting){
+        var hits = flatRay(e).intersectObjects(shownInteractables(), false);
+        var target = hits.length ? findAction(hits[0].object) : null;
+        if (target) doAction(target.userData.action, hits[0]);
+        else if (rayHitsPile()) pokePile(PILE_CENTER, clk.elapsedTime);
       }
     });
     window.addEventListener('resize', function(){
@@ -1732,13 +2279,15 @@
     var queueFlat = [];
     queueCrates.forEach(function(c){ c.parts.forEach(function(p){ queueFlat.push(p); }); });
     function pileCount(bi, t){
-      if (bi < 7) return 3;
-      if (bi === 7) return Math.round(3 + 11 * clamp01((t - BEATS[7].t) / beatSpan(7)));
-      if (bi === 8) return 14;
-      if (bi === 9) return Math.round(14 + 8 * clamp01((t - BEATS[9].t) / beatSpan(9)));
-      if (bi <= 12) return 22;
-      if (bi === 13) return 17;
-      return 4;
+      /* counts of individual castings: a modest heap early, building
+         part by part through the flow/bottleneck beats, cleared after */
+      if (bi < 7) return 58;
+      if (bi === 7) return Math.round(58 + 138 * clamp01((t - BEATS[7].t) / beatSpan(7)));
+      if (bi === 8) return 214;
+      if (bi === 9) return Math.round(214 + 146 * clamp01((t - BEATS[9].t) / beatSpan(9)));
+      if (bi <= 12) return pileTotal;
+      if (bi === 13) return 262;
+      return 64;
     }
     function applyState(t, elapsed){
       var bi = beatAt(t), local = t - BEATS[bi].t, span = beatSpan(bi);
@@ -1752,8 +2301,7 @@
       /* piles */
       var qc = queueCounts[bi];
       for (var i = 0; i < queueFlat.length; i++) queueFlat[i].visible = i < qc;
-      var pc = pileCount(bi, t);
-      for (var j = 0; j < pileParts.length; j++) pileParts[j].visible = j < pc;
+      setPileVisible(pileCount(bi, t), elapsed);
       /* station 3 = bottleneck from its beat on */
       var glow = bi >= 8 ? (bi === 9 ? 0.85 + 0.5 * Math.sin(elapsed * 7) : 0.75) : 0.04;
       stationGlow[2].emissiveIntensity = glow;
@@ -1824,12 +2372,21 @@
         /* guide core idle motion — ambient only, never the camera */
         orb.position.y = 1.75 + Math.sin(elapsed * 1.3) * 0.05;
         orbRings[0].rotation.z += dt * 0.7; orbRings[1].rotation.x += dt * 0.5; orbRings[2].rotation.y += dt * 0.6;
-        /* controller hover */
+        updatePile(elapsed);
+        handleMat.emissiveIntensity = consoleDrag.active ? 0.95 : 0.35;
+        /* controller hover + console drag follow + pile proximity poke */
         if (renderer.xr.isPresenting){
+          if (consoleDrag.active && consoleDrag.controller){
+            rayFromObject(consoleDrag.controller);
+            updateConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone());
+          }
           var anyHover = null;
           for (var ci = 0; ci < controllers.length; ci++){
             var hits = rayFromObject(controllers[ci]);
-            if (hits.length){ anyHover = hits[0].object; break; }
+            if (hits.length && !anyHover) anyHover = hits[0].object;
+            var tip = new THREE.Vector3();
+            controllers[ci].getWorldPosition(tip);
+            if (tip.distanceTo(PILE_CENTER) < 0.95) pokePile(tip, elapsed);
           }
           setHover(anyHover);
           updateGaze(dt);
