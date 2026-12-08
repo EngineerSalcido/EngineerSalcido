@@ -32,9 +32,12 @@
         padding-bottom: calc(.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       #flatCaption {
-        position: fixed; left: 50%; transform: translateX(-50%); z-index: 6;
+        /* landscape: caption pill sits lower-RIGHT, clear of the 3D
+           console lectern at lower-left (centred, it covered the
+           console's RESTART / −10s row and status line) */
+        position: fixed; right: 1rem; z-index: 6;
         bottom: calc(4.35rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        width: min(94vw, 46rem); display: none; pointer-events: none;
+        width: min(48vw, 40rem); display: none; pointer-events: none;
         background: rgba(9,10,12,.82); border: 1px solid rgba(242,237,231,.14);
         border-radius: 10px; padding: .55rem .8rem; text-align: center;
         font-size: 1rem; line-height: 1.35; font-weight: 700; color: #F2EDE7;
@@ -105,6 +108,7 @@
         #btnConsoleReset { grid-column: span 3; order: 8; }
         #btnOpenVR { grid-column: span 12; order: 9; }
         #flatCaption {
+          left: 50%; right: auto; transform: translateX(-50%);
           bottom: calc(6.45rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
           width: calc(100vw - 1rem); font-size: .98rem; padding: .5rem .65rem;
         }
@@ -151,10 +155,15 @@
         <p>The original narration, music, and sound effects play as the master clock. The queue, the rack, the
           bottleneck, the stopwatch bench, and every diagram board change in sync with the voice — pause, seek,
           or restart and the whole room follows.</p>
-        <p><strong>Move:</strong> tap a glowing floor pad — Queue, Bottleneck, Stopwatch, Neat Station — or aim a
-          controller ray (or your gaze) at the console buttons to play, pause, and skip. Hold the trigger (or
-          squeeze) on the console's <strong>DRAG TO MOVE</strong> handle to place it where you want; <strong>HIDE</strong>
-          collapses it to a small SHOW tab, and RESET puts it back. Click the pile to nudge it. Front view is the conveyor, with four meme posters in a row on the wall above it — watch parts discharge from Assembly, travel the belt, and get pushed down the roller chute into the pile.</p>
+        <p><strong>Move:</strong> aim either controller ray at a glowing floor pad — Queue, Bottleneck, Stopwatch,
+          Neat Station — and pull the trigger (squeeze or pinch works too), or aim at the big low console to
+          play, pause, and skip. The ray turns green and the button lights up when you're on target, and the
+          line under the console names your controller, what you're hovering, and your last press. Hold the
+          trigger on <strong>DRAG TO MOVE</strong> to place the console; <strong>HIDE</strong> collapses it to a
+          SHOW tab, RESET puts it back. A/X also plays/pauses, B/Y goes Home, thumbstick left/right snap-turns
+          and up/down skips ±10s. No controllers? Gaze at a button for a second. Click the pile to nudge it.
+          Front view is the conveyor, with four meme posters in a row on the wall above it — watch parts
+          discharge from Assembly, travel the belt, and get pushed down the roller chute into the pile.</p>
         <div class="row">
           <button id="btnStartPlay" class="cbtn primary" type="button">▶&nbsp; Play the opener</button>
           <button id="btnStartVR" class="cbtn" type="button">Enter VR</button>
@@ -1174,12 +1183,13 @@
       }
     })();
     /* bottleneck tag on the gantry front beam, revealed at its beat.
-       The old floating row at y 3.02 crossed the poster row; on the
-       beam (y 2.25, z 1.47) it stays below every poster frame. */
-    var bnTag = labelPlane("BOTTLENECK", 1.85, { fs: 64, color: "#14161A", bg: "#FF6E14" });
-    bnTag.position.set(1.05, 2.25, 1.47); bnTag.visible = false; scene.add(bnTag);
-    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 2.35, { fs: 54, color: "#0e1a10", bg: "#53d769" });
-    flowTag.position.set(1.05, 2.25, 1.47); flowTag.visible = false; scene.add(flowTag);
+       On the raised beam (y 2.38, z 1.47), shifted right and a touch
+       smaller so it clears the diagram board's top-right corner and
+       stays below every poster frame. */
+    var bnTag = labelPlane("BOTTLENECK", 1.7, { fs: 64, color: "#14161A", bg: "#FF6E14" });
+    bnTag.position.set(1.25, 2.38, 1.47); bnTag.visible = false; scene.add(bnTag);
+    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 2.0, { fs: 54, color: "#0e1a10", bg: "#53d769" });
+    flowTag.position.set(1.25, 2.38, 1.47); flowTag.visible = false; scene.add(flowTag);
     /* three-segment stack light on the bottleneck bench: red while it
        constrains the line, amber mid-fix, green once it runs at takt */
     var bnStack = {
@@ -1551,25 +1561,29 @@
       dlb.position.set(-1.58, 0.8, -1.04); scene.add(dlb);
 
       /* --- overhead gantry over the belt at the pile (x 1.05) ---
-         A full portal frame, not a single dark column: twin columns
-         behind the belt (z -0.88) and twin columns flanking the pile
-         (z 1.35, x 0.38 / 1.72) joined by top side beams and cross-
-         beams with orange emissive stripes facing spawn. Front cross-
-         beam projects az 14.5 / el 8.8, columns az 5.4 and 23.0 —
-         the frame brackets the pile (az 13.6) without covering it. */
+         Portal frame flanking the pile (columns x 0.38 / 1.72),
+         raised so the crossbeams (y 2.38) project above the diagram
+         board's top edge from spawn instead of across it. The
+         rear-left column is omitted (left side beam cantilevers
+         from the front-left column): it projected straight through
+         the board's right column. Front-left column is slimmed for
+         the same reason. Frame brackets the pile (az 13.6) without
+         covering it or the board. */
       [0.38, 1.72].forEach(function(gx){
         [-0.88, 1.35].forEach(function(gz){
+          if (gx < 1.05 && gz < 0) return;   /* no rear-left column: board sightline */
+          var slim = gx < 1.05;
           box(0.3, 0.08, 0.3, M.iron, gx, 0.04, gz);
-          box(0.12, 2.25, 0.12, M.steelD, gx, 1.125, gz).castShadow = true;
-          box(0.035, 2.25, 0.02, glowOr, gx, 1.125, gz + 0.07);
+          box(slim ? 0.09 : 0.12, 2.38, slim ? 0.09 : 0.12, M.steelD, gx, 1.19, gz).castShadow = true;
+          box(0.035, 2.38, 0.02, glowOr, gx, 1.19, gz + (slim ? 0.055 : 0.07));
         });
-        box(0.12, 0.18, 2.42, M.steelD, gx, 2.25, 0.235).castShadow = true;  /* top side beam */
-        box(0.02, 0.06, 2.42, glowOr, gx + (gx < 1.05 ? -0.09 : 0.09), 2.25, 0.235);
+        box(0.12, 0.18, 2.42, M.steelD, gx, 2.38, 0.235).castShadow = true;  /* top side beam */
+        box(0.02, 0.06, 2.42, glowOr, gx + (gx < 1.05 ? -0.09 : 0.09), 2.38, 0.235);
       });
-      box(1.5, 0.19, 0.15, M.steelD, 1.05, 2.25, 1.35).castShadow = true;   /* front crossbeam */
-      box(1.5, 0.045, 0.02, glowOr, 1.05, 2.18, 1.435);
-      box(1.5, 0.19, 0.15, M.steelD, 1.05, 2.25, -0.88).castShadow = true;  /* rear crossbeam */
-      box(1.5, 0.045, 0.02, glowOr, 1.05, 2.18, -0.795);
+      box(1.5, 0.19, 0.15, M.steelD, 1.05, 2.38, 1.35).castShadow = true;   /* front crossbeam */
+      box(1.5, 0.045, 0.02, glowOr, 1.05, 2.31, 1.435);
+      box(1.5, 0.19, 0.15, M.steelD, 1.05, 2.38, -0.88).castShadow = true;  /* rear crossbeam */
+      box(1.5, 0.045, 0.02, glowOr, 1.05, 2.31, -0.795);
       box(0.52, 0.42, 0.58, DM.blue, 1.05, 2.28, -1.02).castShadow = true;   /* drive motor */
       for (var fin2 = 0; fin2 < 4; fin2++) box(0.56, 0.04, 0.06, DM.dark, 1.05, 2.14 + fin2 * 0.1, -1.02);
       box(0.24, 0.3, 2.5, M.steelD, 1.05, 2.12, 0.23).castShadow = true;     /* rail beam */
@@ -1577,16 +1591,16 @@
       box(0.02, 0.08, 2.5, glowOr, 1.185, 2.12, 0.23);
       box(0.08, 0.05, 2.5, M.steel, 1.05, 1.95, 0.23);                       /* rail strip */
       box(0.3, 0.34, 0.1, DM.red, 1.05, 2.1, 1.44);                          /* end stop */
-      box(0.09, 0.55, 0.09, M.iron, 1.05, 2.62, -0.88);                      /* mast */
-      dhose(scene, [[1.05, 2.86, -0.88], [1.05, 2.42, 0.3], [1.05, 2.3, 1.35]], 0.026, DM.mid);
+      box(0.09, 0.55, 0.09, M.iron, 1.05, 2.75, -0.88);                      /* mast */
+      dhose(scene, [[1.05, 2.99, -0.88], [1.05, 2.55, 0.3], [1.05, 2.43, 1.35]], 0.026, DM.mid);
       /* no floating BUFFER TRANSFER sign: it crossed the board and
          poster sightlines; the discharge plate + bottleneck tag on
          the front beam label the mechanism without covering either */
       /* carriage + pneumatic ram + pusher plate / gripper fingers */
       var carriage = new THREE.Group(); carriage.position.set(1.05, 2.08, -0.45); scene.add(carriage);
-      dbox(carriage, 0.56, 0.38, 0.6, DM.dark, 0, 0, 0);
-      dbox(carriage, 0.62, 0.08, 0.66, DM.tape, 0, 0.23, 0);
-      dbox(carriage, 0.58, 0.07, 0.62, glowOr, 0, -0.16, 0);
+      dbox(carriage, 0.48, 0.38, 0.6, DM.dark, 0, 0, 0);
+      dbox(carriage, 0.54, 0.08, 0.66, DM.tape, 0, 0.23, 0);
+      dbox(carriage, 0.5, 0.07, 0.62, glowOr, 0, -0.16, 0);
       dcyl(carriage, 0.09, 0.36, DM.blue, 0, 0.38, -0.05);
       hw.gantryLEDMat = new THREE.MeshStandardMaterial({ color: 0x140e04,
         emissive: 0xffa63d, emissiveIntensity: 0.4 });
@@ -1942,13 +1956,18 @@
     var boardPair = cnv(1200, 750), bx = boardPair[1];
     var boardTex = ctex(boardPair[0]);
     (function buildBoard(){
-      /* narrower board, fully inside portrait under the poster row;
-         no floating board label crossing the posters */
-      var frame = box(4.75, 3.01, 0.12, M.iron, 0, 2.42, -7.85); frame.castShadow = false;
-      var p = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 2.81),
+      /* Board shifted left and slightly narrower (centre x -0.45,
+         4.0 m wide): centred at 4.5 m, its right column sat exactly
+         behind the gantry carriage and left columns from spawn.
+         Now the board's right edge (az ~6.7°) clears the carriage
+         (az ~8°+) and the right-column content clears the slim
+         front-left gantry column. Still fully inside portrait
+         under the poster row. */
+      var frame = box(4.25, 2.7, 0.12, M.iron, -0.45, 2.42, -7.85); frame.castShadow = false;
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.5),
         new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85 }));
-      p.position.set(0, 2.42, -7.78); scene.add(p);
-      box(0.09, 1.0, 0.09, M.iron, -1.95, 0.5, -7.85); box(0.09, 1.0, 0.09, M.iron, 1.95, 0.5, -7.85);
+      p.position.set(-0.45, 2.42, -7.78); scene.add(p);
+      box(0.09, 1.0, 0.09, M.iron, -2.15, 0.5, -7.85); box(0.09, 1.0, 0.09, M.iron, 1.25, 0.5, -7.85);
     })();
     var INK = "#14161A", ORG = "#FF6E14", CRM = "#F2EDE7", GRY = "#6f6a5e";
     function bClear(){ bx.fillStyle = CRM; bx.fillRect(0, 0, 1200, 750); }
@@ -2119,8 +2138,12 @@
       boardTex.needsUpdate = true;
     }
 
-    /* ============================================================ guide — AI core */
-    var orb = new THREE.Group(); orb.position.set(1.9, 1.75, 3.3); scene.add(orb);
+    /* ============================================================ guide — AI core
+       Home (-1.35, 2.0, 3.2): the old right-side spot put the GUIDE
+       CORE label exactly over the STATION 4 plate from spawn. Here
+       it sits left-foreground, clear of STATION 1/2 plates, the
+       QUEUE sign, the board and the poster row. */
+    var orb = new THREE.Group(); orb.position.set(-1.35, 2.0, 3.2); orb.scale.setScalar(0.85); scene.add(orb);
     var orbRings = [];
     (function buildOrb(){
       var core = new THREE.Mesh(new THREE.SphereGeometry(0.13, 28, 22),
@@ -2157,6 +2180,27 @@
       while (o){ if (o.userData && o.userData.action) return o; o = o.parent; }
       return null;
     }
+    /* Forgiving invisible hit proxies: the visible console buttons are
+       only ~11 cm tall at arm's-plus distance in the headset, which is
+       a hard ray target. Every control gets a larger invisible plane
+       just in front of its face (colorWrite off, no depth write, so
+       it renders nothing but raycasts first). */
+    var hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0,
+      depthWrite: false, colorWrite: false });
+    var hitMatDS = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0,
+      depthWrite: false, colorWrite: false, side: THREE.DoubleSide });
+    function addHitBox(parent, w, h, x, y, z, action){
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), hitMat);
+      m.position.set(x, y, z); m.frustumCulled = false; m.renderOrder = -1;
+      parent.add(m); regAction(m, action); return m;
+    }
+    /* button hover/pressed visuals, keyed by action */
+    var buttonVisuals = {};
+    var pressFlashAt = {};
+    function registerButtonVisual(action, group, frameMat, faceMat){
+      if (!buttonVisuals[action]) buttonVisuals[action] = [];
+      buttonVisuals[action].push({ group: group, frameMat: frameMat, faceMat: faceMat });
+    }
 
     /* ---------------- 3D console (rides the rig, always in reach) ----------------
        Movable + hideable: hold trigger/squeeze (or mouse-drag in flat
@@ -2165,13 +2209,23 @@
        Placement is rig-relative, so it stays put across beats and
        teleports. HIDE collapses it to a SHOW CONSOLE tab at the same
        spot; RESET (console, tab row, or flat bar) restores home. */
-    /* Low-left lectern. Landscape/VR home is (-0.34,0.38,-1.8) at
-       scale 0.82; portrait home is smaller and farther (-0.28,0.68,
-       -2.0 at scale 0.60) so the whole panel, handle included, fits
-       above the flat caption band and DOM controls. Dragging is
-       clamped to the current flat field of view, so it cannot be
-       parked half off-screen. Drag / HIDE / RESET unchanged. */
-    var CONSOLE_HOME = new THREE.Vector3(-0.34, 0.38, -1.8);
+    /* Low-left lectern. Landscape home is (-0.58,0.68,-1.85) at
+       scale 0.76: raised and left so the whole panel, bottom row
+       included, clears the HTML control bar (the old y 0.38 spot
+       clipped under it) and the right-shifted caption pill.
+       Portrait home is smaller and farther (-0.28,0.68,-2.0 at
+       scale 0.60) so the whole panel, handle included, fits above
+       the flat caption band and DOM controls. Dragging is clamped
+       to the current flat field of view, so it cannot be parked
+       half off-screen. Drag / HIDE / RESET unchanged. */
+    var CONSOLE_HOME = new THREE.Vector3(-0.58, 0.68, -1.85);
+    /* VR home is closer, higher and full scale: the flat lectern spot
+       (y 0.38, 1.8 m out, scale 0.82) put ~11 cm buttons 34 degrees
+       below eye level in the headset — easy to miss with a ray and
+       hard to even see. At (-0.36, 0.70, -1.55) scale 1.0 the panel
+       is a big target in the lower-left view, clear of the caption
+       band, and still leaves the conveyor and posters unobstructed. */
+    var CONSOLE_HOME_VR = new THREE.Vector3(-0.36, 0.70, -1.55);
     var viewportLayout = { portrait: false, aspect: 1, hfovRad: 1.3, fov: 74 };
     var consoleAtHome = true;
     var consoleG = new THREE.Group();
@@ -2208,7 +2262,8 @@
       if (hb) hb.textContent = consoleHidden ? 'Show console' : 'Hide console';
     }
     function consoleHome(){
-      return (renderer.xr.isPresenting || !viewportLayout.portrait)
+      if (renderer.xr.isPresenting) return CONSOLE_HOME_VR.clone();
+      return !viewportLayout.portrait
         ? CONSOLE_HOME.clone()
         : new THREE.Vector3(-0.28, 0.68, -2.0);
     }
@@ -2275,9 +2330,15 @@
       var title = labelPlane("ACADEMY OPENER — CONSOLE", 0.8, { fs: 46, color: "#c9c2b4" });
       title.position.set(0, 0.27, 0.01); consoleG.add(title);
     })();
-    function makeButton(w, h, x, y, label, action, bgc, parent){
+    function makeButton(w, h, x, y, label, action, bgc, parent, hitW, hitH){
       var g = new THREE.Group(); g.position.set(x, y, 0.01); (parent || consoleG).add(g);
       var bg = box(w, h, 0.03, new THREE.MeshStandardMaterial({ color: 0x23252b, roughness: 0.5, metalness: 0.3 }), 0, 0, 0, g);
+      /* hover frame: orange border that lights up around the face
+         when a ray (or gaze, or mouse) is on this button */
+      var frameMat = new THREE.MeshBasicMaterial({ color: 0xFF8C3A, transparent: true,
+        opacity: 0, depthWrite: false, toneMapped: false, fog: false });
+      var frame = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.04, h + 0.04), frameMat);
+      frame.position.z = 0.016; frame.renderOrder = 4; g.add(frame);
       var pair = cnv(256, Math.round(256 * h / w)), cx = pair[1];
       var tex = ctex(pair[0]);
       var face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.012, h - 0.012),
@@ -2298,15 +2359,18 @@
       }
       draw(label);
       regAction(face, action); regAction(bg, action);
+      /* oversized invisible hit plane in front of the face */
+      addHitBox(g, hitW || (w + 0.05), hitH || (h + 0.07), 0, 0, 0.04, action);
+      registerButtonVisual(action, g, frameMat, face.material);
       return { group: g, draw: draw, face: face, bg: bg };
     }
-    var btnPlay3D = makeButton(0.42, 0.17, 0, 0.10, "▶ PLAY", "play", "#a34a08");
-    makeButton(0.19, 0.13, -0.545, 0.10, "↺ RESTART", "restart");
-    makeButton(0.19, 0.13, -0.325, 0.10, "−10s", "back");
-    makeButton(0.19, 0.13, 0.325, 0.10, "+10s", "fwd");
-    makeButton(0.19, 0.13, 0.545, 0.10, "⌂ HOME", "home");
-    makeButton(0.22, 0.105, -0.53, -0.235, "HIDE", "console-hide");
-    makeButton(0.22, 0.105, 0.53, -0.235, "RESET", "console-reset");
+    var btnPlay3D = makeButton(0.42, 0.17, 0, 0.10, "▶ PLAY", "play", "#a34a08", null, 0.43, 0.22);
+    makeButton(0.19, 0.13, -0.545, 0.10, "↺ RESTART", "restart", null, null, 0.215, 0.22);
+    makeButton(0.19, 0.13, -0.325, 0.10, "−10s", "back", null, null, 0.215, 0.22);
+    makeButton(0.19, 0.13, 0.325, 0.10, "+10s", "fwd", null, null, 0.215, 0.22);
+    makeButton(0.19, 0.13, 0.545, 0.10, "⌂ HOME", "home", null, null, 0.215, 0.22);
+    makeButton(0.22, 0.105, -0.53, -0.235, "HIDE", "console-hide", null, null, 0.27, 0.18);
+    makeButton(0.22, 0.105, 0.53, -0.235, "RESET", "console-reset", null, null, 0.27, 0.18);
     /* grab handle above the panel */
     var handleMat = new THREE.MeshStandardMaterial({ color: 0x8a3d08, roughness: 0.45, metalness: 0.3,
       emissive: 0xFF6E14, emissiveIntensity: 0.35 });
@@ -2320,12 +2384,13 @@
       var lb = labelPlane("DRAG TO MOVE", 0.58, { fs: 54, color: "#F2EDE7" });
       lb.position.set(0.08, 0.425, 0.032); consoleG.add(lb);
       regAction(bar, "console-drag"); regAction(lb, "console-drag");
+      addHitBox(consoleG, 1.18, 0.26, 0, 0.425, 0.055, "console-drag");
     })();
     /* collapsed SHOW tab — same spot, always reachable, never a trap */
     (function buildShowTab(){
       box(0.56, 0.24, 0.04, new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6, metalness: 0.3,
         emissive: 0xFF6E14, emissiveIntensity: 0.12 }), 0, 0, -0.02, showTabG);
-      makeButton(0.48, 0.16, 0, 0, "SHOW CONSOLE", "console-show", "#a34a08", showTabG);
+      makeButton(0.48, 0.16, 0, 0, "SHOW CONSOLE", "console-show", "#a34a08", showTabG, 0.62, 0.30);
     })();
     document.getElementById('btnConsoleHide').addEventListener('click', function(){ setConsoleHidden(!consoleHidden); });
     document.getElementById('btnConsoleReset').addEventListener('click', resetConsole);
@@ -2339,6 +2404,8 @@
         new THREE.MeshBasicMaterial({ map: seekTex, transparent: true }));
       seekMesh.position.set(0, -0.055, 0.012); consoleG.add(seekMesh);
       regAction(seekMesh, "seek");
+      /* tall invisible seek target; its uv.x is the seek fraction */
+      addHitBox(consoleG, 1.24, 0.14, 0, -0.055, 0.04, "seek");
       var timePair = cnv(512, 118), tx = timePair[1];
       window.__timeDraw = function(txt, st, state){
         tx.clearRect(0, 0, 512, 118);
@@ -2364,6 +2431,44 @@
       seekCtx.beginPath(); seekCtx.arc(Math.round(512 * frac), 20, 13, 0, 7); seekCtx.fill();
       seekTex.needsUpdate = true;
     }
+    /* Input status line under the console (VR only — flat composition
+       is unchanged): which controllers the page can see, what the ray
+       is hovering, and the last press that landed. If controls ever
+       feel dead again, this line says whether the headset input is
+       reaching the page at all. A twin rides the SHOW tab. */
+    var inputStatusPair = cnv(1400, 104), inputStatusCtx = inputStatusPair[1];
+    var inputStatusTex = ctex(inputStatusPair[0]);
+    var inputStatusGroups = [];
+    function buildInputStatus(parent, y){
+      var g = new THREE.Group(); g.position.set(0, y, 0); g.visible = false; parent.add(g);
+      box(1.32, 0.135, 0.03, new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.6, metalness: 0.3,
+        emissive: 0xFF6E14, emissiveIntensity: 0.08 }), 0, 0, -0.012, g);
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 0.095),
+        new THREE.MeshBasicMaterial({ map: inputStatusTex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+      m.position.z = 0.006; m.renderOrder = 6; g.add(m);
+      inputStatusGroups.push(g);
+      return g;
+    }
+    buildInputStatus(consoleG, -0.475);
+    buildInputStatus(showTabG, -0.27);
+    var inputStatusText = '';
+    function drawInputStatus(txt){
+      if (txt === inputStatusText) return;
+      inputStatusText = txt;
+      var x = inputStatusCtx;
+      x.clearRect(0, 0, 1400, 104);
+      var fs = 52;
+      x.font = "800 " + fs + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      var tw = x.measureText(txt).width;
+      if (tw > 1360){
+        fs = Math.max(30, Math.floor(fs * 1360 / tw));
+        x.font = "800 " + fs + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      }
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#FFD9B0";
+      x.fillText(txt, 700, 54);
+      inputStatusTex.needsUpdate = true;
+    }
+    drawInputStatus('Controllers: waiting…');
 
     /* ---------------- teleport pads ---------------- */
     var VIEWS = {
@@ -2385,11 +2490,29 @@
             new THREE.MeshBasicMaterial({ color: 0xFF6E14, transparent: true, opacity: 0.13, depthWrite: false }));
           disc.rotation.x = -Math.PI / 2; disc.position.y = 0.002; g.add(disc);
           regAction(ring, "view:" + name); regAction(disc, "view:" + name);
+          /* big invisible floor target: aiming anywhere near the pad
+             teleports, not just dead-centre on the ring */
+          var padHit = new THREE.Mesh(new THREE.CircleGeometry(0.92, 28), hitMatDS);
+          padHit.rotation.x = -Math.PI / 2; padHit.position.y = 0.035;
+          padHit.frustumCulled = false; padHit.renderOrder = -1; g.add(padHit);
+          regAction(padHit, "view:" + name);
           var lb = labelPlane(v.label, 1.05, { fs: 54, color: "#FFB37A", bg: "rgba(16,17,20,0.85)" });
           lb.position.set(v.pos[0], 0.62, v.pos[1]); scene.add(lb);
           regAction(lb, "view:" + name);
+          var lbHit = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.5), hitMatDS);
+          lbHit.position.set(v.pos[0], 0.62, v.pos[1]);
+          lbHit.frustumCulled = false; lbHit.renderOrder = -1; scene.add(lbHit);
+          regAction(lbHit, "view:" + name);
         })(key2, VIEWS[key2]);
       }
+    })();
+
+    /* pile poke target: an invisible sphere over the heap so a ray
+       anywhere on the pile counts, with hover feedback like a button */
+    (function buildPileHit(){
+      var m = new THREE.Mesh(new THREE.SphereGeometry(0.78, 18, 14), hitMat);
+      m.position.copy(PILE_CENTER); m.frustumCulled = false; m.renderOrder = -1;
+      scene.add(m); regAction(m, "pile");
     })();
 
     /* ---------------- captions ----------------
@@ -2465,7 +2588,7 @@
         hfovRad: 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * aspect)
       };
       if (!renderer.xr.isPresenting){
-        var scale = portrait ? 0.60 : 0.82;
+        var scale = portrait ? 0.60 : 0.76;
         consoleG.scale.setScalar(scale); showTabG.scale.setScalar(scale);
         placeConsole(consoleAtHome ? consoleHome() : consoleG.position.clone(), true);
       }
@@ -2528,13 +2651,14 @@
       console: { hidden: false, pos: [-0.34, 0.38, -1.8], dragging: false, scale: 0.82, atHome: true },
       layout: { portrait: false, aspect: 1, fov: 74, hfovDeg: 74, consoleScale: 0.82 },
       vr: { presenting: false, referenceSpace: '', headYawDeg: 0, alignYawDeg: 0, playerYawDeg: 0, desiredForward: [0, 0, -1], cameraForward: [0, 0, -1], aligns: 0 },
+      input: { controllers: 0, handedness: [], hover: '', lastAction: '', lastSource: '', presses: 0, gazeDwell: true, status: '' },
       transfer: { mode: 'idle', phase: 0, arrivalsDone: 0, arrivalsTotal: 10, arrivalPeriodS: 2.6, drainsDone: 0, drainsTotal: 7, drainPeriodS: 2.2, carriageZ: -0.45, pileTopY: 0, parts: [],
         layout: { pileAz: 13.6, pileTopEl: -11.4, pileBaseEl: -19.7, rollerChuteAz: 13.1, rollerChuteEl: -10.0,
           gantryAz: 14.5, gantryEl: 8.8, dischargeAz: -13.3, dischargeEl: -2.3,
           posterOuterEdgeAz: 18.0, posterCenterEl: 14.6, boardHalfAz: 10.2 } },
       posters: memePosterState,
       pile: { visible: 0, total: pileTotal, pokes: 0 },
-      flow: { jam: 0, wip: 0, output: 0, upstream: 0, downstream: 0, status: '', bnTag: false, flowTag: false, guide: [1.9, 1.75, 3.3], guideVisible: true, beltTopY: BELT_TOP_Y, partCount: BELT_N, partTopY: BELT_TOP_Y + 0.32, parts: [], signs: {}, tags: {} } };
+      flow: { jam: 0, wip: 0, output: 0, upstream: 0, downstream: 0, status: '', bnTag: false, flowTag: false, guide: [-1.35, 2.0, 3.2], guideVisible: true, beltTopY: BELT_TOP_Y, partCount: BELT_N, partTopY: BELT_TOP_Y + 0.32, parts: [], signs: {}, tags: {} } };
     syncConsoleState(); layoutViewport();
 
     /* ---------------- source candidates ---------------- */
@@ -2862,6 +2986,7 @@
       else if (action === 'console-reset') resetConsole();
       else if (action === 'console-drag') { /* hold-to-drag only; a tap does nothing */ }
       else if (action === 'seek' && hit && hit.uv) doSeek(hit.uv.x * DUR);
+      else if (action === 'pile') pokePile(PILE_CENTER, clk.elapsedTime);
       else if (action.indexOf('view:') === 0) goView(action.slice(5));
     }
 
@@ -2978,14 +3103,16 @@
          first renders), so align a few frames in, once camera.quaternion
          holds the real reference-space head yaw */
       vrAlignPending = 4;
-      if (consoleAtHome){
-        consoleG.scale.setScalar(0.82); showTabG.scale.setScalar(0.82);
-        placeConsole(CONSOLE_HOME.clone(), true);
-      }
+      /* full-scale console at the closer VR home (see CONSOLE_HOME_VR);
+         a console the user already placed keeps its spot, re-clamped */
+      consoleG.scale.setScalar(1.0); showTabG.scale.setScalar(1.0);
+      placeConsole(consoleAtHome ? CONSOLE_HOME_VR.clone() : consoleG.position.clone(), true);
       lastCue = "__none__";
       if (window.__opener && window.__opener.vr) window.__opener.vr.presenting = true;
       camera.position.set(0, 0, 0);
-      reticle.visible = true;
+      inputStatusGroups.forEach(function(g){ g.visible = true; });
+      resetInputState();
+      reticle.visible = connectedInputCount() === 0;
       document.getElementById('startCard').style.display = 'none';
       /* If playback somehow isn't running (e.g. session was started from
          browser UI), try once — a rejection lands in the console status
@@ -2998,82 +3125,485 @@
       if (window.__opener && window.__opener.vr) window.__opener.vr.presenting = false;
       camera.position.set(0, 1.6, 0);
       lastCue = "__none__";
+      endConsoleDrag(null);
+      inputStatusGroups.forEach(function(g){ g.visible = false; });
+      resetInputState();
       layoutViewport();
       goView(curView || 'home');
       reticle.visible = false;
       vrBusy = false; setVRButtons(false);
     });
 
-    /* ---------------- controllers: rays, hover, select ---------------- */
+    /* ---------------- controllers, hands, gaze: VR input ----------------
+       Rebuilt after Arturo's Quest report that the controls did not
+       work in VR. The old path had four strikes against it: a 1px ray
+       line with no controller model and almost no hover feedback, a
+       small low console (see CONSOLE_HOME_VR), gaze dwell running at
+       the same time as the controllers (look at Play = dwell pauses,
+       then trigger = play again, net effect "nothing happens"), and
+       trigger+squeeze both firing with no de-duplication.
+       Now: four input slots (controllers and/or hands, whatever the
+       session reports, no handedness/index assumptions), thick ray
+       tubes that stop at the hit point with a dot on target, green
+       ray + lit button frame on hover, oversized hit proxies (above),
+       select/squeeze/pinch de-duplicated per press, a gamepad-polling
+       fallback if a select event is ever missed, A/X = play/pause,
+       B/Y = home, thumbstick snap-turn and ±10s, gaze dwell ONLY
+       when no controller/hand is connected, and an input status line
+       under the console naming connected controllers, hover target
+       and last landed press. */
     var raycaster = new THREE.Raycaster();
-    var hovered = null;
-    function setHover(obj){
-      if (hovered === obj) return;
-      if (hovered && hovered.material && hovered.material.emissiveIntensity !== undefined)
-        hovered.material.emissiveIntensity = hovered.userData.baseEI || 0;
-      hovered = obj;
-      if (hovered && hovered.material && hovered.material.emissiveIntensity !== undefined){
-        if (hovered.userData.baseEI === undefined) hovered.userData.baseEI = hovered.material.emissiveIntensity;
-        hovered.material.emissiveIntensity = Math.max(0.85, hovered.userData.baseEI);
+    raycaster.far = 20;
+    var hoverAction = '';
+    var lastInputAction = '', lastInputSource = '', pressCount = 0;
+    var inputSlots = [];
+
+    function actionLabel(action){
+      var labels = { 'play': 'PLAY/PAUSE', 'restart': 'RESTART', 'back': '−10s', 'fwd': '+10s',
+        'home': 'HOME', 'console-hide': 'HIDE', 'console-show': 'SHOW CONSOLE',
+        'console-reset': 'RESET', 'console-drag': 'DRAG TO MOVE', 'seek': 'SEEK BAR', 'pile': 'PILE' };
+      if (labels[action]) return labels[action];
+      if (action && action.indexOf('view:') === 0){
+        var v = VIEWS[action.slice(5)];
+        return (v ? v.label : action.slice(5).toUpperCase()) + ' PAD';
       }
+      return (action || '').toUpperCase();
     }
     function isShown(o){ while (o){ if (!o.visible) return false; o = o.parent; } return true; }
     function shownInteractables(){ return interactables.filter(isShown); }
     function rayFromObject(obj){
+      obj.updateWorldMatrix(true, false);
       var m = new THREE.Matrix4().identity().extractRotation(obj.matrixWorld);
       raycaster.ray.origin.setFromMatrixPosition(obj.matrixWorld);
-      raycaster.ray.direction.set(0, 0, -1).applyMatrix4(m);
+      raycaster.ray.direction.set(0, 0, -1).applyMatrix4(m).normalize();
       return raycaster.intersectObjects(shownInteractables(), false);
     }
     function rayHitsPile(){
       var closest = new THREE.Vector3();
       raycaster.ray.closestPointToPoint(PILE_CENTER, closest);
-      return closest.distanceTo(PILE_CENTER) < 0.72 &&
-             raycaster.ray.origin.distanceTo(closest) < 7;
+      return closest.distanceTo(PILE_CENTER) < 0.85 &&
+             raycaster.ray.origin.distanceTo(closest) < 9;
     }
-    function pressRay(c){
-      var hits = rayFromObject(c);
+    function connectedInputCount(){
+      return inputSlots.filter(function(s){ return s.connected; }).length;
+    }
+    function slotName(slot){
+      var side = slot.handedness === 'left' ? 'L' : slot.handedness === 'right' ? 'R' : '?';
+      return side + (slot.isHand ? ' hand' : ' controller');
+    }
+    function syncInputState(){
+      var connected = inputSlots.filter(function(s){ return s.connected; });
+      var txt;
+      if (!renderer.xr.isPresenting){
+        txt = 'Controllers: ' + (connected.length ? connected.map(slotName).join(' + ') : 'waiting…');
+      } else if (!connected.length){
+        txt = 'No controller seen — gaze at a button for 1s, or wake a controller';
+      } else {
+        txt = connected.map(slotName).join(' + ') +
+          ' • Hover: ' + (hoverAction ? actionLabel(hoverAction) : '—') +
+          ' • Last: ' + (lastInputAction || '—') +
+          (lastInputSource ? ' (' + lastInputSource + ')' : '');
+      }
+      drawInputStatus(txt);
+      if (window.__opener && window.__opener.input){
+        var inp = window.__opener.input;
+        inp.controllers = connected.length;
+        inp.handedness = connected.map(function(s){ return s.handedness || ''; });
+        inp.hover = hoverAction;
+        inp.lastAction = lastInputAction;
+        inp.lastSource = lastInputSource;
+        inp.presses = pressCount;
+        inp.gazeDwell = renderer.xr.isPresenting && connected.length === 0;
+        inp.status = txt;
+      }
+      reticle.visible = renderer.xr.isPresenting && connected.length === 0;
+    }
+    function setHoverAction(action){
+      action = action || '';
+      if (hoverAction === action) return;
+      hoverAction = action;
+      syncInputState();
+    }
+    function hapticPulse(slot){
+      try {
+        var gp = slot && slot.source && slot.source.gamepad;
+        if (!gp) return;
+        if (gp.hapticActuators && gp.hapticActuators[0] && gp.hapticActuators[0].pulse)
+          gp.hapticActuators[0].pulse(0.7, 70);
+        else if (gp.vibrationActuator && gp.vibrationActuator.playEffect)
+          gp.vibrationActuator.playEffect('dual-rumble',
+            { duration: 70, strongMagnitude: 0.7, weakMagnitude: 0.4 });
+      } catch (e) { /* haptics are a nicety, never a blocker */ }
+    }
+    function recordPress(display, sourceLabel, slot, action){
+      pressCount++;
+      lastInputAction = display;
+      lastInputSource = sourceLabel || '';
+      if (action) pressFlashAt[action] = performance.now();
+      hapticPulse(slot);
+      syncInputState();
+    }
+    function recordMiss(sourceLabel){
+      lastInputAction = 'MISS — aim at a button';
+      lastInputSource = sourceLabel || '';
+      syncInputState();
+    }
+    function resetInputState(){
+      inputSlots.forEach(function(s){
+        s.down = { trigger: false, squeeze: false, pinch: false };
+        s.poll = { trigger: false, squeeze: false };
+        s.hover = '';
+        if (s.dot) s.dot.visible = false;
+      });
+      hoverAction = '';
+      lastInputAction = ''; lastInputSource = '';
+      dwellTarget = null; dwellTime = 0; dwellArmed = true;
+      drawReticle(0);
+      syncInputState();
+    }
+    /* per-frame button frame/face feedback: orange frame on hover,
+       white flash for ~250 ms after a landed press */
+    function updateButtonVisuals(){
+      var now = performance.now();
+      for (var action in buttonVisuals){
+        var flashAge = pressFlashAt[action] ? now - pressFlashAt[action] : 1e9;
+        var flashing = flashAge < 260;
+        var hovered = hoverAction === action;
+        buttonVisuals[action].forEach(function(v){
+          v.frameMat.opacity = flashing ? 0.95 : hovered ? 0.9 : 0;
+          v.frameMat.color.setHex(flashing ? 0xffffff : 0xFF8C3A);
+          if (action !== 'play')
+            v.faceMat.emissiveIntensity = flashing ? 1.0 : hovered ? 0.75 : 0.28;
+        });
+      }
+    }
+
+    function pressFromRay(slot, sourceLabel){
+      /* matrices current at event time, not last frame's */
+      scene.updateMatrixWorld(true);
+      var hits = rayFromObject(slot.rayObj);
       var target = hits.length ? findAction(hits[0].object) : null;
       if (target && target.userData.action === 'console-drag'){
-        beginConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone(), c, false);
+        recordPress('DRAG TO MOVE', sourceLabel, slot, 'console-drag');
+        beginConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone(), slot.rayObj, false);
         return;
       }
-      if (target){ doAction(target.userData.action, hits[0]); return; }
-      if (rayHitsPile()) pokePile(PILE_CENTER, clk.elapsedTime);
+      if (target){
+        var action = target.userData.action;
+        recordPress(actionLabel(action), sourceLabel, slot, action);
+        doAction(action, hits[0]);
+        return;
+      }
+      if (rayHitsPile()){
+        recordPress('PILE', sourceLabel, slot, 'pile');
+        pokePile(PILE_CENTER, clk.elapsedTime);
+        return;
+      }
+      recordMiss(sourceLabel);
     }
-    function makeController(idx){
-      var c = renderer.xr.getController(idx);
-      var geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -6)]);
-      var line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff8c3a, transparent: true, opacity: 0.75 }));
-      c.add(line); alignG.add(c);   /* same yaw compensation as the camera */
-      c.addEventListener('selectstart', function(){ pressRay(c); });
-      c.addEventListener('squeezestart', function(){ pressRay(c); });
-      c.addEventListener('selectend', function(){ endConsoleDrag(c); });
-      c.addEventListener('squeezeend', function(){ endConsoleDrag(c); });
-      return c;
+    /* One physical press can surface as selectstart + select, or
+       trigger and grip together, or a select event AND a gamepad
+       poll edge. De-duplicate per slot/family, and across families
+       inside 300 ms, so Play/Pause can never double-toggle. */
+    function handlePress(slot, family, sourceLabel){
+      if (slot.down[family]) return;
+      slot.down[family] = true;
+      var now = performance.now();
+      if (now - slot.lastFireAt < 300) return;
+      slot.lastFireAt = now;
+      pressFromRay(slot, sourceLabel);
     }
-    var controllers = [makeController(0), makeController(1)];
+    function handleRelease(slot, family){
+      slot.down[family] = false;
+      if (!slot.down.trigger && !slot.down.squeeze && !slot.down.pinch)
+        endConsoleDrag(slot.rayObj);
+    }
+    function markConnected(slot, source){
+      if (!source) return;
+      slot.source = source;
+      slot.handedness = source.handedness || '';
+      slot.isHand = !!source.hand;
+      slot.connected = true;
+      syncInputState();
+    }
+    function markDisconnected(slot){
+      slot.connected = false;
+      slot.source = null;
+      slot.hover = '';
+      if (slot.dot) slot.dot.visible = false;
+      endConsoleDrag(slot.rayObj);
+      syncInputState();
+    }
 
-    /* ---------------- gaze dwell fallback ---------------- */
-    var dwellTarget = null, dwellTime = 0;
+    var rayTubeGeo = new THREE.CylinderGeometry(0.0038, 0.0038, 1, 10, 1, true);
+    rayTubeGeo.rotateX(-Math.PI / 2);          /* axis +Y -> -Z */
+    rayTubeGeo.translate(0, 0, -0.5);          /* unit ray, origin at controller */
+    function makeInputSlot(idx){
+      var rayObj = renderer.xr.getController(idx);
+      var gripObj = renderer.xr.getControllerGrip(idx);
+      var handObj = renderer.xr.getHand(idx);
+      var slot = { idx: idx, rayObj: rayObj, gripObj: gripObj, handObj: handObj,
+        connected: false, source: null, handedness: '', isHand: false, hover: '',
+        down: { trigger: false, squeeze: false, pinch: false },
+        poll: { trigger: false, squeeze: false },
+        btn: {}, stickAt: 0, lastFireAt: 0, dot: null, rayMesh: null };
+      /* thick visible ray that stops at the hit point */
+      var rayMesh = new THREE.Mesh(rayTubeGeo, new THREE.MeshBasicMaterial({
+        color: 0xff8c3a, transparent: true, opacity: 0.9, toneMapped: false, fog: false }));
+      rayMesh.frustumCulled = false; rayMesh.renderOrder = 15;
+      rayMesh.scale.set(1, 1, 5);
+      rayObj.add(rayMesh); slot.rayMesh = rayMesh;
+      var tip = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffd9b0, toneMapped: false, fog: false }));
+      rayObj.add(tip);
+      alignG.add(rayObj);   /* same yaw compensation as the camera */
+      /* simple controller body on the grip space so the hand itself
+         is visible, not just a floating ray */
+      var bodyMat = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.45, metalness: 0.35 });
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.042, 0.17), bodyMat);
+      body.position.set(0, 0, -0.035); body.rotation.x = 0.35; gripObj.add(body);
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.047, 0.0085, 10, 28), bodyMat);
+      ring.position.set(0, 0.035, -0.085); ring.rotation.x = 0.5; gripObj.add(ring);
+      var accent = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.01, 0.05),
+        new THREE.MeshBasicMaterial({ color: 0xFF6E14, toneMapped: false }));
+      accent.position.set(0, 0.024, -0.02); accent.rotation.x = 0.35; gripObj.add(accent);
+      alignG.add(gripObj);
+      var wrist = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffb37a, transparent: true, opacity: 0.55, toneMapped: false }));
+      handObj.add(wrist);
+      alignG.add(handObj);
+      /* hit dot, scene-level so it sits exactly on the target */
+      var dot = new THREE.Mesh(new THREE.SphereGeometry(0.021, 14, 12),
+        new THREE.MeshBasicMaterial({ color: 0x7dff8a, depthTest: false, toneMapped: false, fog: false }));
+      dot.visible = false; dot.renderOrder = 25; dot.frustumCulled = false;
+      scene.add(dot); slot.dot = dot;
+
+      /* Events are bound once, before any session, on the target-ray
+         space only: Three forwards each XR event to target-ray, grip
+         and hand spaces, so binding all three would triple-fire.
+         Pinch is bound on the hand space for the same reason. */
+      rayObj.addEventListener('connected', function(e){ markConnected(slot, e.data); });
+      rayObj.addEventListener('disconnected', function(){ markDisconnected(slot); });
+      rayObj.addEventListener('selectstart', function(){
+        handlePress(slot, 'trigger', slotName(slot) + ' trigger');
+      });
+      rayObj.addEventListener('select', function(){
+        /* fallback only: if selectstart already fired, down.trigger
+           is still true here and handlePress ignores this */
+        handlePress(slot, 'trigger', slotName(slot) + ' trigger');
+      });
+      rayObj.addEventListener('selectend', function(){ handleRelease(slot, 'trigger'); });
+      rayObj.addEventListener('squeezestart', function(){
+        handlePress(slot, 'squeeze', slotName(slot) + ' squeeze');
+      });
+      rayObj.addEventListener('squeeze', function(){
+        handlePress(slot, 'squeeze', slotName(slot) + ' squeeze');
+      });
+      rayObj.addEventListener('squeezeend', function(){ handleRelease(slot, 'squeeze'); });
+      handObj.addEventListener('pinchstart', function(){
+        handlePress(slot, 'pinch', slotName(slot) + ' pinch');
+      });
+      handObj.addEventListener('pinchend', function(){ handleRelease(slot, 'pinch'); });
+      inputSlots.push(slot);
+      return slot;
+    }
+    /* four slots: two controllers, two hands, or any mix the session
+       reports — slot order/handedness are never assumed */
+    for (var slotIdx = 0; slotIdx < 4; slotIdx++) makeInputSlot(slotIdx);
+    var controllers = inputSlots.map(function(s){ return s.rayObj; });
+
+    function findSlotForSource(source, index){
+      var i, slot;
+      for (i = 0; i < inputSlots.length; i++)
+        if (inputSlots[i].source === source) return inputSlots[i];
+      var matches = inputSlots.filter(function(s){
+        return s.connected && s.handedness === (source.handedness || '') &&
+               s.isHand === !!source.hand;
+      });
+      if (matches.length === 1) return matches[0];
+      slot = inputSlots[index];
+      return (slot && !slot.connected) ? slot : null;
+    }
+    /* Gamepad polling fallback + thumbstick/buttons. If a select
+       event is ever swallowed, the trigger edge here still lands the
+       press; de-duplication in handlePress keeps it single. */
+    function pollInputSources(){
+      var session = renderer.xr.getSession && renderer.xr.getSession();
+      if (!session || !session.inputSources) return;
+      var now = performance.now();
+      for (var i = 0; i < session.inputSources.length; i++){
+        var source = session.inputSources[i];
+        var slot = findSlotForSource(source, i);
+        if (!slot) continue;
+        if (!slot.connected) markConnected(slot, source);
+        var gp = source.gamepad;
+        if (!gp || !gp.buttons) continue;
+        var trig = !!(gp.buttons[0] && gp.buttons[0].pressed);
+        var grip = !!(gp.buttons[1] && gp.buttons[1].pressed);
+        if (trig && !slot.poll.trigger)
+          handlePress(slot, 'trigger', slotName(slot) + ' trigger');
+        if (!trig && slot.poll.trigger) handleRelease(slot, 'trigger');
+        slot.poll.trigger = trig;
+        if (grip && !slot.poll.squeeze)
+          handlePress(slot, 'squeeze', slotName(slot) + ' squeeze');
+        if (!grip && slot.poll.squeeze) handleRelease(slot, 'squeeze');
+        slot.poll.squeeze = grip;
+        /* A/X play-pause, B/Y home — no aiming needed */
+        [4, 5].forEach(function(bi){
+          var pressed = !!(gp.buttons[bi] && gp.buttons[bi].pressed);
+          if (pressed && !slot.btn[bi]){
+            if (bi === 4){ recordPress('PLAY/PAUSE', slotName(slot) + ' A/X', slot, 'play'); togglePlay(); }
+            else { recordPress('HOME', slotName(slot) + ' B/Y', slot, 'home'); goView('home'); }
+          }
+          slot.btn[bi] = pressed;
+        });
+        /* thumbstick: left/right snap-turn 30°, up/down seek ±10s */
+        if (gp.axes && gp.axes.length >= 2){
+          var ax = gp.axes.length >= 4 ? gp.axes[2] : gp.axes[0];
+          var ay = gp.axes.length >= 4 ? gp.axes[3] : gp.axes[1];
+          if (now - slot.stickAt > 550){
+            if (Math.abs(ax) > 0.75){
+              slot.stickAt = now;
+              player.rotation.y -= Math.sign(ax) * Math.PI / 6;
+              recordPress(ax > 0 ? 'SNAP-TURN RIGHT' : 'SNAP-TURN LEFT',
+                slotName(slot) + ' thumbstick', slot, null);
+            } else if (Math.abs(ay) > 0.8){
+              slot.stickAt = now;
+              doSeek(tNow() + (ay < 0 ? 10 : -10));
+              recordPress(ay < 0 ? '+10s' : '−10s', slotName(slot) + ' thumbstick', slot, ay < 0 ? 'fwd' : 'back');
+            }
+          }
+        }
+      }
+    }
+    function updateInputHover(){
+      consoleG.updateWorldMatrix(true, true);
+      showTabG.updateWorldMatrix(true, true);
+      var anyHover = '';
+      inputSlots.forEach(function(slot){
+        if (!slot.connected || !slot.rayObj.visible){
+          slot.hover = '';
+          if (slot.dot) slot.dot.visible = false;
+          return;
+        }
+        var hits = rayFromObject(slot.rayObj);
+        var target = hits.length ? findAction(hits[0].object) : null;
+        slot.hover = target ? target.userData.action : '';
+        var dist = hits.length ? Math.max(0.25, Math.min(8, hits[0].distance)) : 5;
+        slot.rayMesh.scale.set(slot.hover ? 1.9 : 1, slot.hover ? 1.9 : 1, dist);
+        slot.rayMesh.material.color.setHex(slot.hover ? 0x7dff8a : 0xff8c3a);
+        if (hits.length){
+          slot.dot.position.copy(hits[0].point);
+          slot.dot.visible = true;
+        } else slot.dot.visible = false;
+        if (slot.hover && !anyHover) anyHover = slot.hover;
+      });
+      /* with controllers present they own hover; gaze owns it only
+         in the no-controller fallback (updateGaze) */
+      if (anyHover || connectedInputCount() > 0) setHoverAction(anyHover);
+    }
+
+    /* ---------------- gaze dwell fallback ----------------
+       Only when NO controller/hand is connected. Running dwell
+       alongside controllers double-fired Play/Pause (dwell pause +
+       trigger play). After firing, dwell disarms until the gaze
+       leaves the target, so staring at Play cannot re-toggle it. */
+    var dwellTarget = null, dwellTime = 0, dwellArmed = true;
     var camDir = new THREE.Vector3(), camPos = new THREE.Vector3();
     function updateGaze(dt){
       if (!renderer.xr.isPresenting) return;
+      if (connectedInputCount() > 0){
+        if (dwellTarget){ dwellTarget = null; dwellTime = 0; drawReticle(0); }
+        return;
+      }
       camera.getWorldPosition(camPos); camera.getWorldDirection(camDir);
       raycaster.ray.origin.copy(camPos); raycaster.ray.direction.copy(camDir);
       var hits = raycaster.intersectObjects(shownInteractables(), false);
       var target = hits.length ? findAction(hits[0].object) : null;
       if (target && target.userData.action === 'console-drag') target = null;  /* drag needs a hand */
-      if (target !== dwellTarget){ dwellTarget = target; dwellTime = 0; drawReticle(0); }
-      if (dwellTarget){
+      if (target !== dwellTarget){
+        dwellTarget = target; dwellTime = 0; dwellArmed = true; drawReticle(0);
+        setHoverAction(target ? target.userData.action : '');
+      }
+      if (dwellTarget && dwellArmed){
         dwellTime += dt;
-        drawReticle(Math.min(1, dwellTime / 1.15));
-        if (dwellTime >= 1.15){
-          doAction(dwellTarget.userData.action, hits[0]);
-          dwellTarget = null; dwellTime = -0.6; drawReticle(0);
+        drawReticle(Math.min(1, dwellTime / 1.0));
+        if (dwellTime >= 1.0){
+          dwellArmed = false; drawReticle(0);
+          var action = dwellTarget.userData.action;
+          recordPress(actionLabel(action), 'gaze dwell', null, action);
+          doAction(action, hits[0]);
         }
       }
     }
+    syncInputState();
+
+    /* Simulated-input hooks for flat/headless verification: the same
+       raycast + record + doAction path a real trigger press takes,
+       plus a true selectstart dispatch on a slot's target-ray space.
+       Headset behaviour itself remains NOT CHECKED until Arturo
+       retests in Quest. */
+    window.__opener.inputDebug = {
+      pressAt: function(origin, dir, sourceLabel){
+        scene.updateMatrixWorld(true);
+        raycaster.ray.origin.fromArray(origin);
+        raycaster.ray.direction.fromArray(dir).normalize();
+        var hits = raycaster.intersectObjects(shownInteractables(), false);
+        var target = hits.length ? findAction(hits[0].object) : null;
+        if (!target) { recordMiss(sourceLabel || 'simulated press'); return ''; }
+        var action = target.userData.action;
+        recordPress(actionLabel(action), sourceLabel || 'simulated press', null, action);
+        if (action !== 'console-drag') doAction(action, hits[0]);
+        return action;
+      },
+      hoverAt: function(origin, dir){
+        scene.updateMatrixWorld(true);
+        raycaster.ray.origin.fromArray(origin);
+        raycaster.ray.direction.fromArray(dir).normalize();
+        var hits = raycaster.intersectObjects(shownInteractables(), false);
+        var target = hits.length ? findAction(hits[0].object) : null;
+        return target ? target.userData.action : '';
+      },
+      buttonWorld: function(action){
+        var v = buttonVisuals[action];
+        if (!v || !v.length) return null;
+        scene.updateMatrixWorld(true);
+        var p = new THREE.Vector3();
+        v[0].group.getWorldPosition(p);
+        return [p.x, p.y, p.z];
+      },
+      dispatchSelect: function(slotIdx, targetWorld){
+        var slot = inputSlots[slotIdx || 0];
+        if (!slot) return '';
+        scene.updateMatrixWorld(true);
+        var origin = new THREE.Vector3();
+        camera.getWorldPosition(origin);
+        origin.x += 0.25; origin.y -= 0.25;
+        var target = new THREE.Vector3().fromArray(targetWorld);
+        var m = new THREE.Matrix4().lookAt(origin, target, new THREE.Vector3(0, 1, 0));
+        var worldQuat = new THREE.Quaternion().setFromRotationMatrix(m);
+        alignG.updateWorldMatrix(true, false);
+        var localPos = alignG.worldToLocal(origin.clone());
+        var alignQuat = new THREE.Quaternion();
+        alignG.getWorldQuaternion(alignQuat);
+        var localQuat = alignQuat.invert().multiply(worldQuat);
+        slot.rayObj.position.copy(localPos);
+        slot.rayObj.quaternion.copy(localQuat);
+        slot.rayObj.matrix.compose(localPos, localQuat, new THREE.Vector3(1, 1, 1));
+        slot.rayObj.matrixWorldNeedsUpdate = true;
+        slot.lastFireAt = 0;
+        slot.rayObj.dispatchEvent({ type: 'selectstart' });
+        slot.rayObj.dispatchEvent({ type: 'selectend' });
+        return lastInputAction;
+      },
+      state: function(){
+        return { t: tNow(), paused: tPaused(), view: curView, consoleHidden: consoleHidden,
+          hover: hoverAction, lastAction: lastInputAction, lastSource: lastInputSource,
+          presses: pressCount, controllers: connectedInputCount(),
+          consolePos: [consoleG.position.x, consoleG.position.y, consoleG.position.z],
+          consoleScale: consoleG.scale.x };
+      }
+    };
 
     /* ---------------- flat input: drag-look, console drag, click ---------------- */
     var dragging = false, lastPX = 0, lastPY = 0, downAt = 0, downX = 0, downY = 0;
@@ -3091,6 +3621,7 @@
         var hits = flatRay(e).intersectObjects(shownInteractables(), false);
         var target = hits.length ? findAction(hits[0].object) : null;
         if (target && target.userData.action === 'console-drag'){
+          recordPress('DRAG TO MOVE', 'mouse/tap', null, 'console-drag');
           beginConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone(), null, true);
           dragging = false;
           return;
@@ -3105,7 +3636,13 @@
         updateConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone());
         return;
       }
-      if (!dragging) return;
+      if (!dragging){
+        /* mouse hover lights the same button frame a VR ray does */
+        var hits = flatRay(e).intersectObjects(shownInteractables(), false);
+        var target = hits.length ? findAction(hits[0].object) : null;
+        setHoverAction(target ? target.userData.action : '');
+        return;
+      }
       var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
       lastPX = e.clientX; lastPY = e.clientY;
       faceG.rotation.y -= dx * 0.0042;
@@ -3119,8 +3656,14 @@
       if (!wasConsoleDrag && moved < 6 && performance.now() - downAt < 400 && !renderer.xr.isPresenting){
         var hits = flatRay(e).intersectObjects(shownInteractables(), false);
         var target = hits.length ? findAction(hits[0].object) : null;
-        if (target) doAction(target.userData.action, hits[0]);
-        else if (rayHitsPile()) pokePile(PILE_CENTER, clk.elapsedTime);
+        if (target){
+          recordPress(actionLabel(target.userData.action), 'mouse/tap', null, target.userData.action);
+          doAction(target.userData.action, hits[0]);
+        }
+        else if (rayHitsPile()){
+          recordPress('PILE', 'mouse/tap', null, 'pile');
+          pokePile(PILE_CENTER, clk.elapsedTime);
+        }
       }
     });
     window.addEventListener('resize', layoutViewport);
@@ -3353,15 +3896,16 @@
         /* stopped audio must be impossible to miss in the headset:
            the console Play button breathes until the film is running */
         btnPlay3D.face.material.emissiveIntensity =
-          (tPaused() && !tEnded()) ? 0.6 + 0.4 * Math.sin(elapsed * 5) : 0.28;
+          ((tPaused() && !tEnded()) ? 0.6 + 0.4 * Math.sin(elapsed * 5) : 0.28) +
+          (hoverAction === 'play' ? 0.45 : 0);
         /* guide core idle motion — ambient only, never the camera.
            During the bottleneck / constraint-broken beats it parks
            up and to the right: its home spot sits exactly on the
            spawn -> Station 4 sightline and hid the downstream line. */
         var aside = smooth(35.5, 37, t) * (1 - smooth(82.4, 84, t));
-        orb.position.set(1.9 + 5.0 * aside,
-          1.75 + 1.75 * aside + Math.sin(elapsed * 1.3) * 0.05,
-          3.3 + 1.0 * aside);
+        orb.position.set(-1.35 + 5.0 * aside,
+          2.0 + 1.75 * aside + Math.sin(elapsed * 1.3) * 0.05,
+          3.2 + 1.0 * aside);
         /* hard hide for the whole bottleneck/flow window (flat + VR):
            parking alone still crossed Station 4 from some viewpoints */
         orb.visible = !(t >= 37 && t <= 82.4);
@@ -3373,24 +3917,26 @@
         if (dustPoints){ dustPoints.rotation.y = elapsed * 0.004; dustPoints.position.y = Math.sin(elapsed * 0.11) * 0.08; }
         orbRings[0].rotation.z += dt * 0.7; orbRings[1].rotation.x += dt * 0.5; orbRings[2].rotation.y += dt * 0.6;
         updatePile(elapsed);
-        handleMat.emissiveIntensity = consoleDrag.active ? 0.95 : 0.35;
-        /* controller hover + console drag follow + pile proximity poke */
+        handleMat.emissiveIntensity =
+          consoleDrag.active ? 0.95 : hoverAction === 'console-drag' ? 0.8 : 0.35;
+        /* VR input: gamepad-poll fallback, ray hover, gaze fallback,
+           console drag follow, pile proximity poke */
         if (renderer.xr.isPresenting){
+          pollInputSources();
           if (consoleDrag.active && consoleDrag.controller){
             rayFromObject(consoleDrag.controller);
             updateConsoleDrag(raycaster.ray.origin.clone(), raycaster.ray.direction.clone());
           }
-          var anyHover = null;
-          for (var ci = 0; ci < controllers.length; ci++){
-            var hits = rayFromObject(controllers[ci]);
-            if (hits.length && !anyHover) anyHover = hits[0].object;
+          updateInputHover();
+          for (var ci = 0; ci < inputSlots.length; ci++){
+            if (!inputSlots[ci].connected || !inputSlots[ci].rayObj.visible) continue;
             var tip = new THREE.Vector3();
-            controllers[ci].getWorldPosition(tip);
+            inputSlots[ci].rayObj.getWorldPosition(tip);
             if (tip.distanceTo(PILE_CENTER) < 0.95) pokePile(tip, elapsed);
           }
-          setHover(anyHover);
           updateGaze(dt);
         }
+        updateButtonVisuals();
         renderer.render(scene, camera);
       } catch (err) {
         if (!window.__loopErr){ window.__loopErr = true; showErr('Render hiccup: ' + (err && err.message ? err.message : err)); }
