@@ -59,8 +59,9 @@
       }
       #startCard .card {
         max-width: 31rem; width: 100%; max-height: calc(100dvh - 7rem); overflow-y: auto;
-        background: rgba(16,17,20,.94); pointer-events: auto;
-        border: 1px solid #33353c; border-top: 4px solid #FF6E14; border-radius: 10px;
+        background: linear-gradient(165deg, rgba(26,27,32,.96), rgba(13,14,17,.96)); pointer-events: auto;
+        border: 1px solid #3a3c44; border-top: 4px solid #FF6E14; border-radius: 12px;
+        box-shadow: 0 14px 34px rgba(0,0,0,.5);
         padding: 1.15rem 1.25rem 1rem;
       }
       #startCard h1 { margin: 0 0 .2rem; font-size: 1.55rem; line-height: 1.15; letter-spacing: .01em; }
@@ -87,8 +88,8 @@
           display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis;
           white-space: nowrap; font-size: .78rem;
         }
-        #status { font-size: .78rem; overflow: hidden; text-overflow: ellipsis; }
-        #clock { font-size: .78rem; }
+        #status { font-size: .78rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        #clock { font-size: .78rem; white-space: nowrap; flex: none; }
         #botbar {
           display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
           padding-bottom: calc(.4rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -280,9 +281,9 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;   /* PCFSoft timed out the audit browser (software GL) */
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.16;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.xr.enabled = true;
     app.appendChild(renderer.domElement);
@@ -464,13 +465,16 @@
     function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
     /* ---------------- lights ---------------- */
-    scene.add(new THREE.HemisphereLight(0x4a5262, 0x14100c, 1.15));
-    var key = new THREE.SpotLight(0xffd9a8, 300, 34, 0.85, 0.55, 1.6);
+    scene.add(new THREE.HemisphereLight(0x55617a, 0x171208, 1.3));
+    var key = new THREE.SpotLight(0xffd9a8, 320, 34, 0.85, 0.6, 1.6);
     key.position.set(2, 8.5, 3.5); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004;
     scene.add(key); key.target.position.set(0, 0.8, -0.5); scene.add(key.target);
-    var fill = new THREE.PointLight(0x91a7c4, 22, 30, 1.8); fill.position.set(-7, 4.5, 6); scene.add(fill);
-    var rim = new THREE.PointLight(0xFF6E14, 10, 22, 1.8); rim.position.set(0, 3.4, -6.4); scene.add(rim);
+    var fill = new THREE.PointLight(0x91a7c4, 30, 32, 1.8); fill.position.set(-7, 4.5, 6); scene.add(fill);
+    /* rim doubles as the constraint accent: orange while the line is
+       jammed, easing to green as the constraint breaks (updateFlow) */
+    var rim = new THREE.PointLight(0xFF6E14, 14, 24, 1.8); rim.position.set(0, 3.4, -6.4); scene.add(rim);
+    var rimJam = new THREE.Color(0xFF6E14), rimFlow = new THREE.Color(0x53d769);
 
     /* ---------------- floor, walls, horizon glow ---------------- */
     (function buildRoom(){
@@ -551,9 +555,28 @@
       box(38, 0.22, 0.05, M.steelD, 0, 0.11, -8.03);
       box(38, 0.045, 0.03, new THREE.MeshStandardMaterial({ color: 0x8a3d0c, roughness: 0.6,
         emissive: 0xFF6E14, emissiveIntensity: 0.35 }), 0, 0.34, -8.04);
-      /* warm window slits high on the back wall — practicals that keep the room readable */
-      var slitMat = new THREE.MeshStandardMaterial({ color: 0x1a140d, emissive: 0xffa64d, emissiveIntensity: 0.95 });
-      for (var s = -2; s <= 2; s++){ if (s !== 0) box(3.4, 0.5, 0.06, slitMat, s * 6.4, 5.3, -8.02); }
+      /* warm window slits high on the back wall — practicals that keep
+         the room readable. Textured (gradient + mullions + grime) so
+         they read as lit glazing, not flat beige rectangles. */
+      var slitPair = cnv(512, 80), slx = slitPair[1];
+      var slg = slx.createLinearGradient(0, 0, 0, 80);
+      slg.addColorStop(0, "#ffd9a0"); slg.addColorStop(0.55, "#f5a84f"); slg.addColorStop(1, "#b96a24");
+      slx.fillStyle = slg; slx.fillRect(0, 0, 512, 80);
+      for (var sgn = 0; sgn < 260; sgn++){
+        slx.fillStyle = "rgba(90,45,10," + (0.05 + Math.random() * 0.14) + ")";
+        slx.fillRect(Math.random() * 512, Math.random() * 80, 3 + Math.random() * 22, 2);
+      }
+      slx.fillStyle = "rgba(24,20,16,0.92)";
+      for (var sm = 0; sm <= 6; sm++) slx.fillRect(sm * 85 - 3, 0, 6, 80);
+      slx.fillRect(0, 0, 512, 5); slx.fillRect(0, 75, 512, 5);
+      var slitMat = new THREE.MeshBasicMaterial({ map: ctex(slitPair[0]), toneMapped: false, fog: false });
+      slitMat.color.setRGB(0.92, 0.88, 0.82);
+      for (var s = -2; s <= 2; s++){
+        if (s === 0) continue;
+        box(3.52, 0.62, 0.05, M.iron, s * 6.4, 5.3, -8.04);
+        var slit = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.5), slitMat);
+        slit.position.set(s * 6.4, 5.3, -8.01); scene.add(slit);
+      }
       /* horizon glow backdrop above/behind the wall line */
       var gp = cnv(512, 256), gx = gp[1];
       var grad = gx.createRadialGradient(256, 190, 20, 256, 190, 320);
@@ -585,11 +608,11 @@
         bulb.position.set(px, 4.78, 0); scene.add(bulb);
         var pl = new THREE.PointLight(0xffbe78, 10, 11, 1.9); pl.position.set(px, 4.6, 0); scene.add(pl);
         var cone = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 1.7, 3.5, 20, 1, true),
-          new THREE.MeshBasicMaterial({ map: coneTex, color: 0xffbe78, transparent: true, opacity: 0.08,
+          new THREE.MeshBasicMaterial({ map: coneTex, color: 0xffbe78, transparent: true, opacity: 0.045,
             blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
         cone.position.set(px, 3.0, 0); cone.renderOrder = 3; scene.add(cone);
         var pool = new THREE.Mesh(new THREE.CircleGeometry(1.75, 28),
-          new THREE.MeshBasicMaterial({ map: poolTex, color: 0xffa64d, transparent: true, opacity: 0.18,
+          new THREE.MeshBasicMaterial({ map: poolTex, color: 0xffa64d, transparent: true, opacity: 0.13,
             blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
         pool.rotation.x = -Math.PI / 2; pool.position.set(px, 0.02, 0); pool.renderOrder = 2; scene.add(pool);
       }
@@ -716,6 +739,16 @@
         emissive: 0xffbe78, emissiveIntensity: 2.2 });
       /* deep frame box reaches back into the wall face so the poster
          hangs proud of the pipes instead of floating off the wall */
+      /* warm halo spilling onto the wall around each frame, so the
+         row reads as lit posters in a dark room, not pasted cards */
+      var haloPair = cnv(256, 256), hpx = haloPair[1];
+      var hpg = hpx.createRadialGradient(128, 128, 30, 128, 128, 128);
+      hpg.addColorStop(0, "rgba(255,190,120,0.55)"); hpg.addColorStop(0.62, "rgba(255,150,70,0.20)");
+      hpg.addColorStop(1, "rgba(255,140,60,0)");
+      hpx.fillStyle = hpg; hpx.fillRect(0, 0, 256, 256);
+      var haloMat = new THREE.MeshBasicMaterial({ map: ctex(haloPair[0]), transparent: true,
+        opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+      var haloGeo = new THREE.PlaneGeometry(SIZE + 0.55, SIZE + 0.55);
       var frameGeo = new THREE.BoxGeometry(SIZE + 0.2, SIZE + 0.2, 0.3);
       var matGeo = new THREE.PlaneGeometry(SIZE + 0.11, SIZE + 0.11);
       var posterGeo = new THREE.PlaneGeometry(SIZE, SIZE);
@@ -744,6 +777,8 @@
                       spawnElevationDeg: Math.round(Math.atan2(CY - 1.6, 5.4 - FACE_Z) * 1800 / Math.PI) / 10 };
         memePosterState.push(state);
         var g = new THREE.Group(); g.position.set(x, CY, 0); scene.add(g);
+        var halo = new THREE.Mesh(haloGeo, haloMat);
+        halo.position.z = FACE_Z - 0.24; halo.frustumCulled = false; halo.renderOrder = 1; g.add(halo);
         var frame = new THREE.Mesh(frameGeo, frameMat);
         frame.position.z = FACE_Z - 0.165; frame.frustumCulled = false; g.add(frame);
         var mat = new THREE.Mesh(matGeo, matMat);
@@ -817,12 +852,14 @@
 
     /* ---------------- conveyor + four stations ---------------- */
     var ST_X = [-6.75, -2.25, 2.25, 6.75];
+    var conveyorRollers = [];
     (function buildConveyor(){
       box(19.4, 0.1, 1.15, M.iron, 0, 0.86, 0);                       /* frame */
       var belt = box(19.4, 0.045, 1.0, M.belt, 0, 0.925, 0); belt.receiveShadow = true;
       for (var i = 0; i < 26; i++){
         var r = cyl(0.045, 0.045, 1.0, M.steelD, -9.4 + i * 0.75, 0.9, 0);
         r.rotation.x = Math.PI / 2;
+        conveyorRollers.push(r);   /* spun from belt travel in updateFlow */
       }
       for (var lx = -9; lx <= 9; lx += 3){
         box(0.09, 0.86, 0.09, M.iron, lx, 0.43, 0.48); box(0.09, 0.86, 0.09, M.iron, lx, 0.43, -0.48);
@@ -1642,32 +1679,44 @@
       dlb.position.set(-1.58, 0.8, -1.04); scene.add(dlb);
 
       /* --- overhead gantry over the belt at the pile (x 1.05) ---
-         Portal frame flanking the pile (columns x 0.30 / 1.72),
-         raised so the crossbeams (y 2.38) project above the diagram
-         board's top edge from spawn instead of across it. The
-         rear-left column is omitted (left side beam cantilevers
-         from the front-left column): it projected straight through
-         the board's right column. The front-left column moved
-         outboard (0.38 -> 0.30, still clear of the roller chute's
-         left edge at x 0.51) and slimmed to 0.07, and the board
-         shifted left, so from spawn the column (az ~4.2°) no longer
-         crosses any board content. Frame brackets the pile
-         (az 13.6) without covering it or the board. */
-      [0.30, 1.72].forEach(function(gx){
-        [-0.88, 1.35].forEach(function(gz){
-          if (gx < 1.05 && gz < 0) return;   /* no rear-left column: board sightline */
-          var slim = gx < 1.05;
-          box(0.3, 0.08, 0.3, M.iron, gx, 0.04, gz);
-          box(slim ? 0.07 : 0.12, 2.38, slim ? 0.07 : 0.12, M.steelD, gx, 1.19, gz).castShadow = true;
-          box(0.035, 2.38, 0.02, glowOr, gx, 1.19, gz + (slim ? 0.045 : 0.07));
-        });
-        box(0.12, 0.18, 2.42, M.steelD, gx, 2.38, 0.235).castShadow = true;  /* top side beam */
-        box(0.02, 0.06, 2.42, glowOr, gx + (gx < 1.05 ? -0.09 : 0.09), 2.38, 0.235);
+         DECISIVE board clearance (live 0:30 check kept failing on
+         marginal nudges): there is NO left upright and NO left top
+         side beam at all. The old front-left column (x 0.30, z 1.35)
+         projected at az ~4.2° from spawn — straight through the
+         board title's right end and the EXTRA STEPS column
+         (panel right edge az ~3.7° with the board at cx -0.85).
+         The gantry is now a single-sided cantilever: two right
+         columns (x 1.72) carry the front crossbeam, a shortened
+         rear crossbeam (left end x 0.85, az ~7.7° — over 4° clear
+         of the EXTRA STEPS edge) and a top-plane diagonal truss.
+         The front crossbeam (y 2.38, z 1.35) projects at el ~10.9°,
+         above the board's top edge (el ~8.9°), so nothing in the
+         gantry crosses board content from spawn/front view. */
+      [-0.88, 1.35].forEach(function(gz){
+        box(0.34, 0.08, 0.34, M.iron, 1.72, 0.04, gz);
+        box(0.13, 2.38, 0.13, M.steelD, 1.72, 1.19, gz).castShadow = true;
+        box(0.035, 2.38, 0.02, glowOr, 1.72, 1.19, gz + 0.075);
+        /* knee brace from each right column into its crossbeam */
+        var knee = box(0.07, 0.85, 0.07, M.steelD, 1.5, 2.08, gz);
+        knee.rotation.z = 0.72; knee.castShadow = true;
       });
-      box(1.5, 0.19, 0.15, M.steelD, 1.05, 2.38, 1.35).castShadow = true;   /* front crossbeam */
+      box(0.12, 0.18, 2.42, M.steelD, 1.72, 2.38, 0.235).castShadow = true;  /* right top side beam */
+      box(0.02, 0.06, 2.42, glowOr, 1.81, 2.38, 0.235);
+      /* X-brace between the right columns (side plane, x 1.72) */
+      [0.62, -0.62].forEach(function(rx2){
+        var xb = box(0.05, 0.05, 2.95, M.steelD, 1.72, 1.55, 0.235);
+        xb.rotation.x = rx2;
+      });
+      box(1.5, 0.19, 0.15, DM.dark, 1.05, 2.38, 1.35).castShadow = true;   /* front crossbeam (dark: its top face read as a grey slab across the posters) */
       box(1.5, 0.045, 0.02, glowOr, 1.05, 2.31, 1.435);
-      box(1.5, 0.19, 0.15, M.steelD, 1.05, 2.38, -0.88).castShadow = true;  /* rear crossbeam */
-      box(1.5, 0.045, 0.02, glowOr, 1.05, 2.31, -0.795);
+      box(0.95, 0.19, 0.15, M.steelD, 1.325, 2.38, -0.88).castShadow = true; /* rear crossbeam, shortened */
+      box(0.95, 0.045, 0.02, glowOr, 1.325, 2.31, -0.795);
+      /* top-plane diagonal truss: front crossbeam left end back to
+         the right-rear column — this is what carries the cantilever */
+      var truss = box(0.07, 0.1, 2.62, M.steelD, 1.01, 2.42, 0.235);
+      truss.rotation.y = -Math.atan2(1.72 - 0.3, 1.35 - (-0.88)); truss.castShadow = true;
+      var truss2 = box(0.05, 0.07, 2.3, M.steelD, 1.28, 2.42, 0.235);
+      truss2.rotation.y = Math.atan2(1.72 - 0.85, 1.35 - (-0.88));
       box(0.52, 0.42, 0.58, DM.blue, 1.05, 2.28, -1.02).castShadow = true;   /* drive motor */
       for (var fin2 = 0; fin2 < 4; fin2++) box(0.56, 0.04, 0.06, DM.dark, 1.05, 2.14 + fin2 * 0.1, -1.02);
       box(0.24, 0.3, 2.5, M.steelD, 1.05, 2.12, 0.23).castShadow = true;     /* rail beam */
@@ -1939,7 +1988,7 @@
       var dustGeo = new THREE.BufferGeometry();
       dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-        color: 0xffd9a8, size: 0.016, transparent: true, opacity: 0.16,
+        color: 0xffd9a8, size: 0.02, transparent: true, opacity: 0.22,
         depthWrite: false, blending: THREE.AdditiveBlending }));
       dustPoints.frustumCulled = false; scene.add(dustPoints);
     })();
@@ -2039,29 +2088,71 @@
     /* ============================================================ diagram board */
     var boardPair = cnv(1200, 750), bx = boardPair[1];
     var boardTex = ctex(boardPair[0]);
+    /* Spawn projection (eye 0,1.6,5.4): board cx -0.85, face z -7.78.
+       Right edge az ~5.0°, EXTRA STEPS panel right edge az ~3.7°,
+       title right end az ~3.4° (auto-fit below). Nearest gantry
+       element inside the board's elevation band is the shortened
+       rear crossbeam's left end at az ~7.7° — a >4° clear gap, and
+       the old left upright no longer exists. Left edge az ~-12.2°
+       stays inside portrait; WORKING text clears the Assembly
+       pegboard's right edge (az ~-10.2°). */
+    var boardLayout = { cx: -0.85, cy: 2.42, w: 4.0, h: 2.5, z: -7.78,
+      leftEdgeAz: -12.2, rightEdgeAz: 5.0, extraStepsRightAz: 3.7,
+      gantryNearestAz: 7.7, clearGapDeg: 4.0 };
     (function buildBoard(){
-      /* Board shifted left (centre x -0.72, 4.0 m wide): at centre
-         -0.45 its right edge sat at az ~6.7° from spawn and the
-         gantry's front-left column (az ~5.4°) still crossed the
-         board's right column — the flaw Arturo kept seeing. Now the
-         right edge is at az ~5.6°, the right-column content ends
-         near az ~2°, and the column itself moved outboard/slimmer
-         (see gantry), so nothing crosses the board from spawn.
-         Still fully inside portrait under the poster row. The face
-         is emissive-backed so it reads as a lit diagram screen in
-         the dark room instead of grey cardboard. */
-      var frame = box(4.25, 2.7, 0.12, M.iron, -0.72, 2.42, -7.85); frame.castShadow = false;
+      var frame = box(4.25, 2.7, 0.12, M.iron, boardLayout.cx, 2.42, -7.85); frame.castShadow = false;
       var p = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.5),
         new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85,
-          emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.62, fog: false }));
-      p.position.set(-0.72, 2.42, -7.78); scene.add(p);
-      box(0.09, 1.0, 0.09, M.iron, -2.42, 0.5, -7.85); box(0.09, 1.0, 0.09, M.iron, 0.98, 0.5, -7.85);
+          emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.66, fog: false }));
+      p.position.set(boardLayout.cx, 2.42, -7.78); scene.add(p);
+      /* emissive trim + picture light, matching the poster row, so
+         the board reads as a lit screen hung on the wall */
+      var trimMatB = new THREE.MeshStandardMaterial({ color: 0x8a3d0c, roughness: 0.5, metalness: 0.3,
+        emissive: 0xFF6E14, emissiveIntensity: 0.5 });
+      box(4.06, 0.035, 0.02, trimMatB, boardLayout.cx, 3.695, -7.77);
+      box(4.06, 0.035, 0.02, trimMatB, boardLayout.cx, 1.145, -7.77);
+      box(0.035, 2.56, 0.02, trimMatB, boardLayout.cx - 2.03, 2.42, -7.77);
+      box(0.035, 2.56, 0.02, trimMatB, boardLayout.cx + 2.03, 2.42, -7.77);
+      var barB = cyl(0.024, 0.024, 2.3, M.steelD, boardLayout.cx, 3.84, -7.62);
+      barB.rotation.z = Math.PI / 2;
+      box(2.15, 0.014, 0.03, new THREE.MeshStandardMaterial({ color: 0x201a14,
+        emissive: 0xffbe78, emissiveIntensity: 2.0 }), boardLayout.cx, 3.805, -7.62);
+      [-0.95, 0.95].forEach(function(ax){
+        var arm = cyl(0.012, 0.012, 0.3, M.steelD, boardLayout.cx + ax, 3.84, -7.76);
+        arm.rotation.x = Math.PI / 2;
+      });
+      box(0.09, 1.0, 0.09, M.iron, boardLayout.cx - 1.7, 0.5, -7.85);
+      box(0.09, 1.0, 0.09, M.iron, boardLayout.cx + 1.7, 0.5, -7.85);
     })();
     var INK = "#14161A", ORG = "#FF6E14", CRM = "#F2EDE7", GRY = "#6f6a5e";
-    function bClear(){ bx.fillStyle = CRM; bx.fillRect(0, 0, 1200, 750); }
+    function bClear(){
+      /* warm paper gradient + faint engineering grid + inset border:
+         the board stops reading as a blank cream rectangle */
+      var bg = bx.createLinearGradient(0, 0, 0, 750);
+      bg.addColorStop(0, "#f7f2e7"); bg.addColorStop(0.6, "#F2EDE7"); bg.addColorStop(1, "#e9e1d2");
+      bx.fillStyle = bg; bx.fillRect(0, 0, 1200, 750);
+      bx.strokeStyle = "rgba(20,22,26,0.055)"; bx.lineWidth = 1;
+      for (var gx2 = 60; gx2 < 1200; gx2 += 60){ bx.beginPath(); bx.moveTo(gx2, 0); bx.lineTo(gx2, 750); bx.stroke(); }
+      for (var gy2 = 60; gy2 < 750; gy2 += 60){ bx.beginPath(); bx.moveTo(0, gy2); bx.lineTo(1200, gy2); bx.stroke(); }
+      bx.strokeStyle = "rgba(20,22,26,0.35)"; bx.lineWidth = 3; bx.strokeRect(14, 14, 1172, 722);
+      bx.strokeStyle = ORG; bx.lineWidth = 6;
+      [[14, 14, 1, 1], [1186, 14, -1, 1], [14, 736, 1, -1], [1186, 736, -1, -1]].forEach(function(c){
+        bx.beginPath(); bx.moveTo(c[0] + 44 * c[2], c[1]); bx.lineTo(c[0], c[1]);
+        bx.lineTo(c[0], c[1] + 44 * c[3]); bx.stroke();
+      });
+    }
     function bRule(cx, y, w){ bx.fillStyle = ORG; bx.fillRect(cx - w / 2, y, w, 10); }
-    function bText(txt, x, y, size, color, align, weight){
+    function bText(txt, x, y, size, color, align, weight, maxW){
+      /* auto-fit: several board lines (the 0:30 title, EXTRA STEPS,
+         "Work balanced between stations.") were wider than the board
+         or their panel and clipped at the edges */
+      var lim = maxW || ((align === "left") ? (1200 - x - 44) : 1080);
       bx.font = (weight || 800) + " " + size + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      var tw = bx.measureText(txt).width;
+      if (tw > lim){
+        size = Math.max(20, Math.floor(size * lim / tw));
+        bx.font = (weight || 800) + " " + size + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      }
       bx.fillStyle = color || INK; bx.textAlign = align || "center"; bx.textBaseline = "middle";
       bx.fillText(txt, x, y);
     }
@@ -2128,14 +2219,14 @@
         bx.beginPath(); bx.moveTo(600, 480); bx.lineTo(600 + Math.cos(na) * 96, 480 + Math.sin(na) * 96); bx.stroke();
         bText("Put a stopwatch on one cycle — the seconds tell a story.", 600, 675, 40, GRY, "center", 600);
       } else if (bi === 5){
-        bText("One cycle, three kinds of seconds", 600, 120, 64, INK);
+        bText("One cycle, three kinds of seconds", 600, 120, 64, INK, "center", 800, 1020);
         var panels = [["WORKING", "hands on the part"], ["WAITING", "hands idle"], ["EXTRA STEPS", "adds nothing"]];
         for (var j = 0; j < 3; j++){
           var px = 110 + j * 350, hot2 = j === sub;
           bx.fillStyle = hot2 ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
           roundRect(bx, px, 230, 300, 300, 24); bx.fill(); bx.stroke();
-          bText(panels[j][0], px + 150, 350, 46, hot2 ? "#FFFFFF" : INK);
-          bText(panels[j][1], px + 150, 425, 34, hot2 ? "#FFFFFF" : GRY, "center", 600);
+          bText(panels[j][0], px + 150, 350, 46, hot2 ? "#FFFFFF" : INK, "center", 800, 268);
+          bText(panels[j][1], px + 150, 425, 34, hot2 ? "#FFFFFF" : GRY, "center", 600, 268);
         }
       } else if (bi === 6){
         bText("Not timing people to rush them.", 600, 250, 76, INK);
@@ -2524,12 +2615,24 @@
         while (s.length > 34 && tx.measureText(s).width > 500) s = s.slice(0, -2);
         tx.fillText(s, 256, 84);
         timeTex.needsUpdate = true;
+        if (window.__opener) window.__opener.consoleStatus = s;
       };
       var timeTex = ctex(timePair[0]);
       var tm = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.166),
         new THREE.MeshBasicMaterial({ map: timeTex, transparent: true, depthWrite: false }));
       tm.position.set(0, -0.155, 0.012); consoleG.add(tm);
     })();
+    /* Console clock/status line, redrawn on EVERY audio state change
+       (setStatus) as well as once per film second. It used to redraw
+       only when the film second changed — at t=0 paused that never
+       happens, so the console stayed on "Audio: loading…" forever
+       while the header already said ready. */
+    function drawConsoleStatus(){
+      if (!window.__timeDraw) return;
+      var t = tNow();
+      window.__timeDraw(fmt(t) + " / " + fmt(DUR) + "  ·  " + BEATS[beatAt(t)].name,
+        statusText(), audioState);
+    }
     function drawSeek(frac){
       seekCtx.fillStyle = "rgba(242,237,231,0.22)"; seekCtx.fillRect(0, 14, 512, 12);
       seekCtx.fillStyle = "#FF6E14"; seekCtx.fillRect(0, 14, Math.round(512 * frac), 12);
@@ -2760,7 +2863,9 @@
       transfer: { mode: 'idle', phase: 0, arrivalsDone: 0, arrivalsTotal: 10, arrivalPeriodS: 2.6, drainsDone: 0, drainsTotal: 7, drainPeriodS: 2.2, carriageZ: -0.45, pileTopY: 0, parts: [],
         layout: { pileAz: 13.6, pileTopEl: -11.4, pileBaseEl: -19.7, rollerChuteAz: 13.1, rollerChuteEl: -10.0,
           gantryAz: 14.5, gantryEl: 8.8, dischargeAz: -13.3, dischargeEl: -2.3,
-          posterOuterEdgeAz: 18.0, posterCenterEl: 14.6, boardHalfAz: 10.2 } },
+          posterOuterEdgeAz: 18.0, posterCenterEl: 14.6, boardHalfAz: 8.6 } },
+      board: boardLayout,
+      consoleStatus: '',
       posters: memePosterState,
       background: { panels: filmPanelState },
       pile: { visible: 0, total: pileTotal, pokes: 0 },
@@ -2813,6 +2918,7 @@
       if (startStatusEl){ startStatusEl.textContent = txt; startStatusEl.className = cls; }
       window.__opener.state = state; window.__opener.err = audioErrName;
       refreshPlayLabels();
+      drawConsoleStatus();   /* console line mirrors header immediately, even paused at 0:00 */
     }
     function refreshPlayLabels(){
       var playing = !tPaused() && !tEnded();
@@ -3886,6 +3992,17 @@
         _fp = new THREE.Vector3(), _fs = new THREE.Vector3(1, 1, 1), _fc = new THREE.Color();
     function updateFlow(t, elapsed){
       var jam = jamAmount(t), travel = beltTravel(t);
+      /* the belt itself moves with the parts (it was static while
+         castings travelled): texture offset + roller spin are pure
+         functions of film-time travel, so pause/seek stay exact.
+         One texture tile = 19.4/24 m of belt. */
+      if (M.belt.map) M.belt.map.offset.x = -(travel / (19.4 / 24)) % 1;
+      var rollerSpin = -travel / 0.045;
+      for (var cri = 0; cri < conveyorRollers.length; cri++)
+        conveyorRollers[cri].rotation.y = rollerSpin;
+      /* constraint accent light: orange while jammed, green flowing */
+      rim.color.copy(rimJam).lerp(rimFlow, 1 - jam);
+      rim.intensity = 10 + 7 * jam;
       var upstream = 0, downstream = 0;
       for (var i = 0; i < BELT_N; i++){
         var u = (i * (BELT_L / BELT_N) + travel) % BELT_L;
@@ -4009,7 +4126,7 @@
       if (sec !== lastSecond){
         lastSecond = sec;
         drawSeek(t / DUR);
-        if (window.__timeDraw) window.__timeDraw(fmt(t) + " / " + fmt(DUR) + "  ·  " + BEATS[bi].name, statusText(), audioState);
+        drawConsoleStatus();
         clockEl.textContent = fmt(t) + " / " + fmt(DUR);
         window.__opener.t = t; window.__opener.paused = tPaused();
         window.__opener.readyState = tReadyState(); window.__opener.hasPlayed = hasPlayed;
@@ -4021,9 +4138,15 @@
 
     /* ============================================================ main loop */
     var clk = new THREE.Clock();
-    drawBoard(0, 0, 0); drawSeek(0); refreshPlayLabels();
+    drawBoard(0, 0, 0); drawSeek(0); refreshPlayLabels(); drawConsoleStatus();
+    /* shadow map refreshes every other frame: the key-light shadow
+       pass over ~52 castings + machines is the priciest pass on
+       Quest/software GL, and 30 Hz shadows are indistinguishable */
+    renderer.shadowMap.autoUpdate = false;
+    var shadowFrame = 0;
     renderer.setAnimationLoop(function(){
       var dt = Math.min(clk.getDelta(), 0.05), elapsed = clk.elapsedTime;
+      renderer.shadowMap.needsUpdate = (shadowFrame++ % 2 === 0);
       try {
         var t = tNow();
         if (vrAlignPending > 0 && renderer.xr.isPresenting){
