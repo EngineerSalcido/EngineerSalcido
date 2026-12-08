@@ -100,7 +100,7 @@
         <p><strong>Move:</strong> tap a glowing floor pad — Queue, Bottleneck, Stopwatch, Neat Station — or aim a
           controller ray (or your gaze) at the console buttons to play, pause, and skip. Hold the trigger (or
           squeeze) on the console's <strong>DRAG TO MOVE</strong> handle to place it where you want; <strong>HIDE</strong>
-          collapses it to a small SHOW tab, and RESET puts it back. Click the pile to nudge it. Front view is the conveyor, with the meme posters on the wall behind it — watch parts discharge from Assembly, travel the belt, and get pushed into the pile.</p>
+          collapses it to a small SHOW tab, and RESET puts it back. Click the pile to nudge it. Front view is the conveyor, with the meme posters on the wall behind it — watch parts discharge from Assembly, travel the belt, and get pushed down the roller chute into the pile at lower-right.</p>
         <div class="row">
           <button id="btnStartPlay" class="cbtn primary" type="button">▶&nbsp; Play the opener</button>
           <button id="btnStartVR" class="cbtn" type="button">Enter VR</button>
@@ -109,7 +109,7 @@
         <div id="startStatus" role="status">Audio: loading…</div>
         <p class="note">On Quest: either button starts the audio first — Enter VR begins playback inside this tap,
           then opens the headset view, so the film is already running when you put the headset on. In VR, the
-          console in front of you has the same Play / Pause / seek controls, with a status line under the clock.
+          low console at your lower-left has the same Play / Pause / seek controls, with a status line under the clock.
           If one audio source fails, the page automatically tries the next — hosted file, rebuilt stream, then
           decoded playback — and the status line names the source that worked.</p>
       </div>
@@ -775,8 +775,19 @@
        after the pile, below; timing lives in updateTransfer(). */
     var arrivalParts = [], drainParts = [];
     (function buildTransferParts(){
+      /* arriving castings carry a bright warm halo ring + point light so
+         the eye can follow one part discharge -> belt -> chute -> pile
+         against the packed upstream queue */
+      var haloGeo = new THREE.TorusGeometry(0.32, 0.03, 10, 36); haloGeo.rotateX(Math.PI / 2);
+      var haloMat = new THREE.MeshBasicMaterial({ color: 0xffa63d, toneMapped: false, fog: false });
       for (var i = 0; i < 2; i++){
-        var a = makeBeltCasting(); a.visible = false; scene.add(a); arrivalParts.push(a);
+        var a = makeBeltCasting(); a.visible = false;
+        var halo = new THREE.Mesh(haloGeo, haloMat);
+        halo.position.y = 0.07; halo.frustumCulled = false; a.add(halo);
+        var glow = new THREE.PointLight(0xff9a3d, 0, 3.4, 1.8);
+        glow.position.y = 0.62; a.add(glow);
+        a.userData.halo = halo; a.userData.glow = glow;
+        scene.add(a); arrivalParts.push(a);
       }
       for (var j = 0; j < 3; j++){
         var d = makeBeltCasting(); d.visible = false; scene.add(d); drainParts.push(d);
@@ -1327,8 +1338,10 @@
         disc.position.set(PILE_CENTER.x, 0.016, PILE_CENTER.z);
         disc.renderOrder = 1; scene.add(disc);
       });
-      var lb = labelPlane("THE PILE", 1.0, { fs: 56, color: "#FF6E14", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(1.05, 1.02, 1.62); scene.add(lb);
+      /* beside the heap, not in front of it: at (1.05, 1.02, 1.62) the
+         label projected over the arrival landing spot (az 13.6) */
+      var lb = labelPlane("THE PILE", 0.85, { fs: 56, color: "#FF6E14", bg: "rgba(16,17,20,0.85)" });
+      lb.position.set(2.05, 0.72, 1.7); scene.add(lb);
     })();
     var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
     function pileCompose(item, dropY, wobble){
@@ -1417,68 +1430,102 @@
        the tail housing while the pile drains. No people, no brands. */
     (function buildTransferHW(){
       var hw = { rollers: [], dischargeRollers: [] };
-      /* --- Assembly discharge housing + chute onto the belt --- */
-      var housing = box(0.62, 0.52, 0.55, M.steelD, -1.55, 1.2, -1.4); housing.castShadow = true;
-      box(0.68, 0.06, 0.6, M.iron, -1.55, 1.49, -1.4);
-      var mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.38),
+      /* bright accent materials: the transfer hardware was thin dark
+         steel and vanished against the machines from spawn — orange
+         emissive edges + pale beds make the arrival path unmissable */
+      var glowOr = new THREE.MeshStandardMaterial({ color: 0x3a1c04, roughness: 0.4, metalness: 0.1,
+        emissive: 0xFF6E14, emissiveIntensity: 1.35 });
+      var brightBed = new THREE.MeshStandardMaterial({ color: 0xb8bec7, roughness: 0.34, metalness: 0.85,
+        emissive: 0x2c3038, emissiveIntensity: 0.7 });
+      /* --- Assembly discharge housing + chute onto the belt ---
+         Spawn projection: housing az -13.3 / el -2.3, chute mid
+         az -11.5 / el -5.7 — left of centre, well above the console. */
+      var housing = box(0.98, 0.8, 0.72, M.steel, -1.62, 1.32, -1.45); housing.castShadow = true;
+      box(1.06, 0.08, 0.8, M.iron, -1.62, 1.76, -1.45);
+      box(1.06, 0.1, 0.8, glowOr, -1.62, 0.94, -1.45);
+      var mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.6),
         new THREE.MeshBasicMaterial({ color: 0x060708 }));
-      mouth.position.set(-1.55, 1.18, -1.12); scene.add(mouth);
-      box(0.52, 0.04, 0.03, M.orange, -1.55, 1.4, -1.11);
-      box(0.52, 0.04, 0.03, M.orange, -1.55, 0.97, -1.11);
-      hw.dischargePlate = box(0.4, 0.3, 0.04, DM.mid, -1.55, 1.16, -1.14);
+      mouth.position.set(-1.58, 1.3, -1.08); scene.add(mouth);
+      box(0.88, 0.08, 0.04, glowOr, -1.58, 1.64, -1.07);
+      box(0.88, 0.08, 0.04, glowOr, -1.58, 0.96, -1.07);
+      box(0.08, 0.76, 0.04, glowOr, -2.0, 1.3, -1.07);
+      box(0.08, 0.76, 0.04, glowOr, -1.16, 1.3, -1.07);
+      hw.dischargePlate = box(0.56, 0.42, 0.05, DM.lite, -1.58, 1.28, -1.1);
       hw.dischargeLEDMat = new THREE.MeshStandardMaterial({ color: 0x140e04,
         emissive: 0xffa63d, emissiveIntensity: 0.4 });
-      var dled = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), hw.dischargeLEDMat);
-      dled.position.set(-1.22, 1.42, -1.12); scene.add(dled);
+      var dled = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), hw.dischargeLEDMat);
+      dled.position.set(-1.08, 1.66, -1.08); scene.add(dled);
       var chute = new THREE.Group();
-      chute.position.set(-1.225, 0.99, -0.615); chute.rotation.y = 0.61; chute.rotation.x = 0.05;
+      chute.position.set(-1.225, 1.0, -0.615); chute.rotation.y = 0.61; chute.rotation.x = 0.05;
       scene.add(chute);
-      dbox(chute, 0.56, 0.04, 1.2, DM.mid, 0, 0, 0);
-      dbox(chute, 0.04, 0.13, 1.2, DM.dark, -0.29, 0.07, 0);
-      dbox(chute, 0.04, 0.13, 1.2, DM.dark, 0.29, 0.07, 0);
-      var rollerGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.5, 12);
+      dbox(chute, 0.88, 0.05, 1.5, brightBed, 0, 0, 0);
+      dbox(chute, 0.06, 0.24, 1.5, M.orange, -0.46, 0.12, 0);
+      dbox(chute, 0.06, 0.24, 1.5, M.orange, 0.46, 0.12, 0);
+      dbox(chute, 0.07, 0.035, 1.5, glowOr, -0.46, 0.26, 0);
+      dbox(chute, 0.07, 0.035, 1.5, glowOr, 0.46, 0.26, 0);
+      var rollerGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.8, 14);
       rollerGeo.rotateZ(Math.PI / 2);
-      for (var ri = 0; ri < 6; ri++){
+      for (var ri = 0; ri < 7; ri++){
         var rm = new THREE.Mesh(rollerGeo, DM.lite);
-        rm.position.set(0, 0.035, -0.48 + ri * 0.19); chute.add(rm);
+        rm.position.set(0, 0.045, -0.63 + ri * 0.21); chute.add(rm);
         hw.dischargeRollers.push(rm);
       }
-      box(0.06, 0.95, 0.06, M.iron, -0.68, 0.48, -0.28);
-      box(0.06, 0.95, 0.06, M.iron, -1.12, 0.48, 0.02);
-      var dlb = labelPlane("DISCHARGE → BELT", 1.15, { fs: 52, color: "#FFB37A", bg: "rgba(16,17,20,0.88)" });
-      dlb.position.set(-1.55, 1.72, -1.1); scene.add(dlb);
+      box(0.09, 0.98, 0.09, M.iron, -0.68, 0.49, -0.28);
+      box(0.09, 0.98, 0.09, M.iron, -1.12, 0.49, 0.02);
+      var dlb = labelPlane("DISCHARGE → BELT", 1.5, { fs: 52, color: "#FFB37A", bg: "rgba(16,17,20,0.88)" });
+      dlb.position.set(-1.58, 1.98, -1.08); scene.add(dlb);
 
-      /* --- overhead gantry over the belt at the pile (x 1.05) --- */
-      box(0.52, 0.08, 0.52, M.iron, 1.05, 0.04, -0.88);
-      box(0.17, 2.15, 0.17, M.steelD, 1.05, 1.1, -0.88).castShadow = true;
-      box(0.05, 2.15, 0.05, M.orange, 0.95, 1.1, -0.79);
-      box(0.44, 0.36, 0.52, DM.blue, 1.05, 2.2, -0.98).castShadow = true;   /* drive motor */
-      for (var fin2 = 0; fin2 < 4; fin2++) box(0.48, 0.04, 0.06, DM.dark, 1.05, 2.08 + fin2 * 0.09, -0.98);
-      box(0.15, 0.17, 2.55, M.steelD, 1.05, 2.1, 0.24).castShadow = true;  /* rail beam */
-      box(0.05, 0.04, 2.55, M.steel, 1.05, 1.99, 0.24);                    /* rail strip */
-      box(0.2, 0.24, 0.08, DM.red, 1.05, 2.08, 1.48);                       /* end stop */
-      box(0.09, 0.55, 0.09, M.iron, 1.05, 2.42, -0.88);                     /* mast */
-      dhose(scene, [[1.05, 2.66, -0.88], [1.05, 2.3, 0.3], [1.05, 2.18, 1.35]], 0.024, DM.mid);
-      var glb = labelPlane("BUFFER TRANSFER", 1.25, { fs: 52, color: "#F2EDE7", bg: "rgba(16,17,20,0.88)" });
-      glb.position.set(1.05, 2.42, 0.55); scene.add(glb);
+      /* --- overhead gantry over the belt at the pile (x 1.05) ---
+         A full portal frame, not a single dark column: twin columns
+         behind the belt (z -0.88) and twin columns flanking the pile
+         (z 1.35, x 0.38 / 1.72) joined by top side beams and cross-
+         beams with orange emissive stripes facing spawn. Front cross-
+         beam projects az 14.5 / el 8.8, columns az 5.4 and 23.0 —
+         the frame brackets the pile (az 13.6) without covering it. */
+      [0.38, 1.72].forEach(function(gx){
+        [-0.88, 1.35].forEach(function(gz){
+          box(0.36, 0.08, 0.36, M.iron, gx, 0.04, gz);
+          box(0.17, 2.25, 0.17, M.steelD, gx, 1.125, gz).castShadow = true;
+          box(0.055, 2.25, 0.02, glowOr, gx, 1.125, gz + 0.095);
+        });
+        box(0.16, 0.22, 2.42, M.steelD, gx, 2.25, 0.235).castShadow = true;  /* top side beam */
+        box(0.02, 0.06, 2.42, glowOr, gx + (gx < 1.05 ? -0.09 : 0.09), 2.25, 0.235);
+      });
+      box(1.56, 0.24, 0.18, M.steelD, 1.05, 2.25, 1.35).castShadow = true;   /* front crossbeam */
+      box(1.56, 0.07, 0.02, glowOr, 1.05, 2.17, 1.45);
+      box(1.56, 0.24, 0.18, M.steelD, 1.05, 2.25, -0.88).castShadow = true;  /* rear crossbeam */
+      box(1.56, 0.07, 0.02, glowOr, 1.05, 2.17, -0.78);
+      box(0.52, 0.42, 0.58, DM.blue, 1.05, 2.28, -1.02).castShadow = true;   /* drive motor */
+      for (var fin2 = 0; fin2 < 4; fin2++) box(0.56, 0.04, 0.06, DM.dark, 1.05, 2.14 + fin2 * 0.1, -1.02);
+      box(0.24, 0.3, 2.5, M.steelD, 1.05, 2.12, 0.23).castShadow = true;     /* rail beam */
+      box(0.02, 0.08, 2.5, glowOr, 0.915, 2.12, 0.23);
+      box(0.02, 0.08, 2.5, glowOr, 1.185, 2.12, 0.23);
+      box(0.08, 0.05, 2.5, M.steel, 1.05, 1.95, 0.23);                       /* rail strip */
+      box(0.3, 0.34, 0.1, DM.red, 1.05, 2.1, 1.44);                          /* end stop */
+      box(0.09, 0.55, 0.09, M.iron, 1.05, 2.62, -0.88);                      /* mast */
+      dhose(scene, [[1.05, 2.86, -0.88], [1.05, 2.42, 0.3], [1.05, 2.3, 1.35]], 0.026, DM.mid);
+      var glb = labelPlane("BUFFER TRANSFER", 1.5, { fs: 52, color: "#F2EDE7", bg: "rgba(16,17,20,0.88)" });
+      glb.position.set(1.05, 2.48, 0.55); scene.add(glb);
       /* carriage + pneumatic ram + pusher plate / gripper fingers */
       var carriage = new THREE.Group(); carriage.position.set(1.05, 2.08, -0.45); scene.add(carriage);
-      dbox(carriage, 0.36, 0.26, 0.42, DM.dark, 0, 0, 0);
-      dbox(carriage, 0.4, 0.06, 0.46, DM.mid, 0, 0.16, 0);
-      dcyl(carriage, 0.07, 0.3, DM.blue, 0, 0.3, -0.05);
+      dbox(carriage, 0.56, 0.38, 0.6, DM.dark, 0, 0, 0);
+      dbox(carriage, 0.62, 0.08, 0.66, M.orange, 0, 0.23, 0);
+      dbox(carriage, 0.58, 0.07, 0.62, glowOr, 0, -0.16, 0);
+      dcyl(carriage, 0.09, 0.36, DM.blue, 0, 0.38, -0.05);
       hw.gantryLEDMat = new THREE.MeshStandardMaterial({ color: 0x140e04,
         emissive: 0xffa63d, emissiveIntensity: 0.4 });
-      var gled = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), hw.gantryLEDMat);
-      gled.position.set(0.2, 0.05, 0.12); carriage.add(gled);
+      var gled = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), hw.gantryLEDMat);
+      gled.position.set(0.3, 0.05, 0.18); carriage.add(gled);
       var ram = new THREE.Group(); ram.position.y = 0.14; carriage.add(ram);
-      dcyl(ram, 0.055, 0.5, DM.mid, 0, -0.32, 0);
-      dcyl(ram, 0.028, 0.42, DM.lite, 0, -0.62, 0);
-      dbox(ram, 0.56, 0.36, 0.05, DM.yel, 0, -0.8, 0);                      /* pusher plate */
-      dbox(ram, 0.56, 0.05, 0.055, DM.dark, 0, -0.64, 0);
+      dcyl(ram, 0.075, 0.5, DM.mid, 0, -0.32, 0);
+      dcyl(ram, 0.04, 0.42, DM.lite, 0, -0.62, 0);
+      dbox(ram, 0.82, 0.54, 0.06, glowOr, 0, -0.8, 0);                      /* pusher plate */
+      dbox(ram, 0.82, 0.09, 0.065, DM.dark, 0, -0.58, 0);
+      dbox(ram, 0.82, 0.07, 0.065, DM.dark, 0, -1.03, 0);
       hw.fingerL = new THREE.Group(); hw.fingerR = new THREE.Group();
       [hw.fingerL, hw.fingerR].forEach(function(fg){
-        dbox(fg, 0.045, 0.36, 0.045, DM.dark, 0, -0.82, 0.1);
-        dbox(fg, 0.045, 0.04, 0.24, DM.dark, 0, -0.99, 0.2);
+        dbox(fg, 0.06, 0.42, 0.06, DM.dark, 0, -0.82, 0.1);
+        dbox(fg, 0.06, 0.05, 0.28, DM.dark, 0, -1.01, 0.22);
         ram.add(fg);
       });
       hw.fingerL.position.x = -0.36; hw.fingerR.position.x = 0.36;
@@ -1486,20 +1533,24 @@
       hw.hose = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 8), DM.hoseB);
       hw.hose.frustumCulled = false; scene.add(hw.hose);
 
-      /* --- roller chute from belt edge down onto the pile --- */
+      /* --- roller chute from belt edge down onto the pile ---
+         Wide pale bed + orange rails; mid projects az 13.1 / el -10.0
+         from spawn, directly above the pile top (el -11.4). */
       var pchute = new THREE.Group();
-      pchute.position.set(1.05, 0.8, 0.82); pchute.rotation.x = 0.41; scene.add(pchute);
-      dbox(pchute, 0.62, 0.04, 0.82, DM.mid, 0, 0, 0);
-      dbox(pchute, 0.04, 0.14, 0.82, DM.dark, -0.32, 0.08, 0);
-      dbox(pchute, 0.04, 0.14, 0.82, DM.dark, 0.32, 0.08, 0);
-      for (var pi = 0; pi < 5; pi++){
+      pchute.position.set(1.05, 0.78, 0.88); pchute.rotation.x = 0.41; scene.add(pchute);
+      dbox(pchute, 1.02, 0.05, 1.18, brightBed, 0, 0, 0);
+      dbox(pchute, 0.06, 0.26, 1.18, M.orange, -0.54, 0.13, 0);
+      dbox(pchute, 0.06, 0.26, 1.18, M.orange, 0.54, 0.13, 0);
+      dbox(pchute, 0.07, 0.035, 1.18, glowOr, -0.54, 0.28, 0);
+      dbox(pchute, 0.07, 0.035, 1.18, glowOr, 0.54, 0.28, 0);
+      for (var pi = 0; pi < 6; pi++){
         var pm = new THREE.Mesh(rollerGeo, DM.lite);
-        pm.scale.x = 1.15; pm.position.set(0, 0.04, -0.32 + pi * 0.16); pchute.add(pm);
+        pm.scale.x = 1.18; pm.position.set(0, 0.05, -0.48 + pi * 0.19); pchute.add(pm);
         hw.rollers.push(pm);
       }
-      box(0.06, 0.68, 0.06, M.iron, 0.68, 0.34, 1.1);
-      box(0.06, 0.68, 0.06, M.iron, 1.42, 0.34, 1.1);
-      box(0.8, 0.05, 0.05, M.iron, 1.05, 0.62, 1.1);
+      box(0.09, 0.72, 0.09, M.iron, 0.52, 0.36, 1.22);
+      box(0.09, 0.72, 0.09, M.iron, 1.58, 0.36, 1.22);
+      box(1.14, 0.06, 0.06, M.iron, 1.05, 0.66, 1.22);
 
       /* --- tail exit housing: drained parts leave the line here --- */
       box(0.52, 0.78, 0.95, M.steelD, 9.62, 1.18, 0).castShadow = true;
@@ -1532,12 +1583,15 @@
       var mode = 'idle', arrivalsDone = 0, drainsDone = 0, phase = 0;
       var carZ = -0.45, ramY = 0.14, fingerX = 0.36;
       var dischargePush = 0;
-      arrivalParts.forEach(function(p){ p.visible = false; p.rotation.set(0, 0, 0); p.scale.setScalar(0.95); });
+      arrivalParts.forEach(function(p){ p.visible = false; p.rotation.set(0, 0, 0); p.scale.setScalar(1.12);
+        if (p.userData.glow) p.userData.glow.intensity = 0;
+        if (p.userData.halo) p.userData.halo.scale.setScalar(1); });
       drainParts.forEach(function(p){ p.visible = false; p.rotation.set(0, 0, 0); p.scale.setScalar(0.95); });
       /* a casting waiting in the discharge mouth before the jam forms */
       if (t < ARR_START){
         var wait = arrivalParts[0];
         wait.visible = true; wait.position.set(-1.55, 1.02, -1.0); wait.rotation.y = 0.61;
+        if (wait.userData.glow) wait.userData.glow.intensity = 3;
       }
       for (var k = 0; k < ARR_N; k++){
         var start = ARR_START + k * ARR_P, local = t - start;
@@ -1565,17 +1619,24 @@
           if (q2 < 0.2) part.position.set(1.05, BELT_TOP_Y, 0.21);
           else if (q2 < 0.45) part.position.set(1.05, BELT_TOP_Y, lerp(0.21, 0.62, seg(q2, 0.2, 0.45)));
           else if (q2 < 0.72){
+            /* slide down the roller chute first, then a clear vertical
+               drop onto the heap — not a diagonal glide into it */
             var w = seg(q2, 0.45, 0.72);
-            part.position.set(1.05, lerp(BELT_TOP_Y, pileTopY + 0.03, w * w), lerp(0.62, 1.06, w));
-            part.rotation.x = Math.sin(w * Math.PI) * 0.38;
+            var slide = Math.min(1, w * 1.35), fall = seg(w, 0.55, 1);
+            part.position.set(1.05,
+              lerp(lerp(BELT_TOP_Y, pileTopY + 0.32, slide), pileTopY + 0.03, fall * fall),
+              lerp(0.62, 1.06, slide));
+            part.rotation.x = Math.sin(w * Math.PI) * 0.42;
           } else {
-            var settle = q2 < 0.85 ? Math.abs(Math.sin((q2 - 0.72) / 0.13 * Math.PI)) * 0.045 * (1 - (q2 - 0.72) / 0.13) : 0;
+            var settle = q2 < 0.85 ? Math.abs(Math.sin((q2 - 0.72) / 0.13 * Math.PI)) * 0.075 * (1 - (q2 - 0.72) / 0.13) : 0;
             var sink = seg(q2, 0.85, 1) * 0.15;
             part.position.set(1.05, pileTopY + 0.03 + settle - sink, 1.06);
             part.rotation.x = lerp(0.1, 0.32, seg(q2, 0.72, 1));
-            part.scale.setScalar(lerp(0.95, 0.88, seg(q2, 0.85, 1)));
+            part.scale.setScalar(lerp(1.12, 1.0, seg(q2, 0.85, 1)));
           }
         }
+        if (part.userData.glow) part.userData.glow.intensity = local < ARR_P ? 5 : 9;
+        if (part.userData.halo) part.userData.halo.scale.setScalar(1 + 0.09 * Math.sin(elapsed * 8));
       }
       for (var j = 0; j < DR_N; j++){
         var dstart = DR_START + j * DR_P, dlocal = t - dstart;
@@ -1615,7 +1676,7 @@
       hw.carriage.position.z = carZ;
       hw.ram.position.y = ramY;
       hw.fingerL.position.x = -fingerX; hw.fingerR.position.x = fingerX;
-      hw.dischargePlate.position.z = -1.14 + dischargePush * 0.16;
+      hw.dischargePlate.position.z = -1.1 + dischargePush * 0.18;
       var active = mode !== 'idle';
       hw.gantryLEDMat.emissive.setHex(mode.indexOf('picking') === 0 || mode === 're-entering-flow' ? 0x53ff7a : 0xffa63d);
       hw.gantryLEDMat.emissiveIntensity = active ? 1.6 + 0.7 * Math.sin(elapsed * 6) : 0.35;
@@ -2033,16 +2094,22 @@
        Placement is rig-relative, so it stays put across beats and
        teleports. HIDE collapses it to a SHOW CONSOLE tab at the same
        spot; RESET (console, tab row, or flat bar) restores home. */
-    var CONSOLE_HOME = new THREE.Vector3(0, 0.78, -1.45);   /* low enough that its top edge stays below the conveyor/pile sightline from spawn */
+    /* Low-left lectern, shrunk: centre projects az -10.7 / el -32.3
+       from spawn, handle top el -25.7, az span -26.3..6.7. The pile
+       (az 13.6, el -11.4 top .. -19.7 base), roller chute (az 13.1,
+       el -10.0) and arrival drop (el -7.6 .. -12.0) all clear it —
+       the old centred console (top el -14.8, az span +-27.3) sat
+       directly in front of the heap. Drag / HIDE / RESET unchanged. */
+    var CONSOLE_HOME = new THREE.Vector3(-0.34, 0.44, -1.8);
     var consoleG = new THREE.Group();
     consoleG.position.copy(CONSOLE_HOME);
     consoleG.rotation.order = 'YXZ'; consoleG.rotation.x = 0.38;
-    consoleG.scale.setScalar(1.12);
+    consoleG.scale.setScalar(0.82);
     faceG.add(consoleG);
     var showTabG = new THREE.Group();
     showTabG.position.copy(CONSOLE_HOME);
     showTabG.rotation.order = 'YXZ'; showTabG.rotation.x = 0.38;
-    showTabG.scale.setScalar(1.12);
+    showTabG.scale.setScalar(0.82);
     showTabG.visible = false;
     faceG.add(showTabG);
     var consoleHidden = false;
@@ -2231,9 +2298,12 @@
     /* ---------------- captions (one fixed safe spot, below center) ---------------- */
     var capPair = cnv(1024, 170), capCtx = capPair[1];
     var capTex = ctex(capPair[0]);
-    var capMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.176),
+    var capMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.146),
       new THREE.MeshBasicMaterial({ map: capTex, transparent: true, depthWrite: false }));
-    capMesh.position.set(0, -0.43, -1.15);   /* below centre, clear of conveyor + posters */ capMesh.renderOrder = 20; capMesh.visible = false;
+    /* top edge el -19.7 = pile-base elevation, so the caption band no
+       longer covers the heap (el -11.4..-19.7) during bottleneck beats;
+       bottom el -25.9 stacks just above the console handle (el -25.7) */
+    capMesh.position.set(0, -0.485, -1.15); capMesh.renderOrder = 20; capMesh.visible = false;
     camera.add(capMesh);
     var capCurrent = "__none__";
     function drawCaption(txt){
@@ -2316,9 +2386,12 @@
     var audioErrName = '';
     window.__opener = { state: 'loading', t: 0, paused: true, readyState: 0, hasPlayed: false, err: '',
       backend: 'element', source: '', duration: 0, canPlay: {},
-      console: { hidden: false, pos: [0, 0.78, -1.45], dragging: false },
+      console: { hidden: false, pos: [-0.34, 0.44, -1.8], dragging: false },
       vr: { presenting: false, referenceSpace: '', headYawDeg: 0, alignYawDeg: 0, playerYawDeg: 0, desiredForward: [0, 0, -1], cameraForward: [0, 0, -1], aligns: 0 },
-      transfer: { mode: 'idle', phase: 0, arrivalsDone: 0, arrivalsTotal: 10, arrivalPeriodS: 2.6, drainsDone: 0, drainsTotal: 7, drainPeriodS: 2.2, carriageZ: -0.45, pileTopY: 0, parts: [] },
+      transfer: { mode: 'idle', phase: 0, arrivalsDone: 0, arrivalsTotal: 10, arrivalPeriodS: 2.6, drainsDone: 0, drainsTotal: 7, drainPeriodS: 2.2, carriageZ: -0.45, pileTopY: 0, parts: [],
+        layout: { pileAz: 13.6, pileTopEl: -11.4, pileBaseEl: -19.7, rollerChuteAz: 13.1, rollerChuteEl: -10.0,
+          gantryAz: 14.5, gantryEl: 8.8, dischargeAz: -13.3, dischargeEl: -2.3,
+          consoleAz: -10.7, consoleEl: -32.3, consoleTopEl: -25.7, captionTopEl: -19.7 } },
       posters: memePosterState,
       pile: { visible: 0, total: pileTotal, pokes: 0 },
       flow: { jam: 0, wip: 0, output: 0, upstream: 0, downstream: 0, status: '', bnTag: false, flowTag: false, guide: [1.9, 1.75, 3.3], guideVisible: true, beltTopY: BELT_TOP_Y, partCount: BELT_N, partTopY: BELT_TOP_Y + 0.46, parts: [], signs: {}, tags: {} } };
