@@ -113,12 +113,19 @@
           bottom: calc(6.45rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
           width: calc(100vw - 1rem); font-size: .98rem; padding: .5rem .65rem;
         }
-        #startCard { padding: .65rem .65rem 6.1rem; }
+        /* card sits above the caption band so the 0:00 subtitle is
+           never hidden behind it in portrait */
+        #startCard { padding: .65rem .65rem 9.6rem; }
         #startCard .card {
-          max-height: 44dvh; overflow-y: auto;
+          max-height: 40dvh; overflow-y: auto;
           padding: .9rem 1rem .85rem;
         }
-        #startCard .card p:nth-of-type(3) { display: none; }
+        /* compact portrait card: title, sub, actions, status only —
+           Play and Enter VR must fit without internal scrolling
+           while the caption band stays clear below the card */
+        #startCard .card p:nth-of-type(2),
+        #startCard .card p:nth-of-type(3),
+        #startCard .card p:nth-of-type(4) { display: none; }
         #startCard h1 { font-size: 1.28rem; }
         #startCard p { font-size: .86rem; line-height: 1.42; }
         #btnStartPlay { min-width: 0; flex: 1 1 10rem; }
@@ -140,7 +147,7 @@
       <button id="btnRestart" class="cbtn" type="button">↺ Restart</button>
       <button id="btnBack" class="cbtn" type="button">−10s</button>
       <button id="btnFwd" class="cbtn" type="button">+10s</button>
-      <input id="seek" type="range" min="0" max="95253" value="0" step="50" aria-label="Seek" />
+      <input id="seek" type="range" min="0" max="95253" value="0" step="50" aria-label="Seek" autocomplete="off" />
       <button id="btnConsoleHide" class="cbtn" type="button">Hide console</button>
       <button id="btnConsoleReset" class="cbtn" type="button">Reset console</button>
       <button id="btnVR" class="cbtn" type="button">Enter VR</button>
@@ -1334,11 +1341,16 @@
         var hd = cyl(0.014, 0.014, 0.3, M.steel, 0.12, 1.58, 0.35, g, 10); hd.rotation.z = Math.PI / 2;
         /* vent slats low on the right flank */
         for (var v = 0; v < 5; v++) box(0.02, 0.035, 0.44, M.iron, 0.585, 1.18 + v * 0.09, -0.1, g);
-        /* readout panel on a short arm, tilted toward the operator */
-        box(0.05, 0.3, 0.05, M.iron, 0.48, 1.95, 0.18, g);
+        /* readout panel on a short arm, tilted toward the operator.
+           Assembly's sits further left: at x offset 0.48 its right
+           edge (az -12.3 deg from spawn) clipped the diagram board's
+           left-hand letters (W/A at 1:15); at 0.40 it clears by
+           ~1.8 deg, and the stations stop reading as clones. */
+        var scrX = s === 1 ? 0.40 : 0.48;
+        box(0.05, 0.3, 0.05, M.iron, scrX, 1.95, 0.18, g);
         var ptex = panelTexture(s + 1);
         var scr = box(0.46, 0.32, 0.03, new THREE.MeshStandardMaterial({ map: ptex,
-          emissive: 0xffffff, emissiveMap: ptex, emissiveIntensity: 0.5, roughness: 0.35, metalness: 0.2 }), 0.48, 2.16, 0.2, g);
+          emissive: 0xffffff, emissiveMap: ptex, emissiveIntensity: 0.5, roughness: 0.35, metalness: 0.2 }), scrX, 2.16, 0.2, g);
         scr.rotation.x = -0.22;
         stationGlow.push(gm);
         cyl(0.09, 0.09, 0.5, M.steel, 0, 0.92, -0.1, g);                        /* spindle */
@@ -1603,15 +1615,16 @@
         disc.position.set(PILE_CENTER.x, 0.016, PILE_CENTER.z);
         disc.renderOrder = 1; scene.add(disc);
       });
-      /* beside the heap, not in front of it: at (1.05, 1.02, 1.62) the
-         label projected over the arrival landing spot (az 13.6) */
-      /* floor sign on the aisle side, clear of the roller-chute legs
-         and gantry columns that clipped the old spot, and inside the
-         portrait frame from spawn */
-      cyl(0.022, 0.022, 0.42, M.iron, 0.02, 0.21, 2.9);
-      box(0.2, 0.03, 0.2, M.iron, 0.02, 0.015, 2.9);
+      /* aisle sign just left of the heap, raised to bench height:
+         the old low foreground spot (0.02, 0.5, 2.9; el -23.8 deg)
+         sat behind the console lectern and caption band in portrait,
+         so THE PILE vanished on first load. Here (az 2.8, el -12.7)
+         it clears both, stays left of the arrival landing spot
+         (az 13.6), and reads as the heap's label, not floor clutter. */
+      cyl(0.022, 0.022, 0.68, M.iron, 0.18, 0.34, 1.75);
+      box(0.2, 0.03, 0.2, M.iron, 0.18, 0.015, 1.75);
       var lb = labelPlane("THE PILE", 0.66, { fs: 64, color: "#FFB37A", bg: "rgba(16,17,20,0.94)" });
-      lb.position.set(0.02, 0.5, 2.9); lb.rotation.y = 0.05; scene.add(lb);
+      lb.position.set(0.18, 0.78, 1.75); lb.rotation.y = 0.05; scene.add(lb);
       /* not focus-dimmed: at 26% it read as clipped/faint behind the chute */
     })();
     var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
@@ -2136,6 +2149,134 @@
       var tool = box(0.5, 0.04, 0.07, M.steel, ST_X[1] + 0.9, 0.99, -1.5); tool.rotation.y = 0.8;
     })();
 
+    /* ---------------- human traces (no people) ----------------
+       The line should feel worked, not staged: gloves left on the
+       Assembly bench, a standard-work clipboard and pencil at
+       Inspect, tape measure / knife / rag at Machining, sticky notes
+       on machine doors, ribbed operator mats worn where feet stand,
+       a stool and water bottle in the aisle, anchor pads under the
+       bench feet. All small, shadow-casting, and kept out of the
+       board / pile / conveyor sightlines — presence through traces. */
+    var humanTraces = [];
+    (function buildHumanTraces(){
+      function shadowify(g){ g.traverse(function(o){ if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } }); }
+      var gloveMat = new THREE.MeshStandardMaterial({ color: 0x8a7a5c, roughness: 0.96, metalness: 0, bumpMap: grainTex, bumpScale: 0.16 });
+      var gloveMat2 = new THREE.MeshStandardMaterial({ color: 0x5d6a72, roughness: 0.96, metalness: 0, bumpMap: grainTex, bumpScale: 0.16 });
+      function glove(x, y, z, ry, mat){
+        var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
+        var palm = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.115, 0.028, 0.17, 2, 0.012), mat);
+        g.add(palm);
+        for (var f = 0; f < 4; f++){
+          var fin = cyl(0.015, 0.017, 0.085 - Math.abs(f - 1.5) * 0.012, mat,
+            -0.042 + f * 0.028, 0.002, 0.12, g, 10);
+          fin.rotation.x = Math.PI / 2; fin.rotation.z = (f - 1.5) * 0.06;
+        }
+        var thumb = cyl(0.016, 0.018, 0.075, mat, 0.075, 0.002, 0.03, g, 10);
+        thumb.rotation.x = Math.PI / 2; thumb.rotation.y = -0.7;
+        var cuff = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.13, 0.034, 0.07, 2, 0.012), mat);
+        cuff.position.set(0, 0.004, -0.11); g.add(cuff);
+        shadowify(g); return g;
+      }
+      glove(-3.28, 0.978, -1.52, 0.45, gloveMat);
+      glove(-3.10, 0.982, -1.68, -0.3, gloveMat2);
+      humanTraces.push('gloves:assembly-bench');
+
+      /* standard-work clipboard: printed sheet, clip, pencil */
+      var swPair = cnv(256, 340), swx = swPair[1];
+      swx.fillStyle = "#f4efe3"; swx.fillRect(0, 0, 256, 340);
+      swx.fillStyle = "#FF6E14"; swx.fillRect(0, 0, 256, 40);
+      swx.fillStyle = "#14161A"; swx.font = "800 25px Arial"; swx.textAlign = "center";
+      swx.fillText("STANDARD WORK", 128, 29);
+      swx.strokeStyle = "#8f8a7d"; swx.lineWidth = 2;
+      for (var r = 0; r < 7; r++){
+        var ry2 = 74 + r * 36;
+        swx.strokeRect(20, ry2 - 11, 22, 22);
+        swx.beginPath(); swx.moveTo(58, ry2); swx.lineTo(58 + 120 + ((r * 37) % 60), ry2); swx.stroke();
+        if (r < 4){ swx.strokeStyle = "#D95D0A"; swx.lineWidth = 3;
+          swx.beginPath(); swx.moveTo(23, ry2); swx.lineTo(29, ry2 + 7); swx.lineTo(40, ry2 - 8); swx.stroke();
+          swx.strokeStyle = "#8f8a7d"; swx.lineWidth = 2; }
+      }
+      var clip = new THREE.Group(); clip.position.set(7.55, 0.972, -1.42); clip.rotation.y = -0.35; scene.add(clip);
+      var boardM = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.25, 0.016, 0.34, 2, 0.006),
+        new THREE.MeshStandardMaterial({ color: 0x6b4e33, roughness: 0.8, metalness: 0.02 }));
+      clip.add(boardM);
+      var sheetM = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.30),
+        new THREE.MeshStandardMaterial({ map: ctex(swPair[0]), roughness: 0.92, metalness: 0 }));
+      sheetM.rotation.x = -Math.PI / 2; sheetM.position.y = 0.010; clip.add(sheetM);
+      box(0.09, 0.02, 0.035, M.steel, 0, 0.014, -0.155, clip);
+      var pencil = cyl(0.008, 0.008, 0.17, DM.yel, 0.17, 0.012, 0.02, clip, 6);
+      pencil.rotation.z = Math.PI / 2; pencil.rotation.y = 0.25;
+      shadowify(clip); humanTraces.push('clipboard:inspect-bench');
+
+      /* tape measure, utility knife, shop rag at Machining */
+      var tapeM = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.085, 0.06, 0.085, 2, 0.018), DM.yel);
+      tapeM.position.set(1.32, 0.99, -1.42); tapeM.rotation.y = 0.4; scene.add(tapeM);
+      box(0.05, 0.012, 0.03, DM.dark, 1.36, 1.022, -1.42).rotation.y = 0.4;
+      var knife = box(0.16, 0.018, 0.032, M.orange, 1.60, 0.972, -1.34); knife.rotation.y = 0.65;
+      var ragMat = new THREE.MeshStandardMaterial({ color: 0x5a6670, roughness: 1, metalness: 0, bumpMap: grainTex, bumpScale: 0.3 });
+      var rag = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), ragMat);
+      rag.scale.set(1.35, 0.32, 1.0); rag.position.set(3.25, 0.978, -1.45); rag.rotation.y = 0.7; scene.add(rag);
+      var rag2 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 9), ragMat);
+      rag2.scale.set(1.2, 0.4, 0.9); rag2.position.set(3.18, 0.995, -1.40); scene.add(rag2);
+      [tapeM, knife, rag, rag2].forEach(function(m){ m.castShadow = true; m.receiveShadow = true; });
+      humanTraces.push('tape-knife-rag:machining-bench');
+
+      /* sticky notes on machine doors */
+      [[-2.62, 1.68, 0xf2d06b, 0.08], [-2.47, 1.55, 0xe8e0c8, -0.06], [2.0, 1.70, 0xf0b46a, 0.05]].forEach(function(n){
+        var note = new THREE.Mesh(new THREE.PlaneGeometry(0.095, 0.095),
+          new THREE.MeshStandardMaterial({ color: n[2], roughness: 0.95, metalness: 0 }));
+        note.position.set(n[0], n[1], -1.518); note.rotation.z = n[3]; scene.add(note);
+      });
+      humanTraces.push('sticky-notes:machine-doors');
+
+      /* operator mats, worn where feet stand */
+      var matPair = cnv(512, 160), mx = matPair[1];
+      mx.fillStyle = "#1d1f23"; mx.fillRect(0, 0, 512, 160);
+      for (var rib = 0; rib < 64; rib++){ mx.fillStyle = rib % 2 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.25)"; mx.fillRect(rib * 8, 0, 4, 160); }
+      [[150, 62], [205, 98], [330, 60], [385, 96]].forEach(function(fp){
+        var fg = mx.createRadialGradient(fp[0], fp[1], 4, fp[0], fp[1], 42);
+        fg.addColorStop(0, "rgba(190,180,160,0.20)"); fg.addColorStop(1, "rgba(190,180,160,0)");
+        mx.fillStyle = fg; mx.save(); mx.translate(fp[0], fp[1]); mx.scale(1.7, 0.75);
+        mx.beginPath(); mx.arc(0, 0, 42, 0, 7); mx.fill(); mx.restore();
+      });
+      mx.strokeStyle = "rgba(208,106,30,0.55)"; mx.lineWidth = 5; mx.strokeRect(4, 4, 504, 152);
+      var matTex = ctex(matPair[0]);
+      [-2.25, 6.75].forEach(function(mx2){
+        box(2.0, 0.02, 0.6, DM.dark, mx2, 0.011, -0.95).receiveShadow = true;
+        var top = new THREE.Mesh(new THREE.PlaneGeometry(1.98, 0.58),
+          new THREE.MeshStandardMaterial({ map: matTex, roughness: 0.97, metalness: 0 }));
+        top.rotation.x = -Math.PI / 2; top.position.set(mx2, 0.023, -0.95);
+        top.receiveShadow = true; scene.add(top);
+      });
+      humanTraces.push('operator-mats:assembly+inspect');
+
+      /* stool + water bottle in the aisle */
+      var stool = new THREE.Group(); stool.position.set(-3.92, 0, -0.85); stool.rotation.y = 0.5; scene.add(stool);
+      cyl(0.19, 0.17, 0.07, new THREE.MeshStandardMaterial({ color: 0x2e4a4c, roughness: 0.65, metalness: 0.05 }), 0, 0.62, 0, stool, 24);
+      cyl(0.03, 0.03, 0.55, M.steelD, 0, 0.32, 0, stool, 12);
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.015, 8, 28), M.steelD);
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.18; stool.add(ring);
+      cyl(0.22, 0.24, 0.03, M.iron, 0, 0.016, 0, stool, 24);
+      shadowify(stool);
+      var bottle = new THREE.Group(); bottle.position.set(-3.45, 0, -0.56); scene.add(bottle);
+      cyl(0.046, 0.046, 0.23, new THREE.MeshPhysicalMaterial({ color: 0x7fb2c9, roughness: 0.25,
+        transparent: true, opacity: 0.55 }), 0, 0.115, 0, bottle, 18);
+      cyl(0.047, 0.047, 0.07, DM.paper, 0, 0.10, 0, bottle, 18);
+      cyl(0.02, 0.038, 0.05, DM.hoseB, 0, 0.25, 0, bottle, 14);
+      cyl(0.021, 0.021, 0.03, M.orange, 0, 0.285, 0, bottle, 14);
+      shadowify(bottle);
+      humanTraces.push('stool+bottle:aisle');
+
+      /* anchor pads + hex bolts under the front bench feet */
+      ST_X.forEach(function(sx){
+        [-1.18, 1.18].forEach(function(off){
+          cyl(0.09, 0.10, 0.025, M.steelD, sx + off, 0.014, -1.43, scene, 18).receiveShadow = true;
+          cyl(0.028, 0.028, 0.04, M.steel, sx + off, 0.04, -1.43, scene, 6);
+        });
+      });
+      humanTraces.push('anchor-pads:station-feet');
+    })();
+
     /* ---------------- highlight frames (beat spotlights) ---------------- */
     function hlFrame(w, h, x, y, z, ry){
       var mat = new THREE.LineBasicMaterial({ color: 0xFF6E14, transparent: true, opacity: 0 });
@@ -2166,19 +2307,23 @@
     /* ============================================================ diagram board */
     var boardPair = cnv(1200, 750), bx = boardPair[1];
     var boardTex = ctex(boardPair[0]);
-    /* Spawn projection (eye 0,1.6,5.4): board cx -0.85, face z -7.78.
-       Right edge az ~5.0°, EXTRA STEPS panel right edge az ~3.7°,
-       title right end az ~3.4° (auto-fit below). Nearest gantry
-       element inside the board's elevation band is the shortened
-       rear crossbeam's left end at az ~7.7° — a >4° clear gap, and
-       the old left upright no longer exists. Left edge az ~-12.2°
-       stays inside portrait; WORKING panel left edge (az ~-10.7°)
-       clears the Assembly pegboard's right edge (az ~-13.2° after
-       the Pass 1 narrowing — it previously clipped at -10.2°). */
+    boardTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    /* Spawn projection (eye 0,1.6,5.4): board cx -0.80, face z -7.78.
+       Pass 3 shifted it right from cx -1.15: the Assembly machine +
+       readout (right edge az ~-12.9° after the readout move) clipped
+       the board's left-hand letters at 1:15 (W of Work, A of
+       A standard). Now left edge az ~-12.0°, longest line's left end
+       az ~-11.2°, WORKING panel left edge az ~-10.5° — all clear of
+       the machine by >1.7°. Right edge az ~5.2°, EXTRA STEPS panel
+       right edge az ~3.9°; nearest gantry element in the board's
+       elevation band is the rear crossbeam's left end at az ~7.7°,
+       still a >3.8° clear gap. The shift also opens negative space
+       on the left wall instead of crowding the Assembly station. */
     var boardMat = null, boardGlowCur = 0.98;
-    var boardLayout = { cx: -1.15, cy: 2.58, w: 4.0, h: 2.5, z: -7.78,
-      leftEdgeAz: -12.2, rightEdgeAz: 5.0, extraStepsRightAz: 3.7,
-      gantryNearestAz: 7.7, clearGapDeg: 4.0 };
+    var boardLayout = { cx: -0.80, cy: 2.58, w: 4.0, h: 2.5, z: -7.78,
+      leftEdgeAz: -12.0, rightEdgeAz: 5.2, extraStepsRightAz: 3.9,
+      workingLeftAz: -10.5, assemblyReadoutRightAz: -12.9,
+      gantryNearestAz: 7.7, clearGapDeg: 3.8 };
     (function buildBoard(){
       var frame = box(4.25, 2.7, 0.12, M.iron, boardLayout.cx, 2.58, -7.85); frame.castShadow = false;
       /* unlit screen: the lit/emissive mix washed the cream board pale
@@ -2248,7 +2393,7 @@
       bx.beginPath(); bx.moveTo(x + w * 0.28, y + h * 0.78); bx.lineTo(x + w * 0.72, y + h * 0.78);
       bx.moveTo(x + w * 0.36, y + h * 0.78); bx.lineTo(x + w * 0.36, y + h * 0.92);
       bx.moveTo(x + w * 0.64, y + h * 0.78); bx.lineTo(x + w * 0.64, y + h * 0.92); bx.stroke();
-      if (label) bText(label, x + w / 2, y + h + 42, 40, ORG);
+      if (label) bText(label, x + w / 2, y + h + 46, 48, ORG, "center", 800, 280);
     }
     function bArrow(x1, y, x2){
       bx.strokeStyle = "#8a8578"; bx.lineWidth = 8;
@@ -2288,8 +2433,8 @@
           var x0 = 130 + i * 340, hot = i === sub;
           bx.fillStyle = hot ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
           roundRect(bx, x0, 260, 280, 240, 24); bx.fill(); bx.stroke();
-          bText(stops[i], x0 + 140, 355, 58, hot ? "#FFFFFF" : INK);
-          bText(i === 0 ? "seconds" : (i === 1 ? "movement" : "the pile"), x0 + 140, 440, 36, hot ? "#FFFFFF" : GRY, "center", 600);
+          bText(stops[i], x0 + 140, 350, 64, hot ? "#FFFFFF" : INK, "center", 800, 252);
+          bText(i === 0 ? "seconds" : (i === 1 ? "movement" : "the pile"), x0 + 140, 445, 48, hot ? "#FFFFFF" : INK, "center", 700, 252);
           if (i < 2) bArrow(x0 + 292, 380, x0 + 332);
         }
         bText("…time, flow, and where work gets stuck.", 600, 620, 44, GRY, "center", 600);
@@ -2310,13 +2455,16 @@
         bText("Put a stopwatch on one cycle — the seconds tell a story.", 600, 675, 40, GRY, "center", 600);
       } else if (bi === 5){
         bText("One cycle, three kinds of seconds", 600, 120, 64, INK, "center", 800, 1020);
-        var panels = [["WORKING", "hands on the part"], ["WAITING", "hands idle"], ["EXTRA STEPS", "adds nothing"]];
+        var panels = [["WORKING", "hands on part"], ["WAITING", "hands idle"], ["EXTRA STEPS", "adds nothing"]];
         for (var j = 0; j < 3; j++){
           var px = 110 + j * 350, hot2 = j === sub;
           bx.fillStyle = hot2 ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
           roundRect(bx, px, 230, 300, 300, 24); bx.fill(); bx.stroke();
-          bText(panels[j][0], px + 150, 350, 46, hot2 ? "#FFFFFF" : INK, "center", 800, 268);
-          bText(panels[j][1], px + 150, 425, 34, hot2 ? "#FFFFFF" : GRY, "center", 600, 268);
+          /* box captions were tiny at spawn distance: shorter words,
+             larger type, ink instead of the auto-scaled grey that
+             auto-fit then shrank back down */
+          bText(panels[j][0], px + 150, 345, 54, hot2 ? "#FFFFFF" : INK, "center", 800, 272);
+          bText(panels[j][1], px + 150, 435, 46, hot2 ? "#FFFFFF" : INK, "center", 700, 272);
         }
       } else if (bi === 6){
         bText("Not timing people to rush them.", 600, 250, 76, INK);
@@ -2375,7 +2523,7 @@
         bRule(600, 535, 150);
       } else if (bi === 13){
         bText("The job", 600, 105, 72, INK); bRule(600, 160, 130);
-        var steps = [["Measure", "honestly"], ["Find", "the bottleneck"], ["Fix", "the system"], ["Measure again", "then repeat"]];
+        var steps = [["Measure", "honestly"], ["Find", "bottleneck"], ["Fix", "the system"], ["Measure", "again"]];
         var pos = [[330, 300], [870, 300], [870, 560], [330, 560]];
         bArrow(520, 300, 690); bArrow(870, 395, 870, 465);
         bx.strokeStyle = "#8a8578"; bx.lineWidth = 8;
@@ -2387,13 +2535,13 @@
           var hot3 = q === sub;
           bx.fillStyle = hot3 ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
           bx.beginPath(); bx.arc(pos[q][0], pos[q][1], 108, 0, 7); bx.fill(); bx.stroke();
-          bText(steps[q][0], pos[q][0], pos[q][1] - 16, steps[q][0].length > 8 ? 40 : 48, hot3 ? "#FFFFFF" : INK);
-          bText(steps[q][1], pos[q][0], pos[q][1] + 34, 30, hot3 ? "#FFFFFF" : GRY, "center", 600);
+          bText(steps[q][0], pos[q][0], pos[q][1] - 18, 48, hot3 ? "#FFFFFF" : INK, "center", 800, 190);
+          bText(steps[q][1], pos[q][0], pos[q][1] + 36, 37, hot3 ? "#FFFFFF" : INK, "center", 700, 190);
         }
       } else if (bi === 14){
-        bText("A better layout.", 600, 220, 80, INK);
-        bText("Work balanced between stations.", 600, 330, 80, INK);
-        bText("A standard everyone can follow.", 600, 440, 80, ORG);
+        bText("A better layout.", 600, 220, 80, INK, "center", 800, 1000);
+        bText("Work balanced between stations.", 600, 330, 80, INK, "center", 800, 1000);
+        bText("A standard everyone can follow.", 600, 440, 80, ORG, "center", 800, 1000);
         bRule(600, 530, 150);
       } else if (bi === 15){
         bRule(600, 250, 130);
@@ -2949,6 +3097,11 @@
     var startStatusEl = document.getElementById('startStatus');
     var seeking = false;
     var audioState = 'loading';
+    var filmEnded = false;   /* our own ended flag: audio.ended can stay
+                                true after a seek back from the end, which
+                                left Replay/finished stuck on screen */
+    var userSeeked = false;  /* distinguishes a deliberate scrub from a
+                                browser-restored playback position */
     var audioErrName = '';
     window.__opener = { state: 'loading', t: 0, paused: true, readyState: 0, hasPlayed: false, err: '',
       backend: 'element', source: '', duration: 0, canPlay: {},
@@ -2961,7 +3114,7 @@
           gantryAz: 14.5, gantryEl: 8.8, dischargeAz: -13.3, dischargeEl: -2.3,
           posterOuterEdgeAz: 18.0, posterCenterEl: 14.6, boardHalfAz: 8.6 } },
       board: boardLayout,
-      consoleStatus: '',
+      consoleStatus: '', caption: '', humanTraces: humanTraces,
       posters: memePosterState,
       background: { panels: filmPanelState },
       pile: { visible: 0, total: pileTotal, pokes: 0 },
@@ -3038,7 +3191,7 @@
       node.connect(wa.gain);
       node.onended = function(){
         if (gen !== wa.gen || !wa.playing) return;   /* our own stop(), not a natural end */
-        wa.playing = false; wa.endedFlag = true; wa.offset = wa.buffer.duration;
+        wa.playing = false; wa.endedFlag = true; filmEnded = true; wa.offset = wa.buffer.duration;
         setStatus('ended');
       };
       wa.node = node;
@@ -3053,6 +3206,7 @@
     function waPlay(){
       if (!wa.ctx || !wa.buffer) return;
       if (wa.endedFlag || wa.offset >= wa.buffer.duration - 0.05){ wa.offset = 0; wa.endedFlag = false; }
+      filmEnded = false;
       var rp = wa.ctx.resume();
       if (rp && rp.catch) rp.catch(function(){});
       waStartNode();
@@ -3069,17 +3223,23 @@
     function waSeek(t){
       var wasPlaying = wa.playing;
       wa.offset = Math.max(0, Math.min((wa.buffer ? wa.buffer.duration : DUR) - 0.05, t));
-      if (wa.offset < (wa.buffer ? wa.buffer.duration : DUR) - 0.05) wa.endedFlag = false;
+      if (wa.offset < (wa.buffer ? wa.buffer.duration : DUR) - 0.05){ wa.endedFlag = false; filmEnded = false; }
       if (wasPlaying) waStartNode();
     }
     function tNow(){ return backend === 'webaudio' ? waNow() : (audio.currentTime || 0); }
     function tPaused(){ return backend === 'webaudio' ? !wa.playing : audio.paused; }
-    function tEnded(){ return backend === 'webaudio' ? wa.endedFlag : audio.ended; }
+    function tEnded(){ return filmEnded; }
     function tReadyState(){ return backend === 'webaudio' ? (wa.buffer ? 4 : 0) : audio.readyState; }
     function tDuration(){ return backend === 'webaudio' ? (wa.buffer ? wa.buffer.duration : 0) : (audio.duration || 0); }
-    function doSeek(t){
+    function doSeek(t, internal){
+      if (!internal) userSeeked = true;
       t = Math.max(0, Math.min(DUR - 0.05, t));
       if (backend === 'webaudio') waSeek(t); else audio.currentTime = t;
+      /* seeking back from the end clears the finished state at once:
+         label and status follow the seek target, not the old end */
+      if (t < DUR - 0.2) filmEnded = false;
+      if (audioState === 'ended' && !filmEnded) setStatus(hasPlayed ? 'paused' : 'ready');
+      else refreshPlayLabels();
       /* counters/board/clock are pure functions of t; drop every
          redraw cache so the next frame repaints from the seek target
          in either direction, never a leftover from before the seek */
@@ -3090,6 +3250,10 @@
     function flushLoadCbs(ok){ var cbs = loadState.cbs; loadState.cbs = []; cbs.forEach(function(cb){ cb(ok); }); }
     function sourceLoaded(cand){
       loadState.ok = true; loadState.trying = false; loadState.source = cand;
+      /* initial-load anomaly guard: a browser-restored position made
+         the first frame read OUTPUT 96 with the pile drained. Until
+         the user plays or scrubs, the film starts at exactly 0:00. */
+      if (!hasPlayed && !userSeeked) doSeek(0, true);
       window.__opener.source = cand.url; window.__opener.backend = backend;
       if (audioState === 'loading') setStatus('ready');
       flushLoadCbs(true);
@@ -3200,7 +3364,12 @@
       try { p = audio.play(); } catch (e) { onPlayRejected(e); return; }
       if (p && p.then) p.then(function(){ /* state follows the 'play' event */ }, onPlayRejected);
     }
+    function dismissStartCard(){
+      var c = document.getElementById('startCard');
+      if (c) c.style.display = 'none';
+    }
     function playAudio(){
+      dismissStartCard();   /* bottom-bar Play left the card covering the subtitle */
       ensureAmbience();
       if (backend === 'webaudio'){ waPlay(); return; }
       if (loadState.ok){ attemptPlay(); return; }
@@ -3215,9 +3384,17 @@
       else if (backend === 'webaudio') waPause();
       else audio.pause();
     }
-    audio.addEventListener('play', function(){ if (backend !== 'element') return; hasPlayed = true; setStatus('playing'); });
-    audio.addEventListener('pause', function(){ if (backend !== 'element') return; setStatus(audio.ended ? 'ended' : 'paused'); });
-    audio.addEventListener('ended', function(){ if (backend !== 'element') return; setStatus('ended'); });
+    audio.addEventListener('play', function(){ if (backend !== 'element') return; hasPlayed = true; filmEnded = false; setStatus('playing'); });
+    audio.addEventListener('pause', function(){ if (backend !== 'element') return; if (audio.ended) filmEnded = true; setStatus(filmEnded ? 'ended' : 'paused'); });
+    audio.addEventListener('ended', function(){ if (backend !== 'element') return; filmEnded = true; setStatus('ended'); });
+    audio.addEventListener('seeked', function(){
+      if (backend !== 'element') return;
+      if (audio.currentTime < (audio.duration || DUR) - 0.2){
+        filmEnded = false;
+        if (audioState === 'ended') setStatus(hasPlayed ? 'paused' : 'ready');
+        else refreshPlayLabels();
+      }
+    });
     audio.addEventListener('error', function(){
       if (backend !== 'element' || loadState.trying) return;   /* mid-chain errors are the loader's job */
       if (loadState.ok){ loadState.ok = false; setStatus('error', 'source lost — tap Play to reload'); }
@@ -3228,10 +3405,10 @@
     document.addEventListener('pointerdown', function warm(){ ensureAudio(function(){}); document.removeEventListener('pointerdown', warm); });
     ensureAudio(function(){});   /* and start loading immediately at page open */
     btnPlay.addEventListener('click', togglePlay);
-    document.getElementById('btnRestart').addEventListener('click', function(){ doSeek(0); if (tPaused()) playAudio(); });
-    document.getElementById('btnBack').addEventListener('click', function(){ doSeek(tNow() - 10); });
-    document.getElementById('btnFwd').addEventListener('click', function(){ doSeek(tNow() + 10); });
-    seekEl.addEventListener('input', function(){ seeking = true; doSeek(seekEl.value / 1000); });
+    document.getElementById('btnRestart').addEventListener('click', function(){ dismissStartCard(); doSeek(0); if (tPaused()) playAudio(); });
+    document.getElementById('btnBack').addEventListener('click', function(){ dismissStartCard(); doSeek(tNow() - 10); });
+    document.getElementById('btnFwd').addEventListener('click', function(){ dismissStartCard(); doSeek(tNow() + 10); });
+    seekEl.addEventListener('input', function(){ dismissStartCard(); seeking = true; doSeek(seekEl.value / 1000); });
     seekEl.addEventListener('change', function(){ seeking = false; });
 
     /* ---------------- teleport + VR orientation ----------------
@@ -4345,11 +4522,14 @@
       /* belt parts, flow lamps, stack light and counters: updateFlow above */
       /* stopwatch needle: one revolution per minute of film time */
       if (swNeedle) swNeedle.rotation.z = -((t % 60) / 60) * Math.PI * 2;
-      /* captions */
-      var cue = hasPlayed ? cueAt(t) : null;
+      /* captions: shown from 0:00, before first play too — gating on
+         hasPlayed hid the opening subtitle at spawn and after a
+         seek back to zero */
+      var cue = cueAt(t);
       if (cue !== lastCue){
         lastCue = cue;
         setCaption(cue);
+        if (window.__opener) window.__opener.caption = cue || '';
       }
       /* console + HUD, once per second */
       var sec = Math.floor(t);
@@ -4368,7 +4548,10 @@
 
     /* ============================================================ main loop */
     var clk = new THREE.Clock();
-    drawBoard(0, 0, 0); drawSeek(0); refreshPlayLabels(); drawConsoleStatus();
+    /* compose the exact 0:00 frame before the first render — counters
+       QUEUE/WIP 58, OUTPUT 0, pile 58, opening subtitle — so no
+       restored clock or stale texture can flash a later state */
+    applyState(0, 0); drawSeek(0); refreshPlayLabels(); drawConsoleStatus();
     /* shadow map refreshes every other frame: the key-light shadow
        pass over ~52 castings + machines is the priciest pass on
        Quest/software GL, and 30 Hz shadows are indistinguishable */
@@ -4379,6 +4562,11 @@
       renderer.shadowMap.needsUpdate = (shadowFrame++ % 2 === 0);
       try {
         var t = tNow();
+        if (!hasPlayed && !userSeeked && t > 0.25){
+          /* browser-restored position, not a user scrub: pin to 0:00 */
+          if (backend === 'webaudio' || audio.readyState >= 1) doSeek(0, true);
+          t = 0;
+        }
         if (vrAlignPending > 0 && renderer.xr.isPresenting){
           vrAlignPending--;
           if (vrAlignPending === 0) alignVRToView(curView || 'home');
