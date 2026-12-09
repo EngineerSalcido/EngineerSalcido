@@ -58,13 +58,13 @@
         pointer-events: none;
       }
       #startCard .card {
-        max-width: 31rem; width: 100%; max-height: calc(100dvh - 7rem); overflow-y: auto;
+        max-width: 19.5rem; width: 100%; max-height: 46dvh; overflow-y: auto;
         background: linear-gradient(165deg, rgba(26,27,32,.96), rgba(13,14,17,.96)); pointer-events: auto;
         border: 1px solid #3a3c44; border-top: 4px solid #FF6E14; border-radius: 12px;
         box-shadow: 0 14px 34px rgba(0,0,0,.5);
         padding: 1.15rem 1.25rem 1rem;
       }
-      #startCard h1 { margin: 0 0 .2rem; font-size: 1.55rem; line-height: 1.15; letter-spacing: .01em; }
+      #startCard h1 { margin: 0 0 .2rem; font-size: 1.32rem; line-height: 1.15; letter-spacing: .01em; }
       #startCard h1 span { color: #FF6E14; }
       #startCard .sub { color: #c9c2b4; margin: 0 0 .9rem; font-size: .95rem; }
       #startCard p { color: #d9d3c6; font-size: .92rem; line-height: 1.5; margin: .45rem 0; }
@@ -115,7 +115,7 @@
         }
         #startCard { padding: .65rem .65rem 6.1rem; }
         #startCard .card {
-          max-height: 52dvh; overflow-y: auto;
+          max-height: 44dvh; overflow-y: auto;
           padding: .9rem 1rem .85rem;
         }
         #startCard .card p:nth-of-type(3) { display: none; }
@@ -409,6 +409,19 @@
       [[16, 16], [240, 16], [16, 240], [240, 240]].forEach(function(p){
         x.beginPath(); x.arc(p[0], p[1], 3.5, 0, 7); x.fill();
       });
+      for (var drip = 0; drip < 22; drip++){   /* oil weeping down the housing */
+        var dx = Math.random() * 256;
+        x.strokeStyle = "rgba(8,8,10," + (0.16 + Math.random() * 0.3) + ")";
+        x.lineWidth = 1.5 + Math.random() * 3;
+        x.beginPath(); x.moveTo(dx, Math.random() * 90);
+        x.lineTo(dx + (Math.random() - 0.5) * 6, 120 + Math.random() * 130); x.stroke();
+      }
+      for (var scr = 0; scr < 46; scr++){
+        x.strokeStyle = "rgba(198,204,212," + (0.05 + Math.random() * 0.14) + ")";
+        x.lineWidth = 1;
+        var qx = Math.random() * 256, qy = Math.random() * 256;
+        x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + 10 + Math.random() * 38, qy + (Math.random() - 0.5) * 5); x.stroke();
+      }
       housingTexShared = ctex(pair[0]);
       return housingTexShared;
     }
@@ -446,18 +459,44 @@
       return t;
     }
 
+    /* shared cast/worn grain: bump only, so every metal/plastic surface
+       catches light unevenly instead of reading as flat-shaded toy plastic */
+    var grainTex = (function(){
+      var pair = cnv(256, 256), x = pair[1];
+      x.fillStyle = "#808080"; x.fillRect(0, 0, 256, 256);
+      for (var n = 0; n < 11000; n++){
+        var g = 62 + Math.floor(Math.random() * 132);
+        x.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
+        x.fillRect(Math.random() * 256, Math.random() * 256, 1.7, 1.7);
+      }
+      for (var sc = 0; sc < 90; sc++){   /* scratches / scuffs */
+        x.strokeStyle = Math.random() > 0.5 ? "rgba(205,205,205,0.35)" : "rgba(38,38,38,0.4)";
+        x.lineWidth = 1;
+        var sx = Math.random() * 256, sy = Math.random() * 256;
+        x.beginPath(); x.moveTo(sx, sy);
+        x.lineTo(sx + 14 + Math.random() * 52, sy + (Math.random() - 0.5) * 7); x.stroke();
+      }
+      for (var oil = 0; oil < 16; oil++){  /* oily smears: smooth dark patches in bump */
+        var ox = Math.random() * 256, oy = Math.random() * 256, orr = 12 + Math.random() * 42;
+        var og = x.createRadialGradient(ox, oy, 2, ox, oy, orr);
+        og.addColorStop(0, "rgba(52,52,52,0.55)"); og.addColorStop(1, "rgba(52,52,52,0)");
+        x.fillStyle = og; x.beginPath(); x.arc(ox, oy, orr, 0, 7); x.fill();
+      }
+      var t = ctex(pair[0]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
+      return t;
+    })();
     /* ---------------- materials ---------------- */
     var M = {
-      steel:  new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: 0.35, metalness: 0.9 }),
-      steelD: new THREE.MeshStandardMaterial({ color: 0x3c4046, roughness: 0.5,  metalness: 0.8 }),
-      iron:   new THREE.MeshStandardMaterial({ color: 0x232529, roughness: 0.62, metalness: 0.6 }),
-      belt:   new THREE.MeshStandardMaterial({ map: beltTexture(), roughness: 0.82, metalness: 0.12, envMapIntensity: 0.5 }),
-      crate:  new THREE.MeshStandardMaterial({ map: crateTexShared, color: 0x8b9096, roughness: 0.82, metalness: 0.18 }),
-      crateE: new THREE.MeshStandardMaterial({ map: crateTexShared, color: 0x9aa0a6, roughness: 0.76, metalness: 0.18 }),
-      part:   new THREE.MeshStandardMaterial({ color: 0x777d85, roughness: 0.48, metalness: 0.88, envMapIntensity: 0.7 }),
-      partD:  new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.62, metalness: 0.78, envMapIntensity: 0.55 }),
+      steel:  new THREE.MeshStandardMaterial({ color: 0x83898f, roughness: 0.44, metalness: 0.88, bumpMap: grainTex, bumpScale: 0.132, envMapIntensity: 0.75 }),
+      steelD: new THREE.MeshStandardMaterial({ color: 0x383d43, roughness: 0.58, metalness: 0.8, bumpMap: grainTex, bumpScale: 0.176, envMapIntensity: 0.6 }),
+      iron:   new THREE.MeshStandardMaterial({ color: 0x212327, roughness: 0.72, metalness: 0.58, bumpMap: grainTex, bumpScale: 0.22, envMapIntensity: 0.45 }),
+      belt:   new THREE.MeshStandardMaterial({ map: beltTexture(), roughness: 0.66, metalness: 0.16, bumpMap: grainTex, bumpScale: 0.11, envMapIntensity: 0.72 }),
+      crate:  new THREE.MeshStandardMaterial({ map: crateTexShared, color: 0x82888e, roughness: 0.86, metalness: 0.14, bumpMap: grainTex, bumpScale: 0.154 }),
+      crateE: new THREE.MeshStandardMaterial({ map: crateTexShared, color: 0x92989e, roughness: 0.8, metalness: 0.14, bumpMap: grainTex, bumpScale: 0.154 }),
+      part:   new THREE.MeshStandardMaterial({ color: 0x6f757d, roughness: 0.56, metalness: 0.86, bumpMap: grainTex, bumpScale: 0.198, envMapIntensity: 0.68 }),
+      partD:  new THREE.MeshStandardMaterial({ color: 0x363b41, roughness: 0.68, metalness: 0.76, bumpMap: grainTex, bumpScale: 0.22, envMapIntensity: 0.52 }),
       bench:  new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 0.75, metalness: 0.05 }),
-      benchT: new THREE.MeshStandardMaterial({ map: wornTopTexture(), roughness: 0.68, metalness: 0.05 }),
+      benchT: new THREE.MeshStandardMaterial({ map: wornTopTexture(), roughness: 0.74, metalness: 0.04, bumpMap: grainTex, bumpScale: 0.132 }),
       cream:  new THREE.MeshStandardMaterial({ color: 0xF2EDE7, roughness: 0.85, metalness: 0 }),
       orange: new THREE.MeshStandardMaterial({ color: 0xFF6E14, roughness: 0.45, metalness: 0.1 }),
       lamp:   new THREE.MeshStandardMaterial({ color: 0x201a14, roughness: 0.5, metalness: 0.6,
@@ -542,7 +581,7 @@
       }
       var rt = ctex(rp[0]); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(2, 1);
       var floor = new THREE.Mesh(new THREE.PlaneGeometry(38, 22),
-        new THREE.MeshStandardMaterial({ map: ft, roughnessMap: rt, roughness: 1.0, metalness: 0.14, envMapIntensity: 0.55 }));
+        new THREE.MeshStandardMaterial({ map: ft, roughnessMap: rt, roughness: 0.92, metalness: 0.2, envMapIntensity: 0.78 }));
       floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
       /* stained panel walls: seams, rivets, grime settling at the base */
@@ -918,10 +957,10 @@
     var BELT_N = 52, beltState = [], beltParts = [];
     var makeBeltCasting = null;
     (function buildBeltParts(){
-      var castDark = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.62,
-        metalness: 0.78, envMapIntensity: 0.55 });
-      var castMid = new THREE.MeshStandardMaterial({ color: 0x777d85, roughness: 0.48,
-        metalness: 0.88, envMapIntensity: 0.7 });
+      var castDark = new THREE.MeshStandardMaterial({ color: 0x353a40, roughness: 0.7,
+        metalness: 0.76, bumpMap: grainTex, bumpScale: 0.242, envMapIntensity: 0.52 });
+      var castMid = new THREE.MeshStandardMaterial({ color: 0x6e747c, roughness: 0.57,
+        metalness: 0.86, bumpMap: grainTex, bumpScale: 0.198, envMapIntensity: 0.66 });
       var boreMat = new THREE.MeshStandardMaterial({ color: 0x111315, roughness: 0.72,
         metalness: 0.4, envMapIntensity: 0.3 });
       function placed(geo, x, y, z, ry){
@@ -1050,10 +1089,10 @@
     var _unitCyl6 = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
     var _unitSph = new THREE.SphereGeometry(0.5, 12, 9);
     var DM = {
-      dark:  new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.62, metalness: 0.55 }),
-      mid:   new THREE.MeshStandardMaterial({ color: 0x565b62, roughness: 0.45, metalness: 0.8 }),
-      lite:  new THREE.MeshStandardMaterial({ color: 0x8d939b, roughness: 0.32, metalness: 0.9 }),
-      blue:  new THREE.MeshStandardMaterial({ color: 0x2c3e4e, roughness: 0.55, metalness: 0.3 }),
+      dark:  new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.72, metalness: 0.52, bumpMap: grainTex, bumpScale: 0.198 }),
+      mid:   new THREE.MeshStandardMaterial({ color: 0x50555c, roughness: 0.54, metalness: 0.8, bumpMap: grainTex, bumpScale: 0.176, envMapIntensity: 0.62 }),
+      lite:  new THREE.MeshStandardMaterial({ color: 0x858b93, roughness: 0.42, metalness: 0.88, bumpMap: grainTex, bumpScale: 0.132, envMapIntensity: 0.74 }),
+      blue:  new THREE.MeshStandardMaterial({ color: 0x293947, roughness: 0.64, metalness: 0.32, bumpMap: grainTex, bumpScale: 0.176 }),
       hoseB: new THREE.MeshStandardMaterial({ color: 0x24455e, roughness: 0.7, metalness: 0.05 }),
       hoseK: new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.85, metalness: 0.05 }),
       red:   new THREE.MeshStandardMaterial({ color: 0x7e2a22, roughness: 0.42, metalness: 0.15 }),
@@ -1390,7 +1429,7 @@
         return g;
       }
       signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55), focusCur: 0.42 };
-      drawFlowBoard(58, 96, "CONSTRAINT", "\u2191");
+      drawFlowBoard(58, 0, "CONSTRAINT", "\u2191");
     })();
 
     /* ---------------- queue crates (before station 1) ---------------- */
@@ -1566,8 +1605,14 @@
       });
       /* beside the heap, not in front of it: at (1.05, 1.02, 1.62) the
          label projected over the arrival landing spot (az 13.6) */
-      var lb = labelPlane("THE PILE", 0.62, { fs: 56, color: "#FF6E14", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(1.82, 0.5, 1.28); scene.add(lb); regFocus(lb, [7, 8, 9, 10, 11, 12, 13]);
+      /* floor sign on the aisle side, clear of the roller-chute legs
+         and gantry columns that clipped the old spot, and inside the
+         portrait frame from spawn */
+      cyl(0.022, 0.022, 0.42, M.iron, 0.02, 0.21, 2.9);
+      box(0.2, 0.03, 0.2, M.iron, 0.02, 0.015, 2.9);
+      var lb = labelPlane("THE PILE", 0.66, { fs: 64, color: "#FFB37A", bg: "rgba(16,17,20,0.94)" });
+      lb.position.set(0.02, 0.5, 2.9); lb.rotation.y = 0.05; scene.add(lb);
+      /* not focus-dimmed: at 26% it read as clipped/faint behind the chute */
     })();
     var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
     function pileCompose(item, dropY, wobble){
@@ -1616,8 +1661,14 @@
       for (var i = pileActive.length - 1; i >= 0; i--){
         var item = pileActive[i], done = true, drop = 0, wob = 0;
         if (item.born >= 0){
-          var u = (elapsed - item.born) / 0.5;
-          if (u < 1){ done = false; drop += 0.17 * (1 - u) * (1 - u); wob += 0.35 * (1 - u); }
+          /* weight: accelerate down (gravity), land, then a short
+             decaying rock — the old (1-u)^2 eased out and floated */
+          var u = (elapsed - item.born) / 0.55;
+          if (u < 1){
+            done = false;
+            if (u < 0.72){ var fu = u / 0.72; drop += 0.18 * (1 - fu * fu); wob += 0.1 * (1 - fu); }
+            else { var su = (u - 0.72) / 0.28; wob += 0.2 * Math.sin(su * Math.PI) * (1 - su); }
+          }
           else item.born = -2;
         }
         if (item.pokeAt >= 0){
@@ -1875,7 +1926,7 @@
               lerp(0.62, 1.06, slide));
             part.rotation.x = Math.sin(w * Math.PI) * 0.42;
           } else {
-            var settle = q2 < 0.85 ? Math.abs(Math.sin((q2 - 0.72) / 0.13 * Math.PI)) * 0.075 * (1 - (q2 - 0.72) / 0.13) : 0;
+            var settle = q2 < 0.85 ? Math.abs(Math.sin((q2 - 0.72) / 0.13 * Math.PI * 1.5)) * 0.045 * Math.pow(1 - (q2 - 0.72) / 0.13, 1.6) : 0;
             var sink = seg(q2, 0.85, 1) * 0.15;
             part.position.set(1.05, pileTopY + 0.03 + settle - sink, 1.06);
             part.rotation.x = lerp(0.1, 0.32, seg(q2, 0.72, 1));
@@ -1972,10 +2023,13 @@
           new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, opacity: op || 0.85, depthWrite: false }));
         m.rotation.x = -Math.PI / 2; m.position.set(x, 0.013, z); m.renderOrder = 1; scene.add(m);
       }
-      aoDisc(20, 2.4, 0, 0, 0.7);                                   /* conveyor */
+      aoDisc(20, 2.4, 0, 0, 0.92);                                   /* conveyor */
       ST_X.forEach(function(x){ aoDisc(3.4, 2.2, x, -1.85); });     /* stations */
       aoDisc(3.2, 2.6, -8.4, 1.9); aoDisc(3.4, 2.2, -11.8, -3.4);   /* queue + rack */
       aoDisc(1.6, 1.6, 1.05, -0.88); aoDisc(1.5, 1.5, -1.55, -1.3); /* gantry + discharge */
+      aoDisc(1.1, 1.1, 1.72, 1.35); aoDisc(1.1, 1.1, 1.72, -0.88);   /* gantry column feet */
+      aoDisc(1.7, 1.2, 1.05, 1.15);                                  /* roller chute legs */
+      aoDisc(2.6, 1.8, 1.05, 1.05, 0.95);                            /* pile core grounding */
       aoDisc(3.2, 2.2, 8.8, 3.4); aoDisc(3.2, 2.2, -8.8, 3.4);      /* benches */
       /* warm pools where the transfer story happens */
       var poolPair2 = cnv(256, 256), px2 = poolPair2[1];
@@ -2121,36 +2175,38 @@
        stays inside portrait; WORKING panel left edge (az ~-10.7°)
        clears the Assembly pegboard's right edge (az ~-13.2° after
        the Pass 1 narrowing — it previously clipped at -10.2°). */
-    var boardMat = null, boardGlowCur = 0.66;
-    var boardLayout = { cx: -0.85, cy: 2.42, w: 4.0, h: 2.5, z: -7.78,
+    var boardMat = null, boardGlowCur = 0.98;
+    var boardLayout = { cx: -1.15, cy: 2.58, w: 4.0, h: 2.5, z: -7.78,
       leftEdgeAz: -12.2, rightEdgeAz: 5.0, extraStepsRightAz: 3.7,
       gantryNearestAz: 7.7, clearGapDeg: 4.0 };
     (function buildBoard(){
-      var frame = box(4.25, 2.7, 0.12, M.iron, boardLayout.cx, 2.42, -7.85); frame.castShadow = false;
-      boardMat = new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85,
-          emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.66, fog: false });
+      var frame = box(4.25, 2.7, 0.12, M.iron, boardLayout.cx, 2.58, -7.85); frame.castShadow = false;
+      /* unlit screen: the lit/emissive mix washed the cream board pale
+         and low-contrast (worst at 1:15); basic material + colour
+         scaling keeps ink-on-cream contrast at every beat */
+      boardMat = new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false, fog: false });
       var p = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.5), boardMat);
-      p.position.set(boardLayout.cx, 2.42, -7.78); scene.add(p);
+      p.position.set(boardLayout.cx, 2.58, -7.78); scene.add(p);
       /* emissive trim + picture light, matching the poster row, so
          the board reads as a lit screen hung on the wall */
       var trimMatB = new THREE.MeshStandardMaterial({ color: 0x8a3d0c, roughness: 0.5, metalness: 0.3,
         emissive: 0xFF6E14, emissiveIntensity: 0.5 });
-      box(4.06, 0.035, 0.02, trimMatB, boardLayout.cx, 3.695, -7.77);
-      box(4.06, 0.035, 0.02, trimMatB, boardLayout.cx, 1.145, -7.77);
-      box(0.035, 2.56, 0.02, trimMatB, boardLayout.cx - 2.03, 2.42, -7.77);
-      box(0.035, 2.56, 0.02, trimMatB, boardLayout.cx + 2.03, 2.42, -7.77);
-      var barB = cyl(0.024, 0.024, 2.3, M.steelD, boardLayout.cx, 3.84, -7.62);
+      box(4.06, 0.035, 0.02, trimMatB, boardLayout.cx, 3.845, -7.77);
+      box(4.06, 0.035, 0.02, trimMatB, boardLayout.cx, 1.315, -7.77);
+      box(0.035, 2.56, 0.02, trimMatB, boardLayout.cx - 2.03, 2.58, -7.77);
+      box(0.035, 2.56, 0.02, trimMatB, boardLayout.cx + 2.03, 2.58, -7.77);
+      var barB = cyl(0.024, 0.024, 2.3, M.steelD, boardLayout.cx, 3.92, -7.62);
       barB.rotation.z = Math.PI / 2;
       box(2.15, 0.014, 0.03, new THREE.MeshStandardMaterial({ color: 0x201a14,
-        emissive: 0xffbe78, emissiveIntensity: 2.0 }), boardLayout.cx, 3.805, -7.62);
+        emissive: 0xffbe78, emissiveIntensity: 2.0 }), boardLayout.cx, 3.885, -7.62);
       [-0.95, 0.95].forEach(function(ax){
-        var arm = cyl(0.012, 0.012, 0.3, M.steelD, boardLayout.cx + ax, 3.84, -7.76);
+        var arm = cyl(0.012, 0.012, 0.3, M.steelD, boardLayout.cx + ax, 3.92, -7.76);
         arm.rotation.x = Math.PI / 2;
       });
-      box(0.09, 1.0, 0.09, M.iron, boardLayout.cx - 1.7, 0.5, -7.85);
-      box(0.09, 1.0, 0.09, M.iron, boardLayout.cx + 1.7, 0.5, -7.85);
+      box(0.09, 1.34, 0.09, M.iron, boardLayout.cx - 1.7, 0.67, -7.85);
+      box(0.09, 1.34, 0.09, M.iron, boardLayout.cx + 1.7, 0.67, -7.85);
     })();
-    var INK = "#14161A", ORG = "#FF6E14", CRM = "#F2EDE7", GRY = "#6f6a5e";
+    var INK = "#101216", ORG = "#D95D0A", CRM = "#F2EDE7", GRY = "#2e2b26";
     function bClear(){
       /* warm paper gradient + faint engineering grid + inset border:
          the board stops reading as a blank cream rectangle */
@@ -2169,6 +2225,7 @@
     }
     function bRule(cx, y, w){ bx.fillStyle = ORG; bx.fillRect(cx - w / 2, y, w, 10); }
     function bText(txt, x, y, size, color, align, weight, maxW){
+      if (color === GRY){ size = Math.round(size * 1.45); weight = 800; }   /* subtext was small/faint at spawn distance */
       /* auto-fit: several board lines (the 0:30 title, EXTRA STEPS,
          "Work balanced between stations.") were wider than the board
          or their panel and clipped at the edges */
@@ -2436,7 +2493,7 @@
        the flat caption band and DOM controls. Dragging is clamped
        to the current flat field of view, so it cannot be parked
        half off-screen. Drag / HIDE / RESET unchanged. */
-    var CONSOLE_HOME = new THREE.Vector3(-0.58, 0.68, -1.85);
+    var CONSOLE_HOME = new THREE.Vector3(-0.74, 0.58, -1.98);
     /* VR home is closer, higher and full scale: the flat lectern spot
        (y 0.38, 1.8 m out, scale 0.82) put ~11 cm buttons 34 degrees
        below eye level in the headset — easy to miss with a ray and
@@ -2483,7 +2540,7 @@
       if (renderer.xr.isPresenting) return CONSOLE_HOME_VR.clone();
       return !viewportLayout.portrait
         ? CONSOLE_HOME.clone()
-        : new THREE.Vector3(-0.28, 0.68, -2.0);
+        : new THREE.Vector3(-0.34, 0.58, -2.12);
     }
     function clampConsole(local){
       if (renderer.xr.isPresenting){
@@ -2835,7 +2892,7 @@
         hfovRad: 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * aspect)
       };
       if (!renderer.xr.isPresenting){
-        var scale = portrait ? 0.60 : 0.76;
+        var scale = portrait ? 0.54 : 0.68;
         consoleG.scale.setScalar(scale); showTabG.scale.setScalar(scale);
         placeConsole(consoleAtHome ? consoleHome() : consoleG.position.clone(), true);
       }
@@ -3023,6 +3080,10 @@
     function doSeek(t){
       t = Math.max(0, Math.min(DUR - 0.05, t));
       if (backend === 'webaudio') waSeek(t); else audio.currentTime = t;
+      /* counters/board/clock are pure functions of t; drop every
+         redraw cache so the next frame repaints from the seek target
+         in either direction, never a leftover from before the seek */
+      lastFlowKey = ""; lastBoardKey = ""; lastSecond = -1; ambLastT = t;
     }
 
     /* ---------------- loader: candidates → blob → WebAudio ---------------- */
@@ -3140,6 +3201,7 @@
       if (p && p.then) p.then(function(){ /* state follows the 'play' event */ }, onPlayRejected);
     }
     function playAudio(){
+      ensureAmbience();
       if (backend === 'webaudio'){ waPlay(); return; }
       if (loadState.ok){ attemptPlay(); return; }
       ensureAudio(function(ok){
@@ -3996,9 +4058,105 @@
       return Math.round(pw(t, [[0, 58], [37.04, 84], [48.24, 126], [63.707, 164],
         [72.24, 86], [77.44, 44], [82.4, 40], [95.253, 40]]));
     }
+    /* OUTPUT is cumulative parts made since 0:00 — it starts at 0 and
+       only ever grows, trickling while jammed and accelerating once
+       the constraint breaks. Both counters are pure functions of t,
+       so any seek in either direction lands on the same numbers
+       (the old 96-at-zero read as a leftover after seeking back). */
     function outputAt(t){
-      return Math.round(pw(t, [[0, 96], [37.04, 132], [48.24, 143], [63.707, 158],
-        [72.24, 190], [77.44, 212], [82.4, 228], [95.253, 262]]));
+      return Math.round(pw(t, [[0, 0], [37.04, 18], [48.24, 23], [63.707, 31],
+        [72.24, 52], [77.44, 68], [82.4, 84], [95.253, 118]]));
+    }
+    /* ---- spatial shop sound, ducked under the narration ----
+       The hosted track (voice + music + its own SFX) is untouched and
+       stays master. This adds only a generated shop bed on a separate
+       gain: brown-noise rumble panned upstream while the constraint
+       holds, easing downstream and quieter as flow returns, plus a
+       soft clunk exactly when a diverted casting lands on the pile
+       (and when a drained part is set back on the belt). Peak bed
+       gain 0.032 — felt more than heard, never over the voice.
+       Created/resumed only inside the Play tap; any failure is silent. */
+    var amb = { ctx: null, gain: null, pan: null, filter: null, clunks: 0, lastClunk: -1, lastSet: 0 };
+    var ambLastT = 0;
+    if (window.__opener) window.__opener.sound = { enabled: false, gain: 0, pan: 0, clunks: 0, lastClunk: -1 };
+    function ensureAmbience(){
+      try {
+        if (!amb.ctx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          amb.ctx = (backend === 'webaudio' && wa.ctx) ? wa.ctx : new AC();
+          var len = amb.ctx.sampleRate * 2;
+          var buf = amb.ctx.createBuffer(1, len, amb.ctx.sampleRate);
+          var d = buf.getChannelData(0), last = 0;
+          for (var i = 0; i < len; i++){
+            var white = Math.random() * 2 - 1;
+            last = (last + 0.02 * white) / 1.02;
+            d[i] = last * 3.2;
+          }
+          var src = amb.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          amb.filter = amb.ctx.createBiquadFilter();
+          amb.filter.type = 'lowpass'; amb.filter.frequency.value = 220; amb.filter.Q.value = 0.4;
+          amb.gain = amb.ctx.createGain(); amb.gain.gain.value = 0;
+          amb.pan = amb.ctx.createStereoPanner ? amb.ctx.createStereoPanner() : null;
+          src.connect(amb.filter); amb.filter.connect(amb.gain);
+          if (amb.pan){ amb.gain.connect(amb.pan); amb.pan.connect(amb.ctx.destination); }
+          else amb.gain.connect(amb.ctx.destination);
+          src.start();
+          if (window.__opener) window.__opener.sound.enabled = true;
+        }
+        if (amb.ctx.state === 'suspended' && amb.ctx.resume) amb.ctx.resume();
+      } catch (e) { /* ambience is optional; narration path unaffected */ }
+    }
+    function shopClunk(panVal, strength){
+      if (!amb.ctx || amb.ctx.state !== 'running') return;
+      try {
+        var t0 = amb.ctx.currentTime;
+        var osc = amb.ctx.createOscillator(); osc.type = 'sine';
+        osc.frequency.setValueAtTime(82, t0);
+        osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.16);
+        var og = amb.ctx.createGain();
+        og.gain.setValueAtTime(strength, t0);
+        og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+        var out = og;
+        if (amb.ctx.createStereoPanner){
+          var pn = amb.ctx.createStereoPanner(); pn.pan.value = panVal;
+          og.connect(pn); out = pn;
+        }
+        osc.connect(og); out.connect(amb.ctx.destination);
+        osc.start(t0); osc.stop(t0 + 0.25);
+        amb.clunks++;
+        if (window.__opener){ window.__opener.sound.clunks = amb.clunks;
+          window.__opener.sound.lastClunk = Math.round(ambLastT * 100) / 100; }
+      } catch (e) { /* silent */ }
+    }
+    function updateSound(t, jam){
+      if (!amb.ctx || !amb.gain) { ambLastT = t; return; }
+      var nowMs = performance.now();
+      if (nowMs - amb.lastSet > 150){
+        amb.lastSet = nowMs;
+        var playing = !tPaused() && !tEnded();
+        var target = playing ? (0.011 + 0.021 * jam) : 0;
+        var panVal = -0.28 * jam + 0.22 * (1 - jam);
+        try {
+          amb.gain.gain.setTargetAtTime(target, amb.ctx.currentTime, 0.4);
+          amb.filter.frequency.setTargetAtTime(170 + 150 * jam, amb.ctx.currentTime, 0.4);
+          if (amb.pan) amb.pan.pan.setTargetAtTime(panVal, amb.ctx.currentTime, 0.4);
+        } catch (e) {}
+        if (window.__opener){ window.__opener.sound.gain = Math.round(target * 1000) / 1000;
+          window.__opener.sound.pan = Math.round(panVal * 100) / 100; }
+      }
+      /* clunks only on forward playback crossing a landing, never on seek */
+      if (!tPaused() && t > ambLastT && t - ambLastT < 0.6){
+        for (var k = 0; k < ARR_N; k++){
+          var land = ARR_START + k * ARR_P + ARR_P * 1.72;
+          if (ambLastT < land && t >= land) shopClunk(0.25, 0.05);
+        }
+        for (var j = 0; j < DR_N; j++){
+          var place = DR_START + j * DR_P + DR_P * 0.92;
+          if (ambLastT < place && t >= place) shopClunk(0.1, 0.035);
+        }
+      }
+      ambLastT = t;
     }
     /* belt travel U(t) = integral of line speed (slow while jammed,
        takt pace once flowing), tabulated once so seeking stays exact */
@@ -4065,8 +4223,10 @@
         beltState[i].x = x; beltState[i].y = BELT_TOP_Y; beltState[i].z = z;
         if (x < 1.75) upstream++; else if (x > 2.95) downstream++;
         var part = beltParts[i];
-        part.position.set(x, BELT_TOP_Y, z);
+        var vib = Math.sin((travel + i * 0.37) * 22) * 0.0035 * (0.4 + 0.6 * jam);
+        part.position.set(x, BELT_TOP_Y + Math.abs(vib), z);
         part.rotation.y = ((i % 5) - 2) * 0.07;
+        part.rotation.z = vib * 0.9;
         part.visible = true;
       }
       /* flow lamps */
@@ -4100,6 +4260,7 @@
       bnTag.material.opacity = clamp01((jam - 0.55) / 0.3);
       flowTag.visible = t >= 68.2 && t < 87.12 && jam <= 0.55;
       flowTag.material.opacity = clamp01((0.55 - jam) / 0.3);
+      updateSound(t, jam);
       var status = t < 65.8 ? "CONSTRAINT" : jam > 0.35 ? "FIXING" : "FLOWING";
       var wip = wipAt(t), out = outputAt(t);
       drawFlowBoard(wip, out, status, t < 63.707 ? "↑" : t < 77.44 ? "↓" : "→");
@@ -4143,9 +4304,9 @@
       updateBackgroundFilm(t, bi);
       updateFocus(bi);
       /* board recedes while the physical line is the hero (flow beats) */
-      var boardTarget = (bi === 7 || bi === 8 || bi === 9) ? 0.40 : (bi === 13 ? 0.52 : 0.68);
+      var boardTarget = (bi === 7 || bi === 8 || bi === 9) ? 0.62 : (bi === 13 ? 0.8 : 0.98);
       boardGlowCur += (boardTarget - boardGlowCur) * 0.07;
-      if (boardMat) boardMat.emissiveIntensity = boardGlowCur;
+      if (boardMat) boardMat.color.setScalar(boardGlowCur);
       /* piles */
       var qc = queueCounts[bi];
       for (var i = 0; i < queueFlat.length; i++) queueFlat[i].visible = i < qc;
