@@ -348,6 +348,26 @@
       return m;
     }
 
+    /* Pass 1 focus system — one hero per beat. Secondary signs fade
+       to 26% outside the beats they teach, so the eye follows
+       queue -> bottleneck -> starved downstream -> pile -> break ->
+       flow instead of reading every label at once. Console, captions,
+       station plates and the bottleneck/flow tags never dim. */
+    var focusLabels = [];
+    function regFocus(mesh, beats){
+      mesh.material.opacity = 0.26;   /* hero labels fade in; spawn starts composed */
+      focusLabels.push({ mat: mesh.material, beats: beats, cur: 0.26 });
+      return mesh;
+    }
+    function updateFocus(bi){
+      for (var i = 0; i < focusLabels.length; i++){
+        var f = focusLabels[i];
+        var target = f.beats.indexOf(bi) >= 0 ? 1 : 0.26;
+        f.cur += (target - f.cur) * 0.07;
+        f.mat.opacity = f.cur;
+      }
+    }
+
     /* ---------------- procedural surface textures ----------------
        Flat colors are what made the room read as cartoon. These canvas
        textures give concrete, worn bench tops, machine housings and
@@ -475,6 +495,7 @@
        jammed, easing to green as the constraint breaks (updateFlow) */
     var rim = new THREE.PointLight(0xFF6E14, 14, 24, 1.8); rim.position.set(0, 3.4, -6.4); scene.add(rim);
     var rimJam = new THREE.Color(0xFF6E14), rimFlow = new THREE.Color(0x53d769);
+    var keyNeutral = new THREE.Color(0xffd9a8), keyAmber = new THREE.Color(0xffab5e);
 
     /* ---------------- floor, walls, horizon glow ---------------- */
     (function buildRoom(){
@@ -682,7 +703,7 @@
         var lb = labelPlane(caption, Math.min(3.2, w), { fs: 44, color: "#c9c2b4",
           bg: "rgba(16,17,20,0.82)" });
         lb.position.set(x + nx * 0.02, Math.max(0.24, y - h / 2 - 0.2), z + nz * 0.02);
-        lb.rotation.y = ry; scene.add(lb);
+        lb.rotation.y = ry; scene.add(lb); regFocus(lb, beats);
       }
       filmPanels.push({ tex: tex, mat: mat, trimMat: trimMat, keepTop: keepTop,
                         beats: beats, phase: phase, state: state, glow: 0 });
@@ -709,7 +730,7 @@
         var active = fp.beats.indexOf(bi) >= 0;
         fp.state.active = active;
         fp.glow += ((active ? 1 : 0) - fp.glow) * 0.06;
-        var b = 0.72 + 0.28 * fp.glow;
+        var b = 0.50 + 0.50 * fp.glow;   /* inactive panels recede; active panel is the hero */
         fp.mat.color.setRGB(b, b * 0.985, b * 0.95);
         fp.trimMat.emissiveIntensity = 0.25 + 0.85 * fp.glow;
       });
@@ -1166,7 +1187,10 @@
         dbox(g, 0.03, 0.16, 0.3, DM.dark, 0.28, 1.1, -0.42);
         dhose(g, [[-0.38, 1.16, -0.42], [-0.6, 1.35, -0.2], [-0.66, 1.45, 0.15]], 0.013, DM.hoseB);
       } else if (s === 1){ /* ASSEMBLY: pegboard + tools, parts bins, task lamp, fixture */
-        var peg = dbox(g, 1.7, 1.05, 0.04, M.crate, 0, 1.78, -0.56);   /* slotted pegboard texture */
+        /* narrowed + shifted left: at 1.7 wide centred, its right edge
+           (az -10.2 deg from spawn) clipped the board WORKING panel's
+           left edge (az -10.7 deg) at 0:30. Right edge now az ~-13.2. */
+        var peg = dbox(g, 1.28, 1.05, 0.04, M.crate, -0.22, 1.78, -0.56);   /* slotted pegboard texture */
         peg.castShadow = false;
         dbox(g, 0.035, 0.34, 0.02, DM.lite, -0.62, 1.78, -0.52, 0, 0.12);       /* wrench */
         var wr = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 16), DM.lite);
@@ -1177,8 +1201,8 @@
           dcyl(g, 0.026, 0.13, i === 1 ? DM.blue : DM.red, tx2, 1.9, -0.52);
           dcyl(g, 0.008, 0.2, DM.lite, tx2, 1.73, -0.52);
         });
-        dbox(g, 0.3, 0.2, 0.02, DM.paper, 0.62, 1.82, -0.53, 0, -0.06);          /* work sheet */
-        dbox(g, 0.3, 0.045, 0.025, DM.tape, 0.62, 1.9, -0.525, 0, -0.06);
+        dbox(g, 0.26, 0.18, 0.02, DM.paper, 0.2, 1.5, -0.53, 0, -0.06);          /* work sheet, inside pegboard */
+        dbox(g, 0.26, 0.04, 0.025, DM.tape, 0.2, 1.57, -0.525, 0, -0.06);
         for (var bn = 0; bn < 4; bn++){
           var bin = dbox(g, 0.24, 0.15, 0.3, bn % 2 ? DM.binG : DM.binB, -0.75 + bn * 0.3, 1.05, -0.34, 0, 0, -0.18);
           bin.castShadow = true;
@@ -1360,12 +1384,12 @@
         box(2.62, 1.15, 0.07, M.iron, 0, 0, 0, g);
         var p = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.053),
           new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-        p.position.z = 0.045; p.renderOrder = 6; g.add(p);
+        p.position.z = 0.045; p.renderOrder = 6; g.add(p); g.userData.mat = p.material;
         cyl(0.018, 0.018, 1.35, M.iron, x - 0.95, 5.38, -0.62);
         cyl(0.018, 0.018, 1.35, M.iron, x + 0.95, 5.38, -0.62);
         return g;
       }
-      signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55) };
+      signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55), focusCur: 0.42 };
       drawFlowBoard(58, 96, "CONSTRAINT", "\u2191");
     })();
 
@@ -1391,7 +1415,7 @@
       for (var i = 0; i < spots.length; i++)
         queueCrates.push(makeCrate(spots[i][0], spots[i][1], spots[i][2], true));
       var ql = labelPlane("THE QUEUE", 1.5, { fs: 56, color: "#F2EDE7", bg: "rgba(16,17,20,0.85)" });
-      ql.position.set(-8.4, 1.65, 1.9); scene.add(ql);
+      ql.position.set(-8.4, 1.65, 1.9); scene.add(ql); regFocus(ql, [0, 1, 7, 8]);
     })();
 
     /* ---------------- full rack (beat 2) ---------------- */
@@ -1420,7 +1444,7 @@
         }
       }
       var lb = labelPlane("FULL RACK", 1.4, { fs: 56, color: "#F2EDE7", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(-11.8, 3.6, -3.4); scene.add(lb);
+      lb.position.set(-11.8, 3.6, -3.4); scene.add(lb); regFocus(lb, [1]);
     })();
 
     /* ---------------- the pile before station 3 ----------------
@@ -1543,7 +1567,7 @@
       /* beside the heap, not in front of it: at (1.05, 1.02, 1.62) the
          label projected over the arrival landing spot (az 13.6) */
       var lb = labelPlane("THE PILE", 0.62, { fs: 56, color: "#FF6E14", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(1.82, 0.5, 1.28); scene.add(lb);
+      lb.position.set(1.82, 0.5, 1.28); scene.add(lb); regFocus(lb, [7, 8, 9, 10, 11, 12, 13]);
     })();
     var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
     function pileCompose(item, dropY, wobble){
@@ -1676,7 +1700,7 @@
       /* attached plate below the mouth; the old floating sign at
          y 1.98 covered the machine and diagram board behind it */
       var dlb = labelPlane("DISCHARGE → BELT", 0.92, { fs: 52, color: "#FFB37A", bg: "rgba(16,17,20,0.88)" });
-      dlb.position.set(-1.58, 0.8, -1.04); scene.add(dlb);
+      dlb.position.set(-1.58, 0.8, -1.04); scene.add(dlb); regFocus(dlb, [7, 8, 9]);
 
       /* --- overhead gantry over the belt at the pile (x 1.05) ---
          DECISIVE board clearance (live 0:30 check kept failing on
@@ -1781,7 +1805,7 @@
         new THREE.MeshBasicMaterial({ color: 0x060708 }));
       emouth.position.set(9.35, 1.18, 0); emouth.rotation.y = -Math.PI / 2; scene.add(emouth);
       var elb = labelPlane("OUT →", 0.62, { fs: 56, color: "#8fd98a", bg: "rgba(16,17,20,0.88)" });
-      elb.position.set(9.62, 1.78, 0); scene.add(elb);
+      elb.position.set(9.62, 1.78, 0); scene.add(elb); regFocus(elb, [13, 14, 15]);
       transferHW = hw;
     })();
 
@@ -2023,7 +2047,7 @@
       cyl(0.03, 0.03, 0.03, M.iron, 0, 0, 0.06, swGroup, 12).rotation.x = Math.PI / 2;
       var bp = makePart(1.15); bp.position.set(0.55, 0.97, 0.1); g.add(bp);
       var lb = labelPlane("STOPWATCH BENCH", 1.9, { fs: 54, color: "#F2EDE7", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(8.8, 2.35, 3.4); scene.add(lb);
+      lb.position.set(8.8, 2.35, 3.4); scene.add(lb); regFocus(lb, [4, 15, 16]);
     })();
 
     /* ---------------- neat station (beat 15) ---------------- */
@@ -2045,7 +2069,7 @@
       sheet.rotation.x = -Math.PI / 2 + 0.12; sheet.rotation.z = 0.15;
       sheet.position.set(0.75, 0.975, 0.22); g.add(sheet);
       var lb = labelPlane("NEAT STATION — STANDARD WORK", 2.6, { fs: 50, color: "#F2EDE7", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(-8.8, 2.3, 3.4); scene.add(lb);
+      lb.position.set(-8.8, 2.3, 3.4); scene.add(lb); regFocus(lb, [14]);
     })();
 
     /* spread parts across station 2's bench (beat 7's messy layout) */
@@ -2094,16 +2118,18 @@
        element inside the board's elevation band is the shortened
        rear crossbeam's left end at az ~7.7° — a >4° clear gap, and
        the old left upright no longer exists. Left edge az ~-12.2°
-       stays inside portrait; WORKING text clears the Assembly
-       pegboard's right edge (az ~-10.2°). */
+       stays inside portrait; WORKING panel left edge (az ~-10.7°)
+       clears the Assembly pegboard's right edge (az ~-13.2° after
+       the Pass 1 narrowing — it previously clipped at -10.2°). */
+    var boardMat = null, boardGlowCur = 0.66;
     var boardLayout = { cx: -0.85, cy: 2.42, w: 4.0, h: 2.5, z: -7.78,
       leftEdgeAz: -12.2, rightEdgeAz: 5.0, extraStepsRightAz: 3.7,
       gantryNearestAz: 7.7, clearGapDeg: 4.0 };
     (function buildBoard(){
       var frame = box(4.25, 2.7, 0.12, M.iron, boardLayout.cx, 2.42, -7.85); frame.castShadow = false;
-      var p = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.5),
-        new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85,
-          emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.66, fog: false }));
+      boardMat = new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85,
+          emissive: 0xffffff, emissiveMap: boardTex, emissiveIntensity: 0.66, fog: false });
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.5), boardMat);
       p.position.set(boardLayout.cx, 2.42, -7.78); scene.add(p);
       /* emissive trim + picture light, matching the poster row, so
          the board reads as a lit screen hung on the wall */
@@ -2182,10 +2208,17 @@
         bText("The busiest station on the floor is often", 600, 530, 44, GRY, "center", 600);
         bText("the one slowing everything down.", 600, 585, 44, GRY, "center", 600);
       } else if (bi === 1){
-        bText("One station buried in parts.", 600, 240, 78, INK);
-        bText("The next one waiting.", 600, 340, 78, ORG);
-        bRule(600, 420, 150);
-        bText("Everybody working hard — the line still falls behind.", 600, 520, 42, GRY, "center", 600);
+        bText("One station buried in parts.", 600, 130, 72, INK);
+        bText("The next one waiting.", 600, 215, 72, ORG);
+        bRule(600, 275, 150);
+        bx.fillStyle = INK;
+        for (var d1 = 0; d1 < 15; d1++){
+          bx.beginPath(); bx.arc(330 + (d1 % 5) * 36, 330 - Math.floor(d1 / 5) * 36, 14, 0, 7); bx.fill();
+        }
+        bStation(300, 370, 200, 210, true, "BURIED");
+        bStation(700, 370, 200, 210, false, "WAITING");
+        bArrow(520, 475, 680);
+        bText("Everybody working hard — the line still falls behind.", 600, 685, 40, GRY, "center", 600);
       } else if (bi === 2){
         bRule(600, 190, 130);
         bText("IE Showdown", 600, 320, 118, INK);
@@ -2234,10 +2267,16 @@
         bRule(600, 440, 150);
         bText("Work spread far apart is seconds leaking away.", 600, 540, 42, GRY, "center", 600);
       } else if (bi === 7){
-        bText("Then watch the flow.", 600, 230, 88, INK);
-        bRule(600, 315, 150);
-        bText("Parts pile up before a slow station —", 600, 450, 48, GRY, "center", 600);
-        bText("while the next station sits empty.", 600, 515, 48, GRY, "center", 600);
+        bText("Then watch the flow.", 600, 120, 84, INK);
+        bRule(600, 190, 150);
+        bx.fillStyle = INK;
+        for (var d7 = 0; d7 < 12; d7++){
+          bx.beginPath(); bx.arc(628 + (d7 % 4) * 34, 262 - Math.floor(d7 / 4) * 34, 13, 0, 7); bx.fill();
+        }
+        for (var s7 = 0; s7 < 4; s7++)
+          bStation(120 + s7 * 255, 310, 190, 215, s7 === 2, s7 === 2 ? "SLOW" : (s7 === 3 ? "EMPTY" : null));
+        for (var a7 = 0; a7 < 3; a7++) bArrow(322 + a7 * 255, 418, 368 + a7 * 255);
+        bText("Parts pile up before a slow station — the next sits empty.", 600, 645, 42, GRY, "center", 600);
       } else if (bi === 8 || bi === 9){
         bText(bi === 8 ? "Four stations. One pace." : "Faster everywhere else?", 600, 105, 68, INK);
         bRule(600, 160, 130);
@@ -4003,6 +4042,22 @@
       /* constraint accent light: orange while jammed, green flowing */
       rim.color.copy(rimJam).lerp(rimFlow, 1 - jam);
       rim.intensity = 10 + 7 * jam;
+      /* emotional light arc: amber pressure as the jam closes, a
+         brief brighter breath of relief after the constraint breaks.
+         Pure function of film time, so seek/pause stay exact. */
+      var relief = smooth(68.2, 72.24, t) * (1 - smooth(77.44, 82.4, t));
+      key.color.copy(keyNeutral).lerp(keyAmber, jam * 0.55);
+      key.intensity = 320 * (1 - 0.10 * jam + 0.05 * relief);
+      fill.intensity = 30 - 6 * jam + 8 * relief;
+      renderer.toneMappingExposure = 1.17 - 0.07 * jam + 0.05 * relief;
+      /* counters are heroes only while numbers teach (flow -> fix) */
+      if (signGroups){
+        var signTarget = (t >= 37.04 && t < 77.44) ? 1 : 0.42;
+        signGroups.focusCur += (signTarget - signGroups.focusCur) * 0.07;
+        var sc2 = signGroups.focusCur;
+        signGroups.queue.userData.mat.color.setRGB(sc2, sc2, sc2);
+        signGroups.output.userData.mat.color.setRGB(sc2, sc2, sc2);
+      }
       var upstream = 0, downstream = 0;
       for (var i = 0; i < BELT_N; i++){
         var u = (i * (BELT_L / BELT_N) + travel) % BELT_L;
@@ -4020,13 +4075,13 @@
         var greenPulse = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 3.4 - fx * 1.9)), 3);
         var jr, jg, jb;
         if (fx < 1.75){            /* amber, creeping toward the constraint */
-          var ap = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * 1.15 - fx * 1.9)), 3);
+          var ap = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * (0.8 + 0.7 * jam) - fx * 1.9)), 3);
           jr = 1.0 * ap; jg = 0.45 * ap; jb = 0.06 * ap;
         } else if (fx <= 2.95){    /* red, stopped at the constraint */
           var rp = 0.55 + 0.45 * Math.sin(elapsed * 4.5);
           jr = rp; jg = 0.08 * rp; jb = 0.04 * rp;
         } else {                   /* starved downstream: barely lit */
-          jr = 0.10; jg = 0.13; jb = 0.17;
+          jr = 0.05; jg = 0.10; jb = 0.22;   /* cold, starved, intentional */
         }
         _fc.setRGB(
           jr * jam + 0.16 * greenPulse * (1 - jam),
@@ -4056,6 +4111,10 @@
         window.__opener.flow.downstream = downstream;
         window.__opener.flow.status = status;
         window.__opener.flow.bnTag = bnTag.visible;
+        window.__opener.flow.exposure = Math.round(renderer.toneMappingExposure * 1000) / 1000;
+        window.__opener.flow.relief = Math.round(relief * 1000) / 1000;
+        window.__opener.flow.signFocus = signGroups ? Math.round(signGroups.focusCur * 1000) / 1000 : 1;
+        window.__opener.flow.boardGlow = Math.round(boardGlowCur * 1000) / 1000;
         window.__opener.flow.flowTag = flowTag.visible;
         window.__opener.flow.beltTopY = BELT_TOP_Y;
         window.__opener.flow.partCount = beltParts.filter(function(g){ return g.visible; }).length;
@@ -4082,6 +4141,11 @@
       var key2 = bi + ":" + sub + (bi === 11 ? ":" + Math.round(clamp01(local / span) * 24) : "") + (bi === 9 ? ":" + Math.floor(t * 2) : "");
       if (key2 !== lastBoardKey){ lastBoardKey = key2; drawBoard(bi, sub, t); }
       updateBackgroundFilm(t, bi);
+      updateFocus(bi);
+      /* board recedes while the physical line is the hero (flow beats) */
+      var boardTarget = (bi === 7 || bi === 8 || bi === 9) ? 0.40 : (bi === 13 ? 0.52 : 0.68);
+      boardGlowCur += (boardTarget - boardGlowCur) * 0.07;
+      if (boardMat) boardMat.emissiveIntensity = boardGlowCur;
       /* piles */
       var qc = queueCounts[bi];
       for (var i = 0; i < queueFlat.length; i++) queueFlat[i].visible = i < qc;
@@ -4105,12 +4169,17 @@
       HL.rack.opacity = bi === 1 ? 0.5 : 0;
       HL.stopwatch.opacity = (bi === 4 || bi === 16) ? 0.5 : 0;
       HL.spread.opacity = bi === 6 ? 0.5 : 0;
-      HL.pile.opacity = (bi === 7 || bi === 8) ? 0.5 : 0;
+      HL.pile.opacity = (bi === 7 || bi === 8 || bi === 9) ? 0.5 : 0;
       HL.neat.opacity = bi === 14 ? 0.5 : 0;
+      /* one warm pool = the hero: queue -> rack -> stopwatch ->
+         spread bench -> pile -> bottleneck -> pile -> neat station */
       var glowAt = bi === 0 ? [-8.4, 1.9] : bi === 1 ? [-11.8, -3.4] :
         (bi === 4 || bi === 16) ? [8.8, 3.4] : bi === 6 ? [ST_X[1], -1.2] :
-        (bi === 7 || bi === 8) ? [1.05, 0.6] : bi === 14 ? [-8.8, 3.4] : null;
-      if (glowAt){ hlGlow.visible = true; hlGlow.position.x = glowAt[0]; hlGlow.position.z = glowAt[1]; }
+        bi === 7 ? [1.05, 0.6] : bi === 8 ? [ST_X[2], -1.0] :
+        bi === 9 ? [1.05, 0.6] : (bi >= 10 && bi <= 12) ? [ST_X[2], -1.0] :
+        bi === 13 ? [1.05, 0.6] : bi === 14 ? [-8.8, 3.4] : null;
+      if (glowAt){ hlGlow.visible = true; hlGlow.position.x = glowAt[0]; hlGlow.position.z = glowAt[1];
+        hlGlow.material.opacity = 0.82 + 0.18 * Math.sin(elapsed * 2.2); }
       else hlGlow.visible = false;
       /* belt parts, flow lamps, stack light and counters: updateFlow above */
       /* stopwatch needle: one revolution per minute of film time */
