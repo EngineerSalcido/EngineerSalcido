@@ -285,7 +285,7 @@
     /* ============================================================ renderer */
     var app = document.getElementById('app');
     var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));   /* Pass 5 perf: flat fill-rate trim, XR framebuffer unaffected */
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;   /* PCFSoft timed out the audit browser (software GL) */
@@ -534,7 +534,7 @@
     scene.add(new THREE.HemisphereLight(0x55617a, 0x171208, 1.3));
     var key = new THREE.SpotLight(0xffd9a8, 320, 34, 0.85, 0.6, 1.6);
     key.position.set(2, 8.5, 3.5); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004;
+    key.shadow.mapSize.set(768, 768);   /* Pass 5 perf: shadow pass is the priciest on Quest/software GL */ key.shadow.bias = -0.0004;
     scene.add(key); key.target.position.set(0, 0.8, -0.5); scene.add(key.target);
     var fill = new THREE.PointLight(0x91a7c4, 30, 32, 1.8); fill.position.set(-7, 4.5, 6); scene.add(fill);
     /* rim doubles as the constraint accent: orange while the line is
@@ -1384,10 +1384,17 @@
        (poster frame bottoms ~9.9 deg) and its left edge at az ~6.5 deg
        (board right edge ~5.2 deg) — clear of both, still on the
        gantry that does the work. */
+    /* Pass 5: the banner plane sat at z 1.47 and the red rail end
+       stop (centre z 1.44, depth 0.1, front face z 1.49) poked
+       through its middle, hiding "…STRAINT BRO…". The banner now
+       hangs at z 1.66 — 0.17 m clear of the block — on two straps
+       from the front crossbeam, so the full text always reads. */
     var bnTag = labelPlane("BOTTLENECK", 1.5, { fs: 64, color: "#14161A", bg: "#FF6E14" });
-    bnTag.position.set(1.2, 2.12, 1.47); bnTag.visible = false; scene.add(bnTag);
+    bnTag.position.set(1.2, 2.10, 1.66); bnTag.visible = false; bnTag.renderOrder = 9; scene.add(bnTag);
     var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 1.5, { fs: 54, color: "#0e1a10", bg: "#53d769" });
-    flowTag.position.set(1.2, 2.12, 1.47); flowTag.visible = false; scene.add(flowTag);
+    flowTag.position.set(1.2, 2.10, 1.66); flowTag.visible = false; flowTag.renderOrder = 9; scene.add(flowTag);
+    box(0.025, 0.22, 0.025, M.iron, 0.62, 2.24, 1.62);
+    box(0.025, 0.22, 0.025, M.iron, 1.78, 2.24, 1.62);
     /* three-segment stack light on the bottleneck bench: red while it
        constrains the line, amber mid-fix, green once it runs at takt */
     var bnStack = {
@@ -1449,7 +1456,7 @@
         return g;
       }
       signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55), focusCur: 0.34 };
-      drawFlowBoard(58, 0, "CONSTRAINT", "\u2191");
+      drawFlowBoard(58, 0, "CONSTRAINT", "\u2191");   /* = flowStateAt(0), repainted on first frame */
     })();
 
     /* ---------------- queue crates (before station 1) ---------------- */
@@ -1519,6 +1526,7 @@
     var PILE_CENTER = new THREE.Vector3(1.05, 0.32, 1.05);
     var pileSign = null;   /* THE PILE label; fades once flow returns (Pass 4) */
     var pileTotal = 0, pileVisible = -1, pilePokes = 0, pileLastPoke = -9;
+    var pileHeightCur = 0.55, pileMats = [];   /* Pass 5: heap height is a pure function of t too */
     var pileMeshes = [], pileItems = [], pileActive = [];
     (function buildPile(){
       var s32 = 1234567;
@@ -1596,6 +1604,7 @@
       var m4 = new THREE.Matrix4();
       geos.forEach(function(gd, gi){
         var list = perGeo[gi];                            /* already rank-ascending */
+        pileMats.push(gd.mat);
         var im = new THREE.InstancedMesh(gd.geo, gd.mat, list.length);
         im.castShadow = true; im.receiveShadow = true;
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1642,18 +1651,25 @@
     })();
     var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
     function pileCompose(item, dropY, wobble){
-      _pp.copy(item.pos); _pp.y += dropY;
+      _pp.copy(item.pos);
+      _pp.y = 0.04 + (item.pos.y - 0.04) * pileHeightCur + dropY;   /* drained heap lies flat, not just thinner */
       _pe.set(wobble, wobble * 0.6, -wobble * 0.8);
       _pq.setFromEuler(_pe).multiply(item.quat);
       _pm4.compose(_pp, _pq, item.scale);
       item.mesh.setMatrixAt(item.idx, _pm4);
       item.mesh.instanceMatrix.needsUpdate = true;
     }
-    function setPileVisible(count, elapsed){
+    function setPileVisible(count, elapsed, heightScale){
       count = Math.max(0, Math.min(pileTotal, Math.round(count)));
-      if (count === pileVisible) return;
+      var heightMoved = heightScale !== undefined && Math.abs(heightScale - pileHeightCur) > 0.002;
+      if (heightScale !== undefined) pileHeightCur = heightScale;
+      if (count === pileVisible && !heightMoved) return;
       var grew = count - pileVisible;
       pileVisible = count;
+      /* residual castings recede as the heap drains — no bright
+         solid mound arguing with FLOWING at 1:15 / end card */
+      var shade = 0.78 + 0.22 * pileHeightCur;
+      pileMats.forEach(function(m){ m.color.setScalar(shade); });
       pileMeshes.forEach(function(im){ im.count = 0; });
       for (var i = 0; i < pileItems.length; i++){
         var item = pileItems[i];
@@ -1664,7 +1680,15 @@
           }
         } else item.born = -1;
       }
-      if (window.__opener && window.__opener.pile) window.__opener.pile.visible = count;
+      if (heightMoved){
+        for (var h = 0; h < pileItems.length; h++)
+          if (pileItems[h].rank < count && pileActive.indexOf(pileItems[h]) < 0)
+            pileCompose(pileItems[h], 0, 0);
+      }
+      if (window.__opener && window.__opener.pile){
+        window.__opener.pile.visible = count;
+        window.__opener.pile.heightScale = Math.round(pileHeightCur * 1000) / 1000;
+      }
     }
     function pokePile(fromPoint, elapsed){
       if (elapsed - pileLastPoke < 0.45) return;
@@ -1705,6 +1729,7 @@
             var amp = Math.sin(v * Math.PI) * (1 - v * 0.55);
             drop += 0.028 * amp; wob += 0.16 * amp;
             _pp.copy(item.pos).addScaledVector(item.pokeDir, 0.035 * amp);
+            _pp.y = 0.04 + (item.pos.y - 0.04) * pileHeightCur;
             _pe.set(wob, wob * 0.6, -wob * 0.8);
             _pq.setFromEuler(_pe).multiply(item.quat);
             _pp.y += drop;
@@ -1903,7 +1928,7 @@
     function lerp(a, b, u){ return a + (b - a) * u; }
     function updateTransfer(t, elapsed){
       var hw = transferHW; if (!hw) return;
-      var pileTopY = 0.38 + 0.42 * (pileVisible / Math.max(1, pileTotal));
+      var pileTopY = 0.14 + 0.66 * pileHeightCur;   /* Pass 5: matches the flattened heap */
       var mode = 'idle', arrivalsDone = 0, drainsDone = 0, phase = 0;
       var carZ = -0.45, ramY = 0.14, fingerX = 0.36;
       var dischargePush = 0;
@@ -2082,8 +2107,8 @@
       }
       /* no overhead cable drops: they crossed the poster/board
          sightlines as stray vertical lines in portrait */
-      /* dust motes in the practical light */
-      var N = 320, pos = new Float32Array(N * 3);
+      /* dust motes in the practical light (Pass 5 perf: 320 -> 140, same read) */
+      var N = 140, pos = new Float32Array(N * 3);
       for (var di = 0; di < N; di++){
         pos[di * 3] = -10 + Math.random() * 20;
         pos[di * 3 + 1] = 0.3 + Math.random() * 4.2;
@@ -2406,7 +2431,7 @@
       bx.beginPath(); bx.moveTo(x + w * 0.28, y + h * 0.78); bx.lineTo(x + w * 0.72, y + h * 0.78);
       bx.moveTo(x + w * 0.36, y + h * 0.78); bx.lineTo(x + w * 0.36, y + h * 0.92);
       bx.moveTo(x + w * 0.64, y + h * 0.78); bx.lineTo(x + w * 0.64, y + h * 0.92); bx.stroke();
-      if (label) bText(label, x + w / 2, y + h + 46, 48, ORG, "center", 800, 280);
+      if (label) bText(label, x + w / 2, y + h + 50, 58, ORG, "center", 800, 320);
     }
     function bArrow(x1, y, x2){
       bx.strokeStyle = "#8a8578"; bx.lineWidth = 8;
@@ -2414,17 +2439,19 @@
       bx.fillStyle = "#8a8578";
       bx.beginPath(); bx.moveTo(x2, y); bx.lineTo(x2 - 20, y - 13); bx.lineTo(x2 - 20, y + 13); bx.closePath(); bx.fill();
     }
+    /* Pass 5: headlines only. The grey body lines were unreadable at
+       spawn distance and competed with the captions, which already
+       carry the narration — the board now says one big thing per
+       beat, with the diagram doing the explaining. */
     function drawBoard(bi, sub, t){
       bClear();
       if (bi === 0){
-        bText("Busy isn't the same", 600, 250, 92, INK);
-        bText("as productive.", 600, 360, 92, INK);
-        bRule(600, 440, 150);
-        bText("The busiest station on the floor is often", 600, 530, 44, GRY, "center", 600);
-        bText("the one slowing everything down.", 600, 585, 44, GRY, "center", 600);
+        bText("Busy isn't the same", 600, 280, 104, INK);
+        bText("as productive.", 600, 405, 104, INK);
+        bRule(600, 500, 170);
       } else if (bi === 1){
-        bText("One station buried in parts.", 600, 130, 72, INK);
-        bText("The next one waiting.", 600, 215, 72, ORG);
+        bText("One station buried.", 600, 125, 88, INK);
+        bText("The next one waiting.", 600, 225, 88, ORG);
         bRule(600, 275, 150);
         bx.fillStyle = INK;
         for (var d1 = 0; d1 < 15; d1++){
@@ -2433,26 +2460,22 @@
         bStation(300, 370, 200, 210, true, "BURIED");
         bStation(700, 370, 200, 210, false, "WAITING");
         bArrow(520, 475, 680);
-        bText("Everybody working hard — the line still falls behind.", 600, 685, 40, GRY, "center", 600);
       } else if (bi === 2){
         bRule(600, 190, 130);
-        bText("IE Showdown", 600, 320, 118, INK);
-        bText("Academy", 600, 445, 118, ORG);
-        bText("Industrial engineering, on the shop floor", 600, 570, 46, GRY, "center", 600);
+        bText("IE Showdown", 600, 320, 132, INK);
+        bText("Academy", 600, 460, 132, ORG);
       } else if (bi === 3){
-        bText("I look at…", 600, 130, 72, INK);
+        bText("I look at…", 600, 140, 88, INK);
         var stops = ["TIME", "FLOW", "STUCK"];
         for (var i = 0; i < 3; i++){
           var x0 = 130 + i * 340, hot = i === sub;
           bx.fillStyle = hot ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
           roundRect(bx, x0, 260, 280, 240, 24); bx.fill(); bx.stroke();
-          bText(stops[i], x0 + 140, 350, 64, hot ? "#FFFFFF" : INK, "center", 800, 252);
-          bText(i === 0 ? "seconds" : (i === 1 ? "movement" : "the pile"), x0 + 140, 445, 48, hot ? "#FFFFFF" : INK, "center", 700, 252);
+          bText(stops[i], x0 + 140, 385, 82, hot ? "#FFFFFF" : INK, "center", 800, 262);
           if (i < 2) bArrow(x0 + 292, 380, x0 + 332);
         }
-        bText("…time, flow, and where work gets stuck.", 600, 620, 44, GRY, "center", 600);
       } else if (bi === 4){
-        bText("Start with time.", 600, 210, 88, INK);
+        bText("Start with time.", 600, 200, 100, INK);
         bRule(600, 285, 150);
         bx.strokeStyle = INK; bx.lineWidth = 8;
         bx.beginPath(); bx.arc(600, 480, 130, 0, 7); bx.stroke();
@@ -2465,27 +2488,29 @@
         var na = -Math.PI / 2 + ((t - BEATS[4].t) / beatSpan(4)) * Math.PI * 2;
         bx.strokeStyle = ORG; bx.lineWidth = 10;
         bx.beginPath(); bx.moveTo(600, 480); bx.lineTo(600 + Math.cos(na) * 96, 480 + Math.sin(na) * 96); bx.stroke();
-        bText("Put a stopwatch on one cycle — the seconds tell a story.", 600, 675, 40, GRY, "center", 600);
       } else if (bi === 5){
-        bText("One cycle, three kinds of seconds", 600, 120, 64, INK, "center", 800, 1020);
-        var panels = [["WORKING", "hands on part"], ["WAITING", "hands idle"], ["EXTRA STEPS", "adds nothing"]];
+        bText("One cycle, three kinds of seconds", 600, 130, 72, INK, "center", 800, 1080);
+        var panels = [["WORKING"], ["WAITING"], ["EXTRA", "STEPS"]];
         for (var j = 0; j < 3; j++){
           var px = 110 + j * 350, hot2 = j === sub;
           bx.fillStyle = hot2 ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
-          roundRect(bx, px, 230, 300, 300, 24); bx.fill(); bx.stroke();
-          /* box captions were tiny at spawn distance: shorter words,
-             larger type, ink instead of the auto-scaled grey that
-             auto-fit then shrank back down */
-          bText(panels[j][0], px + 150, 345, 54, hot2 ? "#FFFFFF" : INK, "center", 800, 272);
-          bText(panels[j][1], px + 150, 435, 46, hot2 ? "#FFFFFF" : INK, "center", 700, 272);
+          roundRect(bx, px, 240, 300, 320, 24); bx.fill(); bx.stroke();
+          /* one word per panel at full size — "EXTRA STEPS" on one
+             line auto-fit down to ~33 px, the tiniest text on the
+             board; stacked it holds 68 px like the others */
+          if (panels[j].length === 1)
+            bText(panels[j][0], px + 150, 400, 68, hot2 ? "#FFFFFF" : INK, "center", 800, 282);
+          else {
+            bText(panels[j][0], px + 150, 355, 68, hot2 ? "#FFFFFF" : INK, "center", 800, 282);
+            bText(panels[j][1], px + 150, 445, 68, hot2 ? "#FFFFFF" : INK, "center", 800, 282);
+          }
         }
       } else if (bi === 6){
-        bText("Not timing people to rush them.", 600, 250, 76, INK);
-        bText("Looking for the waste around them.", 600, 350, 76, ORG);
-        bRule(600, 440, 150);
-        bText("Work spread far apart is seconds leaking away.", 600, 540, 42, GRY, "center", 600);
+        bText("Not timing people", 600, 250, 92, INK);
+        bText("to rush them.", 600, 360, 92, INK);
+        bText("Finding the waste around them.", 600, 500, 72, ORG);
       } else if (bi === 7){
-        bText("Then watch the flow.", 600, 120, 84, INK);
+        bText("Then watch the flow.", 600, 120, 96, INK);
         bRule(600, 190, 150);
         bx.fillStyle = INK;
         for (var d7 = 0; d7 < 12; d7++){
@@ -2494,7 +2519,7 @@
         for (var s7 = 0; s7 < 4; s7++)
           bStation(120 + s7 * 255, 310, 190, 215, s7 === 2, s7 === 2 ? "SLOW" : (s7 === 3 ? "EMPTY" : null));
         for (var a7 = 0; a7 < 3; a7++) bArrow(322 + a7 * 255, 418, 368 + a7 * 255);
-        bText("Parts pile up before a slow station — the next sits empty.", 600, 645, 42, GRY, "center", 600);
+        bText("SLOW  →  EMPTY", 600, 650, 60, ORG);
       } else if (bi === 8 || bi === 9){
         bText(bi === 8 ? "Four stations. One pace." : "Faster everywhere else?", 600, 105, 68, INK);
         bRule(600, 160, 130);
@@ -2505,27 +2530,25 @@
         }
         for (var s2 = 0; s2 < 4; s2++) bStation(120 + s2 * 255, 300, 190, 230, s2 === 2, s2 === 2 ? "BOTTLENECK" : null);
         for (var a2 = 0; a2 < 3; a2++) bArrow(322 + a2 * 255, 415, 368 + a2 * 255);
-        bText(bi === 8 ? "The slowest step sets the pace for the whole line."
-                       : "You just build a bigger pile.", 600, 640, 46, ORG);
+        bText(bi === 8 ? "The slowest step sets the pace."
+                       : "You just build a bigger pile.", 600, 645, 58, ORG);
       } else if (bi === 10){
-        bText("And that pace is money.", 600, 170, 80, INK);
-        bRule(600, 245, 150);
-        bText("Say:", 600, 380, 52, GRY, "center", 600);
-        bText("1 part / minute", 600, 470, 96, ORG);
-        bText("480 parts in an eight-hour shift — if nothing slips.", 600, 590, 42, GRY, "center", 600);
+        bText("And that pace is money.", 600, 210, 92, INK);
+        bRule(600, 290, 170);
+        bText("1 part / minute", 600, 460, 116, ORG);
+        bText("480 parts a shift", 600, 585, 64, INK);
       } else if (bi === 11){
         var p = clamp01((t - BEATS[11].t) / beatSpan(11));
-        bText("Add just six seconds at the bottleneck…", 600, 110, 58, INK);
-        bText("Cycle time", 210, 230, 40, GRY, "left", 600);
+        bText("Add six seconds at the bottleneck…", 600, 110, 66, INK, "center", 800, 1080);
+        bText("Cycle time", 210, 230, 54, INK, "left", 800);
         bx.fillStyle = "#d8d2c4"; bx.fillRect(210, 265, 500, 52);
         bx.fillStyle = ORG; bx.fillRect(210, 265, 500 * (0.909 + 0.091 * p), 52);
         bText(Math.round(60 + 6 * p) + " s", 760, 292, 56, INK, "left");
-        bText("Shift output", 210, 400, 40, GRY, "left", 600);
+        bText("Shift output", 210, 400, 54, INK, "left", 800);
         bx.fillStyle = "#d8d2c4"; bx.fillRect(210, 435, 520, 52);
         bx.fillStyle = INK; bx.fillRect(210, 435, 520 * ((480 - 44 * p) / 480), 52);
         bText(Math.round(480 - 44 * p) + " parts", 760, 462, 56, INK, "left");
-        bText(Math.round(44 * p) + " parts never made", 600, 590, 64, ORG);
-        bText("…across one eight-hour shift.", 600, 665, 40, GRY, "center", 600);
+        bText(Math.round(44 * p) + " parts never made", 600, 605, 76, ORG);
       } else if (bi === 12){
         bx.font = "800 104px 'Avenir Next','Segoe UI',Arial,sans-serif";
         var w1 = bx.measureText("Small ").width, w2 = bx.measureText("seconds.").width;
@@ -2535,8 +2558,8 @@
         bText("Real cost.", 600, 445, 104, INK);
         bRule(600, 535, 150);
       } else if (bi === 13){
-        bText("The job", 600, 105, 72, INK); bRule(600, 160, 130);
-        var steps = [["Measure", "honestly"], ["Find", "bottleneck"], ["Fix", "the system"], ["Measure", "again"]];
+        bText("The job", 600, 105, 84, INK); bRule(600, 165, 150);
+        var steps = [["Measure"], ["Find"], ["Fix"], ["Measure", "again"]];
         var pos = [[330, 300], [870, 300], [870, 560], [330, 560]];
         bArrow(520, 300, 690); bArrow(870, 395, 870, 465);
         bx.strokeStyle = "#8a8578"; bx.lineWidth = 8;
@@ -2547,29 +2570,32 @@
         for (var q = 0; q < 4; q++){
           var hot3 = q === sub;
           bx.fillStyle = hot3 ? ORG : CRM; bx.strokeStyle = INK; bx.lineWidth = 7;
-          bx.beginPath(); bx.arc(pos[q][0], pos[q][1], 108, 0, 7); bx.fill(); bx.stroke();
-          bText(steps[q][0], pos[q][0], pos[q][1] - 18, 48, hot3 ? "#FFFFFF" : INK, "center", 800, 190);
-          bText(steps[q][1], pos[q][0], pos[q][1] + 36, 37, hot3 ? "#FFFFFF" : INK, "center", 700, 190);
+          bx.beginPath(); bx.arc(pos[q][0], pos[q][1], 118, 0, 7); bx.fill(); bx.stroke();
+          if (steps[q].length === 1)
+            bText(steps[q][0], pos[q][0], pos[q][1], 60, hot3 ? "#FFFFFF" : INK, "center", 800, 205);
+          else {
+            bText(steps[q][0], pos[q][0], pos[q][1] - 32, 54, hot3 ? "#FFFFFF" : INK, "center", 800, 205);
+            bText(steps[q][1], pos[q][0], pos[q][1] + 32, 54, hot3 ? "#FFFFFF" : INK, "center", 800, 205);
+          }
         }
       } else if (bi === 14){
-        bText("A better layout.", 600, 220, 80, INK, "center", 800, 1000);
-        bText("Work balanced between stations.", 600, 330, 80, INK, "center", 800, 1000);
-        bText("A standard everyone can follow.", 600, 440, 80, ORG, "center", 800, 1000);
+        bText("A better layout.", 600, 215, 88, INK, "center", 800, 1060);
+        bText("Work balanced.", 600, 330, 88, INK, "center", 800, 1060);
+        bText("A standard to follow.", 600, 445, 88, ORG, "center", 800, 1060);
         bRule(600, 530, 150);
       } else if (bi === 15){
         bRule(600, 250, 130);
         bText("Start with time.", 600, 380, 104, INK);
-        bText("That's industrial engineering.", 600, 510, 48, GRY, "center", 600);
+        bText("That's industrial engineering.", 600, 520, 64, INK, "center", 800);
       } else if (bi === 16){
-        bText("Next:", 600, 230, 64, GRY, "center", 600);
-        bText("Stopwatch Time Study", 600, 350, 96, INK);
-        bRule(600, 440, 150);
-        bText("How to time a cycle the right way.", 600, 540, 44, GRY, "center", 600);
+        bText("Next:", 600, 230, 72, ORG, "center", 800);
+        bText("Stopwatch Time Study", 600, 365, 104, INK);
+        bRule(600, 465, 170);
       } else {
         bText("IE SHOWDOWN", 600, 260, 116, INK);
         bRule(600, 350, 150);
         bText("ieshowdown.com", 600, 460, 84, ORG);
-        bText("See you on the floor.", 600, 565, 46, GRY, "center", 600);
+        bText("See you on the floor.", 600, 570, 60, INK, "center", 800);
       }
       boardTex.needsUpdate = true;
     }
@@ -3113,7 +3139,8 @@
     var filmEnded = false;   /* our own ended flag: audio.ended can stay
                                 true after a seek back from the end, which
                                 left Replay/finished stuck on screen */
-    var userSeeked = false;  /* distinguishes a deliberate scrub from a
+    var userSeeked = false;
+    var seekTargetT = -1, seekTargetUntil = 0;   /* Pass 5 seek hold */  /* distinguishes a deliberate scrub from a
                                 browser-restored playback position */
     var audioErrName = '';
     window.__opener = { state: 'loading', t: 0, paused: true, readyState: 0, hasPlayed: false, err: '',
@@ -3261,6 +3288,8 @@
          redraw cache so the next frame repaints from the seek target
          in either direction, never a leftover from before the seek */
       lastFlowKey = ""; lastBoardKey = ""; lastSecond = -1; ambLastT = t;
+      seekTargetT = t; seekTargetUntil = performance.now() + 1600;
+      if (window.__opener) window.__opener.seekTarget = t;
     }
 
     /* ---------------- loader: candidates → blob → WebAudio ---------------- */
@@ -4226,15 +4255,29 @@
       }
       return pts[pts.length - 1][1];
     }
-    function pileCount(bi, t){
-      /* counts of individual castings, continuous in t: a modest heap
-         early, building part by part through the flow / bottleneck /
-         bigger-pile beats to a full heap for the cost math, then
-         draining part by part through Measure·Find·Fix into the neat
-         station — never a sudden swap */
-      return Math.round(pw(t, [[0, 58], [37.04, 58], [42.48, 154], [48.24, 238],
-        [55.44, 330], [63.707, 360], [72.24, 150], [77.44, 52], [95.253, 44]]));
+    /* Pass 5: ONE pure function of film time drives jam, both
+       counters, status, arrow and the pile (count + height). Every
+       path — play, pause, seek forward, seek back, restart, first
+       frame — reads flowStateAt(t) and nothing else, so the same t
+       always shows the same numbers and the same heap. The pile
+       drains hard through the fix: ~64 castings at 1:12, 24 lying
+       flat at 1:15, 10 by the end card — FLOWING never sits over a
+       solid bright mound again. */
+    function flowStateAt(t){
+      var jam = jamAmount(t);
+      return {
+        t: t, jam: jam,
+        wip: wipAt(t), output: outputAt(t),
+        status: t < 65.8 ? "CONSTRAINT" : jam > 0.35 ? "FIXING" : "FLOWING",
+        arrow: t < 63.707 ? "\u2191" : t < 77.44 ? "\u2193" : "\u2192",
+        pileCount: Math.round(pw(t, [[0, 58], [37.04, 58], [42.48, 154], [48.24, 238],
+          [55.44, 330], [63.707, 360], [68.2, 170], [72.24, 64], [75, 24],
+          [77.44, 16], [95.253, 10]])),
+        pileHeight: pw(t, [[0, 0.55], [37.04, 0.55], [48.24, 0.85], [63.707, 1],
+          [68.2, 0.62], [72.24, 0.34], [75, 0.2], [77.44, 0.16], [95.253, 0.14]])
+      };
     }
+    if (window.__opener) window.__opener.flowStateAt = flowStateAt;
     /* ---- the conveyor tells the bottleneck story ----
        jam(t): 0 = balanced flow at takt, 1 = hard constraint. It is
        already half-formed in the opening (buried vs. waiting), closes
@@ -4382,7 +4425,7 @@
     var _fm4 = new THREE.Matrix4(), _fq = new THREE.Quaternion(), _fe = new THREE.Euler(),
         _fp = new THREE.Vector3(), _fs = new THREE.Vector3(1, 1, 1), _fc = new THREE.Color();
     function updateFlow(t, elapsed){
-      var jam = jamAmount(t), travel = beltTravel(t);
+      var fs = flowStateAt(t), jam = fs.jam, travel = beltTravel(t);
       /* the belt itself moves with the parts (it was static while
          castings travelled): texture offset + roller spin are pure
          functions of film-time travel, so pause/seek stay exact.
@@ -4464,10 +4507,10 @@
         pileSign.visible = pileSignOpacity > 0.11;
       }
       updateSound(t, jam);
-      var status = t < 65.8 ? "CONSTRAINT" : jam > 0.35 ? "FIXING" : "FLOWING";
-      var wip = wipAt(t), out = outputAt(t);
-      drawFlowBoard(wip, out, status, t < 63.707 ? "↑" : t < 77.44 ? "↓" : "→");
+      var status = fs.status, wip = fs.wip, out = fs.output;
+      drawFlowBoard(wip, out, status, fs.arrow);
       if (window.__opener && window.__opener.flow){
+        window.__opener.flow.t = Math.round(t * 1000) / 1000;
         window.__opener.flow.jam = Math.round(jam * 1000) / 1000;
         window.__opener.flow.wip = wip;
         window.__opener.flow.output = out;
@@ -4514,7 +4557,8 @@
       /* piles */
       var qc = queueCounts[bi];
       for (var i = 0; i < queueFlat.length; i++) queueFlat[i].visible = i < qc;
-      setPileVisible(pileCount(bi, t), elapsed);
+      var fsPile = flowStateAt(t);
+      setPileVisible(fsPile.pileCount, elapsed, fsPile.pileHeight);
       /* the line itself: packed upstream, starved downstream, then the
          constraint breaks and balanced flow takes over (updateFlow) */
       var jam = updateFlow(t, elapsed);
@@ -4589,6 +4633,11 @@
       renderer.shadowMap.needsUpdate = (shadowFrame++ % 2 === 0);
       try {
         var t = tNow();
+        if (seekTargetT >= 0){
+          if (Math.abs(t - seekTargetT) <= 0.35) seekTargetT = -1;
+          else if (performance.now() < seekTargetUntil) t = seekTargetT;
+          else seekTargetT = -1;
+        }
         if (!hasPlayed && !userSeeked && t > 0.25){
           /* browser-restored position, not a user scrub: pin to 0:00 */
           if (backend === 'webaudio' || audio.readyState >= 1) doSeek(0, true);
