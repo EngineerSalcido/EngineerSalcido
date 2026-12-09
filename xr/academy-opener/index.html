@@ -285,7 +285,7 @@
     /* ============================================================ renderer */
     var app = document.getElementById('app');
     var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));   /* Pass 5 perf: flat fill-rate trim, XR framebuffer unaffected */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));   /* Pass 6 perf: flat fill-rate trim, XR framebuffer unaffected */
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;   /* PCFSoft timed out the audit browser (software GL) */
@@ -331,7 +331,7 @@
 
     /* ---------------- canvas texture helpers ---------------- */
     function cnv(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
-    function ctex(c){ var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+    function ctex(c){ var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; return t; }
     function roundRect(x, a, b, w, h, r){
       x.beginPath();
       x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r);
@@ -534,7 +534,7 @@
     scene.add(new THREE.HemisphereLight(0x55617a, 0x171208, 1.3));
     var key = new THREE.SpotLight(0xffd9a8, 320, 34, 0.85, 0.6, 1.6);
     key.position.set(2, 8.5, 3.5); key.castShadow = true;
-    key.shadow.mapSize.set(768, 768);   /* Pass 5 perf: shadow pass is the priciest on Quest/software GL */ key.shadow.bias = -0.0004;
+    key.shadow.mapSize.set(640, 640);   /* Pass 6 perf: shadow pass is the priciest on Quest/software GL */ key.shadow.bias = -0.0004;
     scene.add(key); key.target.position.set(0, 0.8, -0.5); scene.add(key.target);
     var fill = new THREE.PointLight(0x91a7c4, 30, 32, 1.8); fill.position.set(-7, 4.5, 6); scene.add(fill);
     /* rim doubles as the constraint accent: orange while the line is
@@ -739,7 +739,7 @@
           mat.map = filmFallbackTex; mat.needsUpdate = true;
         });
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
       tex.repeat.set(1, keepTop); tex.offset.set(0, 1 - keepTop);
       var mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xb9b2a6,
         toneMapped: false, fog: false });
@@ -825,7 +825,7 @@
       var armGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.34, 8);
       var capGeo = new THREE.SphereGeometry(0.038, 10, 8);
       var stripGeo = new THREE.BoxGeometry(1.25, 0.014, 0.03);
-      var maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      var maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
       /* Spawn eye (0,1.6,5.4): outer frame edges sit at azimuth
          about +/-18 deg and the row centre at elevation about
          14.6 deg, so all four posters and the conveyor share the
@@ -1005,10 +1005,9 @@
         var g = new THREE.Group();
         [[darkGeo, castDark], [midGeo, castMid], [boreGeo, boreMat]].forEach(function(pair){
           var m = new THREE.Mesh(pair[0], pair[1]);
-          m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+          m.castShadow = true; m.receiveShadow = true;
           g.add(m);
         });
-        g.frustumCulled = false;
         return g;
       };
       for (var i = 0; i < BELT_N; i++){
@@ -1368,7 +1367,11 @@
         /* station plate on the conveyor front rail, below the parts:
            the old floating sign at y 3.15 covered posters and board */
         var lb = labelPlane("STATION " + (s + 1), 0.95, { fs: 58, color: "#F2EDE7", bg: "rgba(16,17,20,0.92)" });
-        lb.position.set(x * 0.72, 0.76, 0.63); scene.add(lb);
+        /* Pass 6: STATION 3 sat at x 1.62, directly behind the pile and
+           roller chute, so the heap obscured it. It now sits at x 2.62
+           on the same rail — still under station 3's bench span, clear
+           of the heap (right edge ~1.93) and the gantry leg (x 1.58). */
+        lb.position.set(s === 2 ? 2.62 : x * 0.72, 0.76, 0.66); scene.add(lb);
         /* a couple of parts waiting on each bench */
         var p1 = makePart(0.85); p1.position.set(x - 0.8, 0.97, -1.7); scene.add(p1);
         var p2 = makePart(0.85); p2.position.set(x + 0.85, 0.97, -2.0); p2.rotation.y = 1.2; scene.add(p2);
@@ -1486,7 +1489,7 @@
 
     /* ---------------- full rack (beat 2) ---------------- */
     (function buildRack(){
-      var g = new THREE.Group(); g.position.set(-11.8, 0, -3.4); g.rotation.y = 0.5; scene.add(g);
+      var g = new THREE.Group(); g.position.set(-10.15, 0, -3.4); g.rotation.y = 0.5; scene.add(g);
       var beamMat = new THREE.MeshStandardMaterial({ color: 0x9a4a16, roughness: 0.52, metalness: 0.35 });
       /* four corner uprights with base plates */
       [[-1.1, -0.24], [1.1, -0.24], [-1.1, 0.24], [1.1, 0.24]].forEach(function(p){
@@ -1510,7 +1513,7 @@
         }
       }
       var lb = labelPlane("FULL RACK", 1.4, { fs: 56, color: "#F2EDE7", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(-11.8, 3.6, -3.4); scene.add(lb); regFocus(lb, [1]);
+      lb.position.set(-10.15, 3.6, -3.4);   /* Pass 6: inboard so FULL RACK stays inside the spawn frame */ scene.add(lb); regFocus(lb, [1]);
     })();
 
     /* ---------------- the pile before station 3 ----------------
@@ -1527,7 +1530,7 @@
     var pileSign = null;   /* THE PILE label; fades once flow returns (Pass 4) */
     var pileTotal = 0, pileVisible = -1, pilePokes = 0, pileLastPoke = -9;
     var pileHeightCur = 0.55, pileMats = [];   /* Pass 5: heap height is a pure function of t too */
-    var pileMeshes = [], pileItems = [], pileActive = [];
+    var pileMeshes = [], pileItems = [], pileActive = [], pileAoMats = [];   /* Pass 6: contact-shadow discs fade as heap drains */
     (function buildPile(){
       var s32 = 1234567;
       function pr(){ s32 |= 0; s32 = s32 + 0x6D2B79F5 | 0;
@@ -1632,6 +1635,7 @@
         disc.rotation.x = -Math.PI / 2;
         disc.position.set(PILE_CENTER.x, 0.016, PILE_CENTER.z);
         disc.renderOrder = 1; scene.add(disc);
+        pileAoMats.push({ mat: disc.material, base: 1 });
       });
       /* aisle sign just left of the heap, raised to bench height:
          the old low foreground spot (0.02, 0.5, 2.9; el -23.8 deg)
@@ -1661,6 +1665,8 @@
     }
     function setPileVisible(count, elapsed, heightScale){
       count = Math.max(0, Math.min(pileTotal, Math.round(count)));
+      var aoScale = clamp01(count / 58);
+      pileAoMats.forEach(function(a){ a.mat.opacity = a.base * aoScale; });
       var heightMoved = heightScale !== undefined && Math.abs(heightScale - pileHeightCur) > 0.002;
       if (heightScale !== undefined) pileHeightCur = heightScale;
       if (count === pileVisible && !heightMoved) return;
@@ -1917,13 +1923,13 @@
          (2.6 s) pusher + roller chute + drop/settle on the pile.
          First drop lands ~39.6 s as the pile starts growing; last
          divert completes 63.0 s, just before the fix beat.
-       drains — picks start 63.707 + k*2.2 (k=0..6, 7 parts);
+       drains — picks start 63.707 + k*2.2 (k=0..4, 5 parts);
          stage A pick/lift/place on belt, B travel through the
          bottleneck, C travel to the tail exit. Picks every 2.2 s
          clear the pile faster than arrivals fed it (2.6 s), while
          during the jam the bottleneck itself only trickles. */
     var ARR_START = 34.44, ARR_P = 2.6, ARR_N = 10;
-    var DR_START = 63.707, DR_P = 2.2, DR_N = 7;
+    var DR_START = 63.707, DR_P = 2.2, DR_N = 5;   /* Pass 6: last pick clears by ~74.7 s, before the pile area is empty */
     function seg(u, a, b){ return smooth(a, b, u); }
     function lerp(a, b, u){ return a + (b - a) * u; }
     function updateTransfer(t, elapsed){
@@ -2073,14 +2079,15 @@
         var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
           new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, opacity: op || 0.85, depthWrite: false }));
         m.rotation.x = -Math.PI / 2; m.position.set(x, 0.013, z); m.renderOrder = 1; scene.add(m);
+        return m;
       }
       aoDisc(20, 2.4, 0, 0, 0.92);                                   /* conveyor */
       ST_X.forEach(function(x){ aoDisc(3.4, 2.2, x, -1.85); });     /* stations */
-      aoDisc(3.2, 2.6, -8.4, 1.9); aoDisc(3.4, 2.2, -11.8, -3.4);   /* queue + rack */
+      aoDisc(3.2, 2.6, -8.4, 1.9); aoDisc(3.4, 2.2, -10.15, -3.4);   /* queue + rack */
       aoDisc(1.6, 1.6, 1.05, -0.88); aoDisc(1.5, 1.5, -1.55, -1.3); /* gantry + discharge */
       aoDisc(1.1, 1.1, 1.72, 1.35); aoDisc(1.1, 1.1, 1.72, -0.88);   /* gantry column feet */
       aoDisc(1.7, 1.2, 1.05, 1.15);                                  /* roller chute legs */
-      aoDisc(2.6, 1.8, 1.05, 1.05, 0.95);                            /* pile core grounding */
+      pileAoMats.push({ mat: aoDisc(2.6, 1.8, 1.05, 1.05, 0.95).material, base: 0.95 });   /* pile core grounding, fades with heap */
       aoDisc(3.2, 2.2, 8.8, 3.4); aoDisc(3.2, 2.2, -8.8, 3.4);      /* benches */
       /* warm pools where the transfer story happens */
       var poolPair2 = cnv(256, 256), px2 = poolPair2[1];
@@ -2325,7 +2332,7 @@
     }
     var HL = {
       queue:   hlFrame(3.4, 1.9, -8.4, 0.95, 1.9),
-      rack:    hlFrame(3.0, 3.6, -11.8, 1.8, -3.4, 0.5),
+      rack:    hlFrame(3.0, 3.6, -10.15, 1.8, -3.4, 0.5),
       stopwatch: hlFrame(2.9, 2.2, 8.8, 1.1, 3.4, -0.7),
       spread:  hlFrame(3.0, 2.6, ST_X[1], 1.3, -1.85),
       pile:    hlFrame(2.2, 1.3, 1.05, 0.65, 1.05),
@@ -2345,7 +2352,7 @@
     /* ============================================================ diagram board */
     var boardPair = cnv(1200, 750), bx = boardPair[1];
     var boardTex = ctex(boardPair[0]);
-    boardTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    boardTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     /* Spawn projection (eye 0,1.6,5.4): board cx -0.80, face z -7.78.
        Pass 3 shifted it right from cx -1.15: the Assembly machine +
        readout (right edge az ~-12.9° after the readout move) clipped
@@ -2579,9 +2586,12 @@
           }
         }
       } else if (bi === 14){
-        bText("A better layout.", 600, 215, 88, INK, "center", 800, 1060);
-        bText("Work balanced.", 600, 330, 88, INK, "center", 800, 1060);
-        bText("A standard to follow.", 600, 445, 88, ORG, "center", 800, 1060);
+        /* Pass 6: board wording now matches the caption verbatim —
+           "A better layout. Work balanced between stations.
+           A standard everyone can follow." */
+        bText("A better layout.", 600, 215, 84, INK, "center", 800, 1060);
+        bText("Work balanced between stations.", 600, 330, 70, INK, "center", 800, 1060);
+        bText("A standard everyone can follow.", 600, 445, 70, ORG, "center", 800, 1060);
         bRule(600, 530, 150);
       } else if (bi === 15){
         bRule(600, 250, 130);
@@ -4260,9 +4270,10 @@
        path — play, pause, seek forward, seek back, restart, first
        frame — reads flowStateAt(t) and nothing else, so the same t
        always shows the same numbers and the same heap. The pile
-       drains hard through the fix: ~64 castings at 1:12, 24 lying
-       flat at 1:15, 10 by the end card — FLOWING never sits over a
-       solid bright mound again. */
+       drains hard through the fix: ~64 castings at 1:12, then zero
+       by ~1:14.7 — Pass 6 removed the residual flattened debris
+       (24 castings clipping the chute legs at 1:15) so FLOWING sits
+       over a clean, empty floor area through the end card. */
     function flowStateAt(t){
       var jam = jamAmount(t);
       return {
@@ -4271,10 +4282,10 @@
         status: t < 65.8 ? "CONSTRAINT" : jam > 0.35 ? "FIXING" : "FLOWING",
         arrow: t < 63.707 ? "\u2191" : t < 77.44 ? "\u2193" : "\u2192",
         pileCount: Math.round(pw(t, [[0, 58], [37.04, 58], [42.48, 154], [48.24, 238],
-          [55.44, 330], [63.707, 360], [68.2, 170], [72.24, 64], [75, 24],
-          [77.44, 16], [95.253, 10]])),
+          [55.44, 330], [63.707, 360], [68.2, 170], [72.24, 64], [74.7, 0],
+          [95.253, 0]])),
         pileHeight: pw(t, [[0, 0.55], [37.04, 0.55], [48.24, 0.85], [63.707, 1],
-          [68.2, 0.62], [72.24, 0.34], [75, 0.2], [77.44, 0.16], [95.253, 0.14]])
+          [68.2, 0.62], [72.24, 0.34], [74.7, 0.12], [95.253, 0.12]])
       };
     }
     if (window.__opener) window.__opener.flowStateAt = flowStateAt;
@@ -4582,7 +4593,7 @@
       HL.neat.opacity = bi === 14 ? 0.5 : 0;
       /* one warm pool = the hero: queue -> rack -> stopwatch ->
          spread bench -> pile -> bottleneck -> pile -> neat station */
-      var glowAt = bi === 0 ? [-8.4, 1.9] : bi === 1 ? [-11.8, -3.4] :
+      var glowAt = bi === 0 ? [-8.4, 1.9] : bi === 1 ? [-10.15, -3.4] :
         (bi === 4 || bi === 16) ? [8.8, 3.4] : bi === 6 ? [ST_X[1], -1.2] :
         bi === 7 ? [1.05, 0.6] : bi === 8 ? [ST_X[2], -1.0] :
         bi === 9 ? [1.05, 0.6] : (bi >= 10 && bi <= 12) ? [ST_X[2], -1.0] :
