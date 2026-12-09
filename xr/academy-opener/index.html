@@ -599,10 +599,9 @@
         rx2.fillRect(Math.random() * 1024, Math.random() * 640, 2 + Math.random() * 26, 2);
       }
       var rt = ctex(rp[0]); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(2, 1.55);
-      /* floor runs well south of spawn (z to +21): the flat
-         reflector framing dollies back along the centreline in
-         portrait so fixture + side subject fit one frame, and
-         that camera must stay over concrete, not void */
+      /* floor runs well south of spawn (z to +21) so the side
+         teleport views and drag-look angles stay over concrete,
+         not void. The camera itself never auto-moves. */
       var floor = new THREE.Mesh(new THREE.PlaneGeometry(38, 34),
         new THREE.MeshStandardMaterial({ map: ft, roughnessMap: rt, roughness: 0.92, metalness: 0.2, envMapIntensity: 0.78 }));
       floor.rotation.x = -Math.PI / 2; floor.position.z = 4;
@@ -2830,57 +2829,79 @@
     /* ============================================================ narration reflector
        One overhead industrial reflector points at the subject the
        narration is naming. The fixture itself stays in a single
-       fixed overhead position and never translates — only the
-       light moves: beam, cone, pool and spotlight target swing to
-       each mentioned subject. A real SpotLight does the
-       highlighting while the room lights dip slightly. Aim,
-       radius and intensity are a pure function of audio time:
-       transitions begin just before each mention and settle just
-       after it, so pause / seek / restart land on exactly the same
-       reflector state for the same t. No shadow map (the key light
-       already owns shadows) and a soft, low-opacity cone keep it
-       comfortable in the headset. */
+       fixed overhead position and never translates — and neither
+       does the camera: there is no flat auto pan/dolly, so the
+       room and fixture never appear to move. Only the light
+       re-aims. The beam direction slerps between subjects (a true
+       angular path, not a Cartesian pool lerp that cuts corners
+       through boards and signs) with a smootherstep ease-in-out,
+       a duration scaled by swing angle so angular speed feels
+       constant, and a soft fade whose depth grows with swing
+       angle — long front-to-back swings dim almost out while
+       travelling, then settle on the mentioned subject. No
+       overshoot, no wobble, no snap. Aim, radius and intensity
+       are a pure function of audio time, so pause / seek /
+       restart land on exactly the same reflector state for the
+       same t. No shadow map (the key light already owns shadows)
+       and a faint cone keep it comfortable in the headset. */
     /* The one fixed overhead position: hung from the roof beam
        over the conveyor (z -3.4), top-centre of the spawn view
        (el ~21 deg from spawn eye height, between the counter
-       signs and above the poster row) so the fixture itself is
-       visible in portrait flat view and in VR, not lost against
-       the ceiling. Every subject is lit from here; nothing about
-       the fixture is a function of audio time. */
+       signs and above the poster row) so the fixture and its
+       ceiling mount are visible in flat spawn view, landscape
+       and portrait, and in VR. Every subject is lit from here;
+       nothing about the fixture is a function of audio time. */
     var REFL_FIXTURE = new THREE.Vector3(0, 5.05, -3.4);
     var reflSubjects = {};
-    function reflSubject(key, label, target, pool, radius, kind, strength){
+    /* pool = where the beam lands, radius/aspect = tight ellipse
+       on that surface (long axis radius, short axis radius*aspect,
+       yawed to the bench it sits on) — pools fit their bench top
+       instead of spilling table-to-floor. */
+    function reflSubject(key, label, target, pool, radius, kind, strength, aspect, yaw){
+      kind = kind || 'floor';
+      var quat;
+      if (kind === 'board') quat = new THREE.Quaternion();
+      else {
+        quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw || 0, 0));
+        quat.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)));
+      }
       reflSubjects[key] = {
-        key: key, label: label, kind: kind || 'floor',
+        key: key, label: label, kind: kind,
         target: new THREE.Vector3(target[0], target[1], target[2]),
         pool: new THREE.Vector3(pool[0], pool[1], pool[2]),
-        radius: radius, strength: strength === undefined ? 1 : strength
+        radius: radius, strength: strength === undefined ? 1 : strength,
+        aspect: aspect === undefined ? (kind === 'board' ? 0.72 : 0.8) : aspect,
+        poolQuat: quat
       };
     }
-    reflSubject('queue', 'queue crates', [-8.4, 0.55, 1.9], [-8.4, 0.04, 1.9], 1.35);
-    reflSubject('bottleneck', 'bottleneck station', [2.25, 1.55, -1.85], [2.25, 0.98, -1.35], 1.0, 'bench');
-    reflSubject('rack', 'full rack', [-10.15, 1.65, -3.4], [-10.15, 0.04, -3.4], 1.35);
-    reflSubject('downstream', 'waiting downstream station', [6.75, 1.35, -1.85], [6.75, 0.98, -1.35], 1.05, 'bench');
-    reflSubject('line', 'whole line', [0, 1.05, 0], [0, 0.98, 0], 2.2, 'bench', 0.82);
-    reflSubject('board', 'diagram board', [-0.62, 2.55, -7.2], [-0.62, 2.55, -7.13], 1.35, 'board');
-    reflSubject('stations', 'machines', [0, 1.55, -1.85], [0, 0.98, -1.35], 2.0, 'bench', 0.85);
-    reflSubject('boardTime', 'board: TIME', [-2.09, 2.66, -7.2], [-2.09, 2.66, -7.13], 0.85, 'board');
-    reflSubject('boardFlow', 'board: FLOW', [-0.58, 2.66, -7.2], [-0.58, 2.66, -7.13], 0.85, 'board');
-    reflSubject('boardStuck', 'board: STUCK', [0.94, 2.66, -7.2], [0.94, 2.66, -7.13], 0.85, 'board');
-    reflSubject('stopwatch', 'stopwatch bench', [8.46, 1.32, 3.11], [8.55, 0.98, 3.25], 0.95, 'bench');
-    reflSubject('boardWorking', 'board: WORKING', [-2.14, 2.63, -7.2], [-2.14, 2.63, -7.13], 0.88, 'board');
-    reflSubject('boardWaiting', 'board: WAITING', [-0.58, 2.63, -7.2], [-0.58, 2.63, -7.13], 0.88, 'board');
-    reflSubject('boardExtra', 'board: EXTRA STEPS', [0.99, 2.63, -7.2], [0.99, 2.63, -7.13], 0.88, 'board');
-    reflSubject('spread', 'spread workstation', [-2.25, 1.35, -1.85], [-2.25, 0.98, -1.35], 1.05, 'bench');
-    reflSubject('flow', 'parts flowing', [-1.4, 1.0, 0], [-1.4, 0.98, 0], 1.6, 'bench');
-    reflSubject('pile', 'the pile', [1.05, 0.48, 1.05], [1.05, 0.045, 1.05], 1.15);
-    reflSubject('boardCost', 'board: pace and cost', [-0.62, 2.45, -7.2], [-0.62, 2.45, -7.13], 1.45, 'board');
-    reflSubject('boardMeasure', 'board loop: Measure', [-1.83, 3.01, -7.2], [-1.83, 3.01, -7.13], 0.8, 'board');
-    reflSubject('boardFind', 'board loop: Find', [1.22, 3.01, -7.2], [1.22, 3.01, -7.13], 0.8, 'board');
-    reflSubject('boardFix', 'board loop: Fix', [1.22, 2.08, -7.2], [1.22, 2.08, -7.13], 0.8, 'board');
-    reflSubject('boardAgain', 'board loop: Measure again', [-1.83, 2.08, -7.2], [-1.83, 2.08, -7.13], 0.8, 'board');
-    reflSubject('neat', 'neat station', [-8.85, 1.1, 3.3], [-8.85, 0.98, 3.3], 1.05, 'bench');
-    reflSubject('end', 'end card', [-0.62, 2.55, -7.2], [-0.62, 2.55, -7.13], 1.7, 'board', 0.58);
+    reflSubject('queue', 'queue crates', [-8.4, 0.55, 1.9], [-8.4, 0.04, 1.9], 0.9, 'floor', 1, 0.8);
+    reflSubject('bottleneck', 'bottleneck station', [2.25, 1.55, -1.85], [2.25, 0.975, -1.52], 0.62, 'bench', 1, 0.4);
+    reflSubject('rack', 'full rack', [-10.15, 1.65, -3.4], [-10.15, 0.04, -3.4], 0.95, 'floor', 1, 0.8);
+    reflSubject('downstream', 'waiting downstream station', [6.75, 1.35, -1.85], [6.75, 0.975, -1.52], 0.62, 'bench', 1, 0.4);
+    reflSubject('line', 'whole line', [0, 1.05, 0], [0, 0.98, 0], 1.35, 'bench', 0.82, 0.45);
+    reflSubject('board', 'diagram board', [-0.62, 2.55, -7.2], [-0.62, 2.55, -7.13], 0.95, 'board');
+    reflSubject('stations', 'machines', [0, 1.55, -1.85], [0, 0.98, 0], 1.1, 'bench', 0.85, 0.5);
+    reflSubject('boardTime', 'board: TIME', [-2.09, 2.66, -7.2], [-2.09, 2.66, -7.13], 0.62, 'board');
+    reflSubject('boardFlow', 'board: FLOW', [-0.58, 2.66, -7.2], [-0.58, 2.66, -7.13], 0.62, 'board');
+    reflSubject('boardStuck', 'board: STUCK', [0.94, 2.66, -7.2], [0.94, 2.66, -7.13], 0.62, 'board');
+    /* pool centred under the stopwatch itself, ellipse aligned to
+       its bench (rotY -0.7) and inside the bench top */
+    reflSubject('stopwatch', 'stopwatch bench', [8.46, 1.32, 3.11], [8.46, 0.975, 3.11], 0.52, 'bench', 1, 0.62, -0.7);
+    reflSubject('boardWorking', 'board: WORKING', [-2.14, 2.63, -7.2], [-2.14, 2.63, -7.13], 0.62, 'board');
+    reflSubject('boardWaiting', 'board: WAITING', [-0.58, 2.63, -7.2], [-0.58, 2.63, -7.13], 0.62, 'board');
+    reflSubject('boardExtra', 'board: EXTRA STEPS', [0.99, 2.63, -7.2], [0.99, 2.63, -7.13], 0.62, 'board');
+    reflSubject('spread', 'spread workstation', [-2.25, 1.35, -1.85], [-2.25, 0.975, -1.52], 0.62, 'bench', 1, 0.4);
+    reflSubject('flow', 'parts flowing', [-1.4, 1.0, 0], [-1.4, 0.98, 0], 0.95, 'bench', 1, 0.5);
+    reflSubject('pile', 'the pile', [1.05, 0.48, 1.05], [1.05, 0.045, 1.05], 0.78, 'floor', 1, 0.85);
+    reflSubject('boardCost', 'board: pace and cost', [-0.62, 2.45, -7.2], [-0.62, 2.45, -7.13], 1.0, 'board');
+    reflSubject('boardMeasure', 'board loop: Measure', [-1.83, 3.01, -7.2], [-1.83, 3.01, -7.13], 0.58, 'board');
+    reflSubject('boardFind', 'board loop: Find', [1.22, 3.01, -7.2], [1.22, 3.01, -7.13], 0.58, 'board');
+    reflSubject('boardFix', 'board loop: Fix', [1.22, 2.08, -7.2], [1.22, 2.08, -7.13], 0.58, 'board');
+    reflSubject('boardAgain', 'board loop: Measure again', [-1.83, 2.08, -7.2], [-1.83, 2.08, -7.13], 0.58, 'board');
+    /* pool centred on the neat bench itself (-8.8, 3.4, rotY 0.7),
+       not drifting toward the queue crates beside it */
+    reflSubject('neat', 'neat station', [-8.8, 1.1, 3.4], [-8.8, 0.975, 3.4], 0.78, 'bench', 1, 0.52, 0.7);
+    reflSubject('end', 'end card', [-0.62, 2.55, -7.2], [-0.62, 2.55, -7.13], 1.15, 'board', 0.58);
 
     /* Caption-level timeline: finer than BEATS where one caption
        names two subjects (buried -> waiting, pile -> bottleneck,
@@ -2901,79 +2922,151 @@
       [72.24, 'neat'], [77.44, 'board'], [79.95, 'stopwatch'],
       [82.40, 'stopwatch'], [87.12, 'end']
     ];
-    var reflPoolQuat = {
-      floor: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)),
-      bench: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)),
-      board: new THREE.Quaternion()
-    };
-    var reflPoolAspect = { floor: 1, bench: 0.92, board: 0.9 };
+    /* Precomputed swings between consecutive subjects. Duration
+       scales with the beam's angular travel (0.65 s for a small
+       board step, 1.15 s for a front-to-back swing) so angular
+       speed feels constant instead of small steps crawling and
+       long throws whipping. Each swing starts a breath before
+       its mention (<= 0.15 s — at 0:46 the beam is still settled
+       on the bottleneck; the 'whole line' swing starts 46.08)
+       and settles after it. Fade depth grows with angle: a
+       board step barely dips, a >90 deg swing dims to ~15%
+       mid-travel so the cone never sweeps visibly through
+       boards, signs or machines. */
+    var reflSwings = [];
+    for (var swI = 1; swI < REFL_TIMELINE.length; swI++){
+      var swFrom = reflSubjects[REFL_TIMELINE[swI - 1][1]];
+      var swTo = reflSubjects[REFL_TIMELINE[swI][1]];
+      if (swFrom === swTo) continue;
+      var swDirFrom = swFrom.pool.clone().sub(REFL_FIXTURE);
+      var swDirTo = swTo.pool.clone().sub(REFL_FIXTURE);
+      var swDistFrom = swDirFrom.length(), swDistTo = swDirTo.length();
+      swDirFrom.normalize(); swDirTo.normalize();
+      var swAngle = Math.acos(Math.max(-1, Math.min(1, swDirFrom.dot(swDirTo))));
+      var swAngleDeg = swAngle * 180 / Math.PI;
+      var swDur = Math.max(0.65, Math.min(1.15, 0.55 + swAngleDeg * 0.006));
+      var swStart = REFL_TIMELINE[swI][0] - Math.min(0.15, swDur * 0.13);
+      reflSwings.push({
+        from: swFrom, to: swTo, dirFrom: swDirFrom, dirTo: swDirTo,
+        distFrom: swDistFrom, distTo: swDistTo, angle: swAngle,
+        angleDeg: swAngleDeg, start: swStart, dur: swDur,
+        depth: Math.min(0.85, 0.10 + 0.78 * clamp01((swAngleDeg - 20) / 75))
+      });
+    }
     var reflState = {
       from: 'queue', to: 'queue', subject: 'queue', label: 'queue crates',
-      kind: 'floor', transition: 0, strength: 1, radius: 1.35, aspect: 1,
+      kind: 'floor', transition: 0, strength: 1, radius: 0.9, aspect: 0.8,
+      angleDeg: 0, duration: 0,
       target: new THREE.Vector3(), fixture: new THREE.Vector3(),
       pool: new THREE.Vector3(), poolQuat: new THREE.Quaternion()
     };
+    var _reflSlerpDir = new THREE.Vector3();
     function reflectorStateAt(t){
-      var idx = 0;
-      for (var i = 0; i < REFL_TIMELINE.length; i++){
-        if (t >= REFL_TIMELINE[i][0]) idx = i;
+      var swing = null;
+      for (var j = 0; j < reflSwings.length; j++){
+        if (t >= reflSwings[j].start && t <= reflSwings[j].start + reflSwings[j].dur)
+          swing = reflSwings[j];   /* latest wins if windows ever touch */
       }
-      var from = reflSubjects[REFL_TIMELINE[idx][1]];
-      var to = from, p = 1, dip = 0.28;
-      /* a transition window straddles its segment start (begins
-         0.25 s before the mention, settles 0.75 s after), so check
-         every window rather than only the next segment. The window
-         is deliberately late: at 0:46 the narration is still on
-         the bottleneck (the 'whole line' segment starts 46.20),
-         and an early window had the cone/pool half-way to the
-         line centre at exactly that moment — a blown foreground
-         disc instead of a pool centred on the bottleneck. */
-      for (var j = 1; j < REFL_TIMELINE.length; j++){
-        var start = REFL_TIMELINE[j][0];
-        if (t >= start - 0.25 && t <= start + 0.75){
-          from = reflSubjects[REFL_TIMELINE[j - 1][1]];
-          to = reflSubjects[REFL_TIMELINE[j][1]];
-          p = clamp01((t - (start - 0.25)) / 1.0);
-          /* long throws (rack -> downstream, bench -> board) fade
-             deeper while travelling so the cone never streaks
-             across the room at full brightness */
-          dip = Math.min(0.8, 0.28 + from.target.distanceTo(to.target) * 0.035);
-          break;
+      reflState.fixture.copy(REFL_FIXTURE);   /* fixed: never lerps, never travels */
+      if (!swing){
+        var idx = 0;
+        for (var i = 0; i < REFL_TIMELINE.length; i++){
+          if (t >= REFL_TIMELINE[i][0]) idx = i;
         }
+        var subj = reflSubjects[REFL_TIMELINE[idx][1]];
+        reflState.from = subj.key; reflState.to = subj.key;
+        reflState.subject = subj.key; reflState.label = subj.label;
+        reflState.kind = subj.kind; reflState.transition = 0;
+        reflState.angleDeg = 0; reflState.duration = 0;
+        reflState.target.copy(subj.target);
+        reflState.pool.copy(subj.pool);
+        reflState.poolQuat.copy(subj.poolQuat);
+        reflState.radius = subj.radius; reflState.aspect = subj.aspect;
+        reflState.strength = subj.strength;
+        return reflState;
       }
-      var u = p * p * (3 - 2 * p);
+      var from = swing.from, to = swing.to;
+      var p = clamp01((t - swing.start) / swing.dur);
+      /* smootherstep: zero velocity and acceleration at both
+         ends — the beam eases out of the old subject and into
+         the new one, never snapping, overshooting or wobbling */
+      var u = p * p * p * (p * (p * 6 - 15) + 10);
       reflState.from = from.key; reflState.to = to.key;
       reflState.subject = p >= 0.5 ? to.key : from.key;
       reflState.label = p >= 0.5 ? to.label : from.label;
       reflState.kind = p >= 0.5 ? to.kind : from.kind;
-      reflState.transition = from === to ? 0 : p;
+      reflState.transition = p;
+      reflState.angleDeg = swing.angleDeg; reflState.duration = swing.dur;
       reflState.target.copy(from.target).lerp(to.target, u);
-      reflState.fixture.copy(REFL_FIXTURE);   /* fixed: never lerps, never travels */
-      reflState.pool.copy(from.pool).lerp(to.pool, u);
-      reflState.poolQuat.copy(reflPoolQuat[from.kind]).slerp(reflPoolQuat[to.kind], u);
+      /* direction slerp: the pool follows the beam endpoint along
+         a constant-angular-speed arc; throw distance eases with
+         the same profile, landing exactly on the subject pool */
+      if (swing.angle < 0.001){
+        _reflSlerpDir.copy(swing.dirFrom).lerp(swing.dirTo, u).normalize();
+      } else {
+        var sinA = Math.sin(swing.angle);
+        _reflSlerpDir.copy(swing.dirFrom).multiplyScalar(Math.sin((1 - u) * swing.angle) / sinA)
+          .addScaledVector(swing.dirTo, Math.sin(u * swing.angle) / sinA);
+      }
+      /* cap the endpoint where the beam actually lands: on a long
+         swing the eased throw distance would otherwise carry the
+         pool under the floor or through the back wall mid-travel.
+         Settled endpoints sit inside these caps, so arrival is
+         still exact. */
+      var swingDist = swing.distFrom + (swing.distTo - swing.distFrom) * u;
+      if (_reflSlerpDir.y < -0.001)
+        swingDist = Math.min(swingDist, (0.02 - REFL_FIXTURE.y) / _reflSlerpDir.y);
+      if (_reflSlerpDir.z < -0.001)
+        swingDist = Math.min(swingDist, (-7.9 - REFL_FIXTURE.z) / _reflSlerpDir.z);
+      if (Math.abs(_reflSlerpDir.x) > 0.001)
+        swingDist = Math.min(swingDist,
+          (( _reflSlerpDir.x > 0 ? 14.3 : -14.3) - REFL_FIXTURE.x) / _reflSlerpDir.x);
+      reflState.pool.copy(REFL_FIXTURE).addScaledVector(_reflSlerpDir, swingDist);
+      reflState.poolQuat.copy(from.poolQuat).slerp(to.poolQuat, u);
       reflState.radius = from.radius + (to.radius - from.radius) * u;
-      reflState.aspect = reflPoolAspect[from.kind] +
-        (reflPoolAspect[to.kind] - reflPoolAspect[from.kind]) * u;
-      /* gentle dip while travelling, full strength once settled on
-         the named subject — a fade, never a snap or a flash */
+      reflState.aspect = from.aspect + (to.aspect - from.aspect) * u;
+      /* soft fade while travelling, full strength once settled —
+         depth by swing angle, profile smooth at both ends */
       reflState.strength = (from.strength + (to.strength - from.strength) * u) *
-        (from === to ? 1 : 1 - dip * Math.sin(Math.PI * p));
+        (1 - swing.depth * Math.pow(Math.sin(Math.PI * p), 1.5));
       return reflState;
     }
 
     /* Fixed ceiling mount — no rails, bridge or carriage travel.
-       The plate sits under the roof beam over the conveyor
-       (z -3.4, underside y 5.99) and the rod drops to the yoke
-       at REFL_FIXTURE. None of it is repositioned per frame. */
-    box(0.46, 0.1, 0.46, M.iron, REFL_FIXTURE.x, 5.94, REFL_FIXTURE.z);
-    box(0.5, 0.05, 0.5, M.orange, REFL_FIXTURE.x, 5.865, REFL_FIXTURE.z);
-    cyl(0.028, 0.028, 5.92 - (REFL_FIXTURE.y + 0.39), M.steelD,
-      REFL_FIXTURE.x, (5.92 + REFL_FIXTURE.y + 0.39) / 2, REFL_FIXTURE.z);
+       A clamp sleeve wraps the roof beam over the conveyor
+       (beam centre y 6.10, z -3.4), a cross plate bolts under
+       it, and twin drop rods carry the yoke at REFL_FIXTURE, so
+       from spawn the fixture visibly hangs from the beam instead
+       of floating. None of it is repositioned per frame. */
+    /* visible beam segment the clamp hangs from: the room's roof
+       beams are near-black against the dark ceiling, so from
+       spawn the mount read as floating. This lighter steel beam
+       with a lit lower edge runs between the counter signs and
+       ties clamp, rods and fixture to the ceiling structure. */
+    var reflBeamMat = new THREE.MeshStandardMaterial({ color: 0x767d87, roughness: 0.42,
+      metalness: 0.72, emissive: 0x2a2e35, emissiveIntensity: 0.55 });
+    box(7.2, 0.3, 0.44, reflBeamMat, REFL_FIXTURE.x, 6.1, REFL_FIXTURE.z).castShadow = true;
+    box(7.2, 0.05, 0.48, new THREE.MeshStandardMaterial({ color: 0x8a3d0c, roughness: 0.5,
+      metalness: 0.3, emissive: 0xFF6E14, emissiveIntensity: 0.5 }),
+      REFL_FIXTURE.x, 5.935, REFL_FIXTURE.z);
+    box(7.2, 0.06, 1.1, M.steelD, REFL_FIXTURE.x, 6.38, REFL_FIXTURE.z);
+    [-1.7, 1.7].forEach(function(bx2){
+      cyl(0.03, 0.03, 0.16, M.steel, REFL_FIXTURE.x + bx2, 6.31, REFL_FIXTURE.z, scene, 10);
+    });
+    box(0.78, 0.36, 0.52, M.steel, REFL_FIXTURE.x, 6.1, REFL_FIXTURE.z).castShadow = true;
+    box(0.82, 0.09, 0.56, M.orange, REFL_FIXTURE.x, 5.94, REFL_FIXTURE.z);
+    box(0.86, 0.07, 0.4, M.iron, REFL_FIXTURE.x, 5.875, REFL_FIXTURE.z);
+    [-0.3, 0.3].forEach(function(rx){
+      cyl(0.036, 0.036, 5.86 - (REFL_FIXTURE.y + 0.42), M.steel,
+        REFL_FIXTURE.x + rx, (5.86 + REFL_FIXTURE.y + 0.42) / 2, REFL_FIXTURE.z, scene, 12).castShadow = true;
+      cyl(0.055, 0.055, 0.09, M.iron, REFL_FIXTURE.x + rx, 5.68, REFL_FIXTURE.z, scene, 6);
+      cyl(0.03, 0.03, 0.05, M.steel, REFL_FIXTURE.x + rx, 5.9, REFL_FIXTURE.z + 0.14, scene, 6);
+    });
     /* yoke stays upright; the housing inside it pivots to aim */
     var reflBase = new THREE.Group(); reflBase.position.copy(REFL_FIXTURE); scene.add(reflBase);
-    box(0.05, 0.52, 0.05, M.iron, -0.44, 0.12, 0, reflBase);
-    box(0.05, 0.52, 0.05, M.iron, 0.44, 0.12, 0, reflBase);
-    box(0.93, 0.05, 0.05, M.iron, 0, 0.39, 0, reflBase);
+    box(0.07, 0.56, 0.07, M.iron, -0.44, 0.14, 0, reflBase);
+    box(0.07, 0.56, 0.07, M.iron, 0.44, 0.14, 0, reflBase);
+    box(0.95, 0.07, 0.07, M.iron, 0, 0.42, 0, reflBase);
     var reflAim = new THREE.Group(); reflAim.position.copy(REFL_FIXTURE); scene.add(reflAim);
     var reflHousing = cyl(0.38, 0.2, 0.42, M.steel, 0, 0, 0, reflAim, 28);
     reflHousing.rotation.x = Math.PI / 2;
@@ -2994,13 +3087,14 @@
     var reflSpot = new THREE.SpotLight(0xffc98a, 0, 30, 0.35, 0.72, 1.45);
     reflSpot.castShadow = false;
     scene.add(reflSpot); scene.add(reflSpot.target);
-    /* visible cone: gradient alpha, strongest at the lens, feathered
-       out before it reaches the subject */
+    /* visible cone: faint gradient alpha, strongest at the lens,
+       feathered out long before it reaches the subject — a hint
+       of beam, never a wedge that washes over signs or board text */
     var reflConePair = cnv(64, 256), rcx = reflConePair[1];
     var rcg = rcx.createLinearGradient(0, 0, 0, 256);
-    rcg.addColorStop(0, "rgba(255,255,255,0.95)");
-    rcg.addColorStop(0.55, "rgba(255,255,255,0.55)");
-    rcg.addColorStop(1, "rgba(255,255,255,0.14)");
+    rcg.addColorStop(0, "rgba(255,255,255,0.55)");
+    rcg.addColorStop(0.55, "rgba(255,255,255,0.26)");
+    rcg.addColorStop(1, "rgba(255,255,255,0.05)");
     rcx.fillStyle = rcg; rcx.fillRect(0, 0, 64, 256);
     var reflConeGeo = new THREE.CylinderGeometry(0.16, 1, 1, 28, 1, true);
     reflConeGeo.translate(0, -0.5, 0);   /* lens at origin, beam down -Y */
@@ -3025,18 +3119,11 @@
       transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
       depthWrite: false, fog: false });
     var reflGlow = new THREE.Sprite(reflGlowMat);
-    reflGlow.scale.set(1.25, 1.25, 1); reflGlow.renderOrder = 4;
+    reflGlow.scale.set(0.85, 0.85, 1); reflGlow.renderOrder = 4;
     reflGlow.frustumCulled = false; scene.add(reflGlow);
-    /* beam core: a thin bright axis line lens -> pool centre, so
-       the fixture-to-subject connection reads at any distance
-       without raising the cone into a blown additive wedge */
-    var reflBeamGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
-    reflBeamGeo.translate(0, -0.5, 0);
-    var reflBeamMat = new THREE.MeshBasicMaterial({ color: 0xffd9a8,
-      transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
-      depthWrite: false, fog: false });
-    var reflBeam = new THREE.Mesh(reflBeamGeo, reflBeamMat);
-    reflBeam.renderOrder = 4; reflBeam.frustumCulled = false; scene.add(reflBeam);
+    /* no beam-core line: the old bright axis streak crossed signs
+       and board text like a laser. The faint cone, the lit pool
+       and the spotlight itself carry the connection. */
 
     var _reflDir = new THREE.Vector3(), _reflLens = new THREE.Vector3();
     var _reflDown = new THREE.Vector3(0, -1, 0), _reflFwd = new THREE.Vector3(0, 0, 1);
@@ -3055,29 +3142,31 @@
       _reflLens.copy(st.fixture).addScaledVector(_reflDir, 0.24);
       reflSpot.position.copy(_reflLens);
       reflSpot.target.position.copy(st.pool);
-      reflSpot.angle = Math.max(0.14, Math.min(0.5, Math.atan(st.radius * 1.02 / dist)));
+      /* cone/spot footprint matches the tight pool ellipse (mean
+         radius), so light stops at the subject instead of
+         spilling over neighbouring signs and boards */
+      var footR = st.radius * Math.sqrt(st.aspect);
+      reflSpot.angle = Math.max(0.07, Math.min(0.4, Math.atan(footR * 1.18 / dist)));
       /* longer throw from the one fixed position (up to ~11 m to
          the rack): scale intensity with distance^decay so the
-         highlight lands at the same brightness as the old
-         near-overhead fixture did at ~5 m */
-      reflSpot.intensity = 100 * st.strength * Math.pow(dist / 5, 1.45);
+         highlight lands at the same brightness as a near-overhead
+         fixture would at ~5 m. Board subjects run dimmer — the
+         board is unlit and its text must stay readable. */
+      reflSpot.intensity = 78 * st.strength * Math.pow(dist / 5, 1.45) *
+        (st.kind === 'board' ? 0.45 : 1);
       reflLensMat.emissiveIntensity = 0.6 + 2.4 * st.strength;
       reflGlow.position.copy(_reflLens);
-      reflGlowMat.opacity = 0.32 * st.strength;
+      reflGlowMat.opacity = 0.18 * st.strength;
       reflCone.position.copy(_reflLens);
       reflCone.quaternion.setFromUnitVectors(_reflDown, _reflDir);
       /* cone ends exactly at the pool centre: length is lens->pool,
-         end radius matches the pool disc radius */
-      reflCone.scale.set(st.radius * 0.98, Math.max(0.1, dist - 0.24), st.radius * 0.98);
-      reflConeMat.opacity = 0.34 * st.strength;   /* readable beam without the blown additive wedge */
-      reflBeam.position.copy(_reflLens);
-      reflBeam.quaternion.setFromUnitVectors(_reflDown, _reflDir);
-      reflBeam.scale.set(0.035, Math.max(0.1, dist - 0.24), 0.035);
-      reflBeamMat.opacity = 0.55 * st.strength;
+         end radius matches the pool footprint */
+      reflCone.scale.set(footR * 0.95, Math.max(0.1, dist - 0.24), footR * 0.95);
+      reflConeMat.opacity = 0.12 * st.strength;   /* faint hint of beam, text stays clear */
       reflPool.position.copy(st.pool);
       reflPool.quaternion.copy(st.poolQuat);
       reflPool.scale.set(st.radius, st.radius * st.aspect, 1);
-      reflPoolMat.opacity = (st.kind === 'board' ? 0.3 : 0.4) * st.strength;
+      reflPoolMat.opacity = (st.kind === 'board' ? 0.16 : 0.28) * st.strength;
       /* everything else recedes a touch while the reflector works.
          updateFlow has just reset key/fill/rim/exposure from t, so
          scaling them here stays a pure function of t. */
@@ -3090,6 +3179,8 @@
         window.__opener.reflector = {
           subject: st.subject, label: st.label, from: st.from, to: st.to,
           transition: Math.round(st.transition * 1000) / 1000,
+          swingDeg: Math.round(st.angleDeg * 10) / 10,
+          swingDur: Math.round(st.duration * 1000) / 1000,
           strength: Math.round(st.strength * 1000) / 1000,
           fixture: st.fixture.toArray().map(function(v){ return Math.round(v * 100) / 100; }),
           target: st.target.toArray().map(function(v){ return Math.round(v * 100) / 100; }),
@@ -3105,163 +3196,25 @@
       return st;
     }
 
-    /* ============================================================ flat reflector framing
-       Why the cone/pool "missed" in landscape from spawn: the
-       geometry was right, the framing was not. Queue crates,
-       stopwatch bench and neat station sit at azimuth ~67-77 deg
-       from the home camera — outside even the landscape frame —
-       so the beam exited the picture and the pool was off-screen,
-       while the visible cone segment read as a blown foreground
-       wedge. In VR the viewer turns their head (or teleports);
-       the flat view is a film, so its camera pans and dollies to
-       keep BOTH ends of the beam in frame: the one fixed fixture
-       and the pool centred on the mentioned subject, in landscape
-       and portrait alike. Camera stays on the centreline (x 0,
-       eye 1.6 m) and only dollies south in portrait, where the
-       narrow horizontal FOV needs the distance; yaw/pitch aim at
-       a point between fixture and pool. Pose is a pure function
-       of audio time + aspect, so seek/pause land deterministically.
-       Never runs while presenting in VR, and a teleport-pad tap
-       or drag-look offset hands control back to the viewer. */
-    var flatAutoFrame = true;
-    /* Portrait side anchors: centreline dolly-back fits fixture +
-       side subject in the narrow portrait frame only from ~15 m,
-       where the subject is tiny behind the watches. From these
-       in-room side positions the subject is foreground-centre,
-       the fixed fixture centre-top, and the cone connects them
-       in both orientations. Landscape keeps the centreline pan. */
-    /* anchors are offset toward the subject side and far enough
-       south that the fixture sightline clears the hanging
-       QUEUE/OUTPUT counter signs (x +-3.9, z -0.55) instead of
-       hiding the one fixed housing behind them */
-    var reflCamAnchors = { queue: [-11, 12], stopwatch: [11, 11.5],
-                           neat: [-11, 12], downstream: [11, 0] };
-    var flatLookOffset = { yaw: 0, pitch: 0 };
-    var reflPoseCache = {};
-    function reflNdc(cam, aim, pt, tanH, tanV){
-      var fx = aim.x - cam.x, fy = aim.y - cam.y, fz = aim.z - cam.z;
-      var fl = Math.sqrt(fx * fx + fy * fy + fz * fz) || 1;
-      fx /= fl; fy /= fl; fz /= fl;
-      var rx = -fz, rz = fx, rl = Math.hypot(rx, rz) || 1;
-      rx /= rl; rz /= rl;
-      var ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
-      var dx = pt.x - cam.x, dy = pt.y - cam.y, dz = pt.z - cam.z;
-      var z = dx * fx + dy * fy + dz * fz;
-      if (z <= 0.1) return [9, 9, z];
-      return [(dx * rx + dz * rz) / z / tanH,
-              (dx * ux + dy * uy + dz * uz) / z / tanV, z];
-    }
-    function reflPoseFor(subj){
-      var aspect = (typeof viewportLayout !== 'undefined' && viewportLayout.aspect) ||
-                   (window.innerWidth / Math.max(1, window.innerHeight));
-      var key = subj.key + '|' + Math.round(aspect * 24) + '|' + Math.round(camera.fov);
-      if (reflPoseCache[key]) return reflPoseCache[key];
-      var aim = REFL_FIXTURE.clone().multiplyScalar(0.42)
-                  .addScaledVector(subj.pool, 0.58);
-      aim.y = Math.min(aim.y, 1.35);   /* gentle pitch, subject high in frame, console/caption clear */
-      var tanV = Math.tan(camera.fov * Math.PI / 360), tanH = tanV * aspect;
-      var pose = null;
-      var anchor = aspect < 0.78 ? reflCamAnchors[subj.key] : null;
-      if (anchor){
-        var acam = new THREE.Vector3(anchor[0], 1.6, anchor[1]);
-        for (var ai = 0; ai < 7; ai++){
-          var af = reflNdc(acam, aim, REFL_FIXTURE, tanH, tanV);
-          var aq = reflNdc(acam, aim, subj.pool, tanH, tanV);
-          var aover = Math.max(
-            Math.abs(af[0]) + 0.55 / Math.max(af[2], 0.1) / tanH,
-            Math.abs(aq[0]) + subj.radius / Math.max(aq[2], 0.1) / tanH,
-            (Math.abs(af[1]) + 0.55 / Math.max(af[2], 0.1) / tanV) * 0.92,
-            (Math.abs(aq[1]) + subj.radius / Math.max(aq[2], 0.1) / tanV) * 0.92);
-          pose = { x: acam.x, z: acam.z,
-                   yaw: Math.atan2(-(aim.x - acam.x), -(aim.z - acam.z)),
-                   pitch: Math.atan2(aim.y - acam.y,
-                                     Math.hypot(aim.x - acam.x, aim.z - acam.z)),
-                   fixtureNdc: [af[0], af[1]], poolNdc: [aq[0], aq[1]] };
-          if (aover <= 0.94) break;
-          acam.x = aim.x + (acam.x - aim.x) * 1.12;
-          acam.z = aim.z + (acam.z - aim.z) * 1.12;
-        }
-        reflPoseCache[key] = pose;
-        return pose;
-      }
-      for (var Z = 5.4; Z <= 18.01; Z += 0.2){
-        var cam = new THREE.Vector3(0, 1.6, Z);
-        var f = reflNdc(cam, aim, REFL_FIXTURE, tanH, tanV);
-        var q = reflNdc(cam, aim, subj.pool, tanH, tanV);
-        var over = Math.max(
-          Math.abs(f[0]) + 0.55 / Math.max(f[2], 0.1) / tanH,
-          Math.abs(q[0]) + subj.radius / Math.max(q[2], 0.1) / tanH,
-          (Math.abs(f[1]) + 0.55 / Math.max(f[2], 0.1) / tanV) * 0.92,
-          (Math.abs(q[1]) + subj.radius / Math.max(q[2], 0.1) / tanV) * 0.92);
-        pose = { x: 0, z: Z,
-                 yaw: Math.atan2(-(aim.x - cam.x), -(aim.z - cam.z)),
-                 pitch: Math.atan2(aim.y - cam.y,
-                                   Math.hypot(aim.x - cam.x, aim.z - cam.z)),
-                 fixtureNdc: [f[0], f[1]], poolNdc: [q[0], q[1]] };
-        if (over <= 0.94) break;
-      }
-      reflPoseCache[key] = pose;
-      return pose;
-    }
-    function flatFrameActive(){
-      return flatAutoFrame && !renderer.xr.isPresenting &&
-             (hasPlayed || userSeeked);
-    }
-    function updateFlatFraming(t){
-      if (!flatFrameActive()) return;
-      /* camera transition anticipates the mention a little more
-         than the light does, so the subject is framed as the
-         beam arrives; settled well before exact beat times */
-      var idx = 0;
-      for (var i = 0; i < REFL_TIMELINE.length; i++){
-        if (t >= REFL_TIMELINE[i][0]) idx = i;
-      }
-      var from = reflSubjects[REFL_TIMELINE[idx][1]], to = from, p = 1;
-      for (var j = 1; j < REFL_TIMELINE.length; j++){
-        var start = REFL_TIMELINE[j][0];
-        if (t >= start - 0.9 && t <= start + 0.5){
-          from = reflSubjects[REFL_TIMELINE[j - 1][1]];
-          to = reflSubjects[REFL_TIMELINE[j][1]];
-          p = clamp01((t - (start - 0.9)) / 1.4);
-          break;
-        }
-      }
-      var u = p * p * (3 - 2 * p);
-      var pa = reflPoseFor(from), pb = reflPoseFor(to);
-      var dyaw = pb.yaw - pa.yaw;
-      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-      var pose = { x: pa.x + (pb.x - pa.x) * u,
-                   z: pa.z + (pb.z - pa.z) * u,
-                   yaw: pa.yaw + dyaw * u,
-                   pitch: pa.pitch + (pb.pitch - pa.pitch) * u };
-      /* opening: pan from the home spawn framing to the queue
-         shot over the first 2.0 s of a fresh play (a seek lands
-         straight on the pose, deterministically) */
-      if (!userSeeked && t < 2.0){
-        var b = smooth(0, 2.0, t);
-        pose.x = pose.x * b;
-        pose.z = 5.4 + (pose.z - 5.4) * b;
-        pose.yaw = pose.yaw * b;
-        pose.pitch = -0.06 + (pose.pitch + 0.06) * b;
-      }
-      alignG.rotation.set(0, 0, 0); alignG.position.set(0, 0, 0);
-      player.position.set(pose.x, 0, pose.z); player.rotation.y = 0;
-      faceG.rotation.y = pose.yaw + flatLookOffset.yaw;
-      pitchG.rotation.x = Math.max(-1.1, Math.min(1.1,
-                                    pose.pitch + flatLookOffset.pitch));
-      if (window.__opener){
-        var subj = p >= 0.5 ? to : from;
-        var sp = reflPoseFor(subj);
-        window.__opener.camera = {
-          auto: true, subject: subj.key,
-          pos: [Math.round(pose.x * 100) / 100, 1.6, Math.round(pose.z * 100) / 100],
-          yawDeg: Math.round(pose.yaw * 1800 / Math.PI) / 10,
-          pitchDeg: Math.round(pose.pitch * 1800 / Math.PI) / 10,
-          fixtureNdc: sp.fixtureNdc.map(function(v){ return Math.round(v * 100) / 100; }),
-          poolNdc: sp.poolNdc.map(function(v){ return Math.round(v * 100) / 100; })
-        };
-      }
+    /* ============================================================ camera stays put
+       No flat auto pan/dolly: the camera moves only when the
+       viewer moves it (drag-look, teleport pad, Home, VR head
+       pose). Auto-framing made the whole room — fixture included
+       — appear to swing around, which read as strange motion.
+       Side subjects (queue, stopwatch, neat) sit outside the
+       spawn frame; the beam leaves the frame toward them and
+       the viewer turns or teleports to follow, exactly as in
+       the headset. Only the light moves on its own. */
+    function updateCameraDebug(){
+      if (!window.__opener) return;
+      window.__opener.camera = {
+        auto: false,
+        subject: window.__opener.reflector ? window.__opener.reflector.subject : '',
+        pos: [Math.round(player.position.x * 100) / 100, 1.6,
+              Math.round(player.position.z * 100) / 100],
+        yawDeg: Math.round(faceG.rotation.y * 1800 / Math.PI) / 10,
+        pitchDeg: Math.round(pitchG.rotation.x * 1800 / Math.PI) / 10
+      };
     }
 
     /* ============================================================ interactables */
@@ -3808,10 +3761,12 @@
       board: boardLayout,
       consoleStatus: '', caption: '', humanTraces: humanTraces, watches: watchState,
       reflector: { subject: 'queue', label: 'queue crates', from: 'queue', to: 'queue',
-        transition: 0, strength: 1, fixture: [0, 5.05, -3.4],
-        target: [-8.4, 0.55, 1.9], pool: [-8.4, 0.04, 1.9], radius: 1.35,
+        transition: 0, swingDeg: 0, swingDur: 0, strength: 1, fixture: [0, 5.05, -3.4],
+        target: [-8.4, 0.55, 1.9], pool: [-8.4, 0.04, 1.9], radius: 0.9,
         aim: [-8.4, 0.04, 1.9], coneEnd: [-8.4, 0.04, 1.9],
-        spotIntensity: 310, coneOpacity: 0.34, poolOpacity: 0.4 },
+        spotIntensity: 249, coneOpacity: 0.12, poolOpacity: 0.28 },
+      camera: { auto: false, subject: 'queue', pos: [0, 1.6, 5.4], yawDeg: 0, pitchDeg: -3.4 },
+      reflectorStateAt: reflectorStateAt,
       posters: memePosterState,
       background: { panels: filmPanelState },
       pile: { visible: 0, total: pileTotal, pokes: 0 },
@@ -3933,11 +3888,8 @@
     function tReadyState(){ return backend === 'webaudio' ? (wa.buffer ? 4 : 0) : audio.readyState; }
     function tDuration(){ return backend === 'webaudio' ? (wa.buffer ? wa.buffer.duration : 0) : (audio.duration || 0); }
     function doSeek(t, internal){
-      if (!internal){
-        userSeeked = true;
-        flatAutoFrame = true;
-        flatLookOffset.yaw = 0; flatLookOffset.pitch = 0;
-      }
+      /* seek moves the light, never the camera */
+      if (!internal) userSeeked = true;
       t = Math.max(0, Math.min(DUR - 0.05, t));
       if (backend === 'webaudio') waSeek(t); else audio.currentTime = t;
       /* seeking back from the end clears the finished state at once:
@@ -4164,14 +4116,10 @@
         vr.aligns = vrAlignCount; vr.view = name;
       }
     }
-    function goView(name, keepAuto){
+    function goView(name){
       var v = VIEWS[name]; if (!v) return;
       curView = name;
       if (renderer.xr.isPresenting){ alignVRToView(name); return; }
-      if (!keepAuto){
-        flatAutoFrame = false;
-        flatLookOffset.yaw = 0; flatLookOffset.pitch = 0;
-      }
       alignG.rotation.set(0, 0, 0); alignG.position.set(0, 0, 0);
       player.position.set(v.pos[0], 0, v.pos[1]); player.rotation.y = 0;
       faceG.rotation.y = yawTo(v.pos, v.look); pitchG.rotation.x = -0.06;
@@ -4358,7 +4306,7 @@
       endConsoleDrag(null);
       resetInputState();
       layoutViewport();
-      goView(curView || 'home', true);
+      goView(curView || 'home');
       reticle.visible = false;
       vrBusy = false; setVRButtons(false);
     });
@@ -4930,14 +4878,8 @@
       }
       var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
       lastPX = e.clientX; lastPY = e.clientY;
-      if (flatFrameActive()){
-        flatLookOffset.yaw -= dx * 0.0042;
-        flatLookOffset.pitch = Math.max(-1.1, Math.min(1.1,
-                                        flatLookOffset.pitch - dy * 0.0042));
-      } else {
-        faceG.rotation.y -= dx * 0.0042;
-        pitchG.rotation.x = Math.max(-1.1, Math.min(1.1, pitchG.rotation.x - dy * 0.0042));
-      }
+      faceG.rotation.y -= dx * 0.0042;
+      pitchG.rotation.x = Math.max(-1.1, Math.min(1.1, pitchG.rotation.x - dy * 0.0042));
     });
     dom.addEventListener('pointerup', function(e){
       var wasConsoleDrag = consoleDrag.active && consoleDrag.flat;
@@ -4962,9 +4904,7 @@
     /* ---------------- start card ---------------- */
     document.getElementById('btnStartPlay').addEventListener('click', function(){
       document.getElementById('startCard').style.display = 'none';
-      flatAutoFrame = true;
-      flatLookOffset.yaw = 0; flatLookOffset.pitch = 0;
-      goView('home', true);
+      goView('home');
       playAudio();
     });
 
@@ -5327,7 +5267,7 @@
       HL.spread.opacity = 0; HL.pile.opacity = 0; HL.neat.opacity = 0;
       hlGlow.visible = false;
       updateReflector(t);
-      updateFlatFraming(t);
+      updateCameraDebug();
       /* belt parts, flow lamps, stack light and counters: updateFlow above */
       /* stopwatch needle: one revolution per minute of film time */
       if (swNeedle) swNeedle.rotation.z = -((t % 60) / 60) * Math.PI * 2;
