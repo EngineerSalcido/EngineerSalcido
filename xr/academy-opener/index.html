@@ -27,15 +27,18 @@
       #status.ok { color: #8fd98a; }
       #status.bad { color: #ff9a8a; }
       #clock { font-variant-numeric: tabular-nums; color: #e8e2d4; font-size: .88rem; font-weight: 600; margin-left: auto; }
+      /* Pass 9: transport + caption sit ABOVE the intro overlay
+         (#startCard z 10) so its dimming gradient never darkens
+         them — bright and complete from 0:00, before first play. */
       #botbar {
-        bottom: 0; border-top: 2px solid #565b66;
+        bottom: 0; z-index: 12; border-top: 2px solid #565b66;
         padding-bottom: calc(.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       #flatCaption {
         /* landscape: caption pill sits lower-RIGHT, clear of the 3D
            console lectern at lower-left (centred, it covered the
            console's RESTART / −10s row and status line) */
-        position: fixed; right: 1rem; z-index: 6;
+        position: fixed; right: 1rem; z-index: 13;
         bottom: calc(4.6rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         width: min(48vw, 42rem); display: none; pointer-events: none;
         background: rgba(5,6,8,.94); border: 1px solid rgba(242,237,231,.42);
@@ -1445,12 +1448,14 @@
          the message, so it grows to fill the board and the label /
          status lines grow with it; nothing else competes. */
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.fillStyle = "#FFFFFF"; x.font = "800 70px 'Avenir Next','Segoe UI',Arial,sans-serif";
-      x.fillText(label, 380, 58);
-      x.font = "800 200px 'Avenir Next','Segoe UI',Arial,sans-serif";
-      x.fillText(String(value) + " " + arrow, 380, 182);
-      x.fillStyle = col; x.font = "800 60px 'Avenir Next','Segoe UI',Arial,sans-serif";
-      x.fillText(status, 380, 284);
+      /* Pass 9: label/status were the illegible body lines at spawn
+         distance — both grow; the number stays the headline. */
+      x.fillStyle = "#FFFFFF"; x.font = "800 80px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(label, 380, 56);
+      x.font = "800 198px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(String(value) + " " + arrow, 380, 178);
+      x.fillStyle = col; x.font = "800 74px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(status, 380, 282);
       x.strokeStyle = "rgba(255,255,255,0.28)"; x.lineWidth = 4; x.strokeRect(3, 3, 754, 314);
       tex.needsUpdate = true;
     }
@@ -2504,13 +2509,15 @@
        on the left wall instead of crowding the Assembly station. */
     var boardMat = null, boardGlowCur = 0.98;
     /* Pass 8: the centre board read tiny from spawn (4.0 m at
-       13.2 m). Now 4.7 x 2.94 m brought forward to z -7.35 and
-       lowered so its frame top (el ~9.8 deg) stays under the poster
-       row; longest-line left end az ~-12.1 deg still clears the
-       Assembly readout (-12.9 deg) and EXTRA STEPS (az ~6.2 deg)
-       still clears the gantry (7.7 deg). Lower lines show through
-       the centre gap between the station machines. */
-    var boardLayout = { cx: -0.62, cy: 2.22, w: 4.7, h: 2.94, z: -7.35,
+       13.2 m). Now 4.7 m wide brought forward to z -7.35, frame top
+       (el ~9.8 deg) under the poster row; longest-line left end
+       az ~-12.1 deg still clears the Assembly readout (-12.9 deg)
+       and EXTRA STEPS (az ~6.2 deg) still clears the gantry
+       (7.7 deg). Pass 9: raised and shortened (cy 2.34, h 2.72,
+       same top, bottom lifted 0.75 -> 0.98 m) so less of the body
+       sits behind the conveyor/machines; drawBoard also scales
+       content up and shifts it toward the top of the board. */
+    var boardLayout = { cx: -0.62, cy: 2.34, w: 4.7, h: 2.72, z: -7.35,
       leftEdgeAz: -13.1, rightEdgeAz: 7.7, extraStepsRightAz: 6.2,
       workingLeftAz: -11.3, assemblyReadoutRightAz: -12.9,
       gantryNearestAz: 7.7, clearGapDeg: 1.5 };
@@ -2539,8 +2546,8 @@
         var arm = cyl(0.012, 0.012, 0.3, M.steelD, L.cx + ax, L.cy + L.h / 2 + 0.08, L.z + 0.02);
         arm.rotation.x = Math.PI / 2;
       });
-      box(0.09, 0.78, 0.09, M.iron, L.cx - 1.9, 0.39, L.z - 0.07);
-      box(0.09, 0.78, 0.09, M.iron, L.cx + 1.9, 0.39, L.z - 0.07);
+      box(0.09, 0.98, 0.09, M.iron, L.cx - 1.9, 0.49, L.z - 0.07);
+      box(0.09, 0.98, 0.09, M.iron, L.cx + 1.9, 0.49, L.z - 0.07);
     })();
     var INK = "#101216", ORG = "#D95D0A", CRM = "#F2EDE7", GRY = "#2e2b26";
     function bClear(){
@@ -2566,6 +2573,7 @@
          "Work balanced between stations.") were wider than the board
          or their panel and clipped at the edges */
       var lim = maxW || ((align === "left") ? (1200 - x - 44) : 1080);
+      if (lim > 940) lim = 940;   /* Pass 9: drawBoard scales content 1.14x — a 1080-wide line would clip both edges; 940x1.14 keeps it inside at the same effective size */
       bx.font = (weight || 800) + " " + size + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
       var tw = bx.measureText(txt).width;
       if (tw > lim){
@@ -2598,6 +2606,14 @@
        beat, with the diagram doing the explaining. */
     function drawBoard(bi, sub, t){
       bClear();
+      /* Pass 9 headlines-first: scale all board content 1.14x and
+         shift it up-board (y' = 1.14y - 60), so headlines and panel
+         labels are larger and sit clear of the machines/conveyor
+         that occlude the board's lower body from spawn. Content
+         extremes stay inside the canvas (x 110..1090 -> 41..1159,
+         y 105..685 -> 60..721 of 1200x750). */
+      bx.save();
+      bx.translate(600, -60); bx.scale(1.14, 1.14); bx.translate(-600, 0);
       if (bi === 0){
         bText("Busy isn't the same", 600, 280, 104, INK);
         bText("as productive.", 600, 405, 104, INK);
@@ -2755,6 +2771,7 @@
         bText("ieshowdown.com", 600, 390, 88, ORG);
         bText("See you on the floor.", 600, 492, 68, INK, "center", 800);
       }
+      bx.restore();
       boardTex.needsUpdate = true;
     }
 
