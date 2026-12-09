@@ -138,7 +138,7 @@
     <div id="topbar" class="bar">
       <span class="ttl">IE SHOWDOWN <em>ACADEMY</em> — OPENER IN VR</span>
       <span id="beatName">The queue</span>
-      <span id="status" role="status">Audio: loading…</span>
+      <span id="status" role="status">Audio loading…</span>
       <span id="clock">0:00 / 1:35</span>
     </div>
 
@@ -178,12 +178,12 @@
           <button id="btnStartVR" class="cbtn" type="button">Enter VR</button>
           <button id="btnStartOpenVR" class="cbtn" type="button" style="display:none">Open VR page</button>
         </div>
-        <div id="startStatus" role="status">Audio: loading…</div>
+        <div id="startStatus" role="status">Audio loading…</div>
         <p class="note">On Quest: either button starts the audio first — Enter VR begins playback inside this tap,
           then opens the headset view, so the film is already running when you put the headset on. In VR, the
           low console at your lower-left has the same Play / Pause / seek controls, with a status line under the clock.
           If one audio source fails, the page automatically tries the next — hosted file, rebuilt stream, then
-          decoded playback — and the status line names the source that worked.</p>
+          decoded playback.</p>
       </div>
     </div>
 
@@ -1375,14 +1375,19 @@
         stationDetail(s, g, x);
       }
     })();
-    /* bottleneck tag on the gantry front beam, revealed at its beat.
-       On the raised beam (y 2.38, z 1.47), shifted right and a touch
-       smaller so it clears the diagram board's top-right corner and
-       stays below every poster frame. */
-    var bnTag = labelPlane("BOTTLENECK", 1.7, { fs: 64, color: "#14161A", bg: "#FF6E14" });
-    bnTag.position.set(1.25, 2.38, 1.47); bnTag.visible = false; scene.add(bnTag);
-    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 2.0, { fs: 54, color: "#0e1a10", bg: "#53d769" });
-    flowTag.position.set(1.25, 2.38, 1.47); flowTag.visible = false; scene.add(flowTag);
+    /* bottleneck / flowing tags hang just below the gantry front
+       beam (beam y 2.38, z 1.35), revealed at their beats. Pass 4:
+       the old on-beam banner (w 2.0 at y 2.38) projected into the
+       poster row's bottom band and across the diagram board's right
+       edge, truncating the right upper boards. Now w 1.5 centred
+       x 1.2, y 2.12: from spawn its top edge sits at el ~8.7 deg
+       (poster frame bottoms ~9.9 deg) and its left edge at az ~6.5 deg
+       (board right edge ~5.2 deg) — clear of both, still on the
+       gantry that does the work. */
+    var bnTag = labelPlane("BOTTLENECK", 1.5, { fs: 64, color: "#14161A", bg: "#FF6E14" });
+    bnTag.position.set(1.2, 2.12, 1.47); bnTag.visible = false; scene.add(bnTag);
+    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 1.5, { fs: 54, color: "#0e1a10", bg: "#53d769" });
+    flowTag.position.set(1.2, 2.12, 1.47); flowTag.visible = false; scene.add(flowTag);
     /* three-segment stack light on the bottleneck bench: red while it
        constrains the line, amber mid-fix, green once it runs at takt */
     var bnStack = {
@@ -1409,13 +1414,16 @@
       var col = status === "FLOWING" ? "#53d769" : status === "FIXING" ? "#ffa63d" : "#FF6E14";
       x.fillStyle = "#101216"; x.fillRect(0, 0, 760, 320);
       x.fillStyle = col; x.fillRect(0, 0, 760, 16);
+      /* Pass 4: body type was tiny at spawn distance — the number is
+         the message, so it grows to fill the board and the label /
+         status lines grow with it; nothing else competes. */
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.fillStyle = "#F2EDE7"; x.font = "800 58px 'Avenir Next','Segoe UI',Arial,sans-serif";
-      x.fillText(label, 380, 62);
-      x.font = "800 150px 'Avenir Next','Segoe UI',Arial,sans-serif";
-      x.fillText(String(value) + " " + arrow, 380, 188);
-      x.fillStyle = col; x.font = "800 48px 'Avenir Next','Segoe UI',Arial,sans-serif";
-      x.fillText(status, 380, 282);
+      x.fillStyle = "#F2EDE7"; x.font = "800 66px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(label, 380, 58);
+      x.font = "800 192px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(String(value) + " " + arrow, 380, 182);
+      x.fillStyle = col; x.font = "800 56px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(status, 380, 284);
       x.strokeStyle = "rgba(255,255,255,0.28)"; x.lineWidth = 4; x.strokeRect(3, 3, 754, 314);
       tex.needsUpdate = true;
     }
@@ -1440,7 +1448,7 @@
         cyl(0.018, 0.018, 1.35, M.iron, x + 0.95, 5.38, -0.62);
         return g;
       }
-      signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55), focusCur: 0.42 };
+      signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55), focusCur: 0.34 };
       drawFlowBoard(58, 0, "CONSTRAINT", "\u2191");
     })();
 
@@ -1509,6 +1517,7 @@
        trigger / squeeze, controller tip, or a flat click) and the top
        parts nudge and settle — visual only, narration untouched. */
     var PILE_CENTER = new THREE.Vector3(1.05, 0.32, 1.05);
+    var pileSign = null;   /* THE PILE label; fades once flow returns (Pass 4) */
     var pileTotal = 0, pileVisible = -1, pilePokes = 0, pileLastPoke = -9;
     var pileMeshes = [], pileItems = [], pileActive = [];
     (function buildPile(){
@@ -1625,7 +1634,11 @@
       box(0.2, 0.03, 0.2, M.iron, 0.18, 0.015, 1.75);
       var lb = labelPlane("THE PILE", 0.66, { fs: 64, color: "#FFB37A", bg: "rgba(16,17,20,0.94)" });
       lb.position.set(0.18, 0.78, 1.75); lb.rotation.y = 0.05; scene.add(lb);
-      /* not focus-dimmed: at 26% it read as clipped/faint behind the chute */
+      pileSign = lb;
+      /* not focus-dimmed: at 26% it read as clipped/faint behind the
+         chute. It fades only when the constraint breaks (updateFlow):
+         once the line flows and through the end card, a bright PILE
+         sign argues with the story. */
     })();
     var _pm4 = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pp = new THREE.Vector3();
     function pileCompose(item, dropY, wobble){
@@ -2869,7 +2882,7 @@
     /* Console clock/status line, redrawn on EVERY audio state change
        (setStatus) as well as once per film second. It used to redraw
        only when the film second changed — at t=0 paused that never
-       happens, so the console stayed on "Audio: loading…" forever
+       happens, so the console stayed on "Audio loading…" forever
        while the header already said ready. */
     function drawConsoleStatus(){
       if (!window.__timeDraw) return;
@@ -3147,17 +3160,21 @@
     })();
     var loadState = { ok: false, trying: false, idx: -1, source: null, buf: null, bufMime: '', bufUrl: '', cbs: [] };
     var backend = 'element';   /* 'element' | 'webaudio' */
+    /* Plain status only (Pass 4): the source that worked — blob URL,
+       file path, decode backend — is debug detail and stays in
+       window.__opener.source / .err, never in the top bar, start
+       card, or console line the viewer reads. */
     function statusText(){
       switch (audioState){
-        case 'loading': return 'Audio: loading…';
-        case 'ready':   return 'Audio: ready via ' + (loadState.source ? loadState.source.label : '…') + ' — tap Play';
-        case 'playing': return 'Audio: playing';
-        case 'paused':  return 'Audio: paused — tap Play';
-        case 'blocked': return 'Audio blocked (' + audioErrName + ') — tap Play to retry';
-        case 'error':   return 'Audio failed to load — tap Play to retry';
-        case 'ended':   return 'Audio: finished — tap Replay';
+        case 'loading': return 'Audio loading…';
+        case 'ready':   return 'Audio ready';
+        case 'playing': return 'Audio playing';
+        case 'paused':  return 'Audio paused';
+        case 'blocked': return 'Audio blocked — tap Play';
+        case 'error':   return 'Audio failed — tap Play to retry';
+        case 'ended':   return 'Audio finished — tap Replay';
       }
-      return 'Audio: ' + audioState;
+      return 'Audio ' + audioState;
     }
     function setStatus(state, errName){
       audioState = state; if (errName) audioErrName = errName;
@@ -4387,7 +4404,7 @@
       renderer.toneMappingExposure = 1.17 - 0.07 * jam + 0.05 * relief;
       /* counters are heroes only while numbers teach (flow -> fix) */
       if (signGroups){
-        var signTarget = (t >= 37.04 && t < 77.44) ? 1 : 0.42;
+        var signTarget = (t >= 37.04 && t < 77.44) ? 1 : 0.34;   /* recede harder off-beat (Pass 4) */
         signGroups.focusCur += (signTarget - signGroups.focusCur) * 0.07;
         var sc2 = signGroups.focusCur;
         signGroups.queue.userData.mat.color.setRGB(sc2, sc2, sc2);
@@ -4437,6 +4454,15 @@
       bnTag.material.opacity = clamp01((jam - 0.55) / 0.3);
       flowTag.visible = t >= 68.2 && t < 87.12 && jam <= 0.55;
       flowTag.material.opacity = clamp01((0.55 - jam) / 0.3);
+      /* THE PILE sign retires as the constraint breaks and stays
+         retired through the end card — pure function of t/jam, so
+         seeking back to the jam restores it exactly. */
+      var pileSignOpacity = t < 63.707 ? 1
+        : 0.1 + 0.9 * clamp01((jam - 0.12) / 0.45);
+      if (pileSign){
+        pileSign.material.opacity = pileSignOpacity;
+        pileSign.visible = pileSignOpacity > 0.11;
+      }
       updateSound(t, jam);
       var status = t < 65.8 ? "CONSTRAINT" : jam > 0.35 ? "FIXING" : "FLOWING";
       var wip = wipAt(t), out = outputAt(t);
@@ -4454,6 +4480,7 @@
         window.__opener.flow.signFocus = signGroups ? Math.round(signGroups.focusCur * 1000) / 1000 : 1;
         window.__opener.flow.boardGlow = Math.round(boardGlowCur * 1000) / 1000;
         window.__opener.flow.flowTag = flowTag.visible;
+        window.__opener.flow.pileSignOpacity = Math.round(pileSignOpacity * 1000) / 1000;
         window.__opener.flow.beltTopY = BELT_TOP_Y;
         window.__opener.flow.partCount = beltParts.filter(function(g){ return g.visible; }).length;
         window.__opener.flow.partTopY = Math.round((BELT_TOP_Y + 0.32) * 1000) / 1000;
