@@ -542,7 +542,8 @@
     function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
     /* ---------------- lights ---------------- */
-    scene.add(new THREE.HemisphereLight(0x55617a, 0x171208, 1.3));
+    var hemi = new THREE.HemisphereLight(0x55617a, 0x171208, 1.3);
+    scene.add(hemi);
     var key = new THREE.SpotLight(0xffd9a8, 320, 34, 0.85, 0.6, 1.6);
     key.position.set(2, 8.5, 3.5); key.castShadow = true;
     key.shadow.mapSize.set(640, 640);   /* Pass 6 perf: shadow pass is the priciest on Quest/software GL */ key.shadow.bias = -0.0004;
@@ -2827,6 +2828,250 @@
       boardTex.needsUpdate = true;
     }
 
+    /* ============================================================ narration reflector
+       One overhead industrial reflector follows the subject the
+       narration is naming. Its fixture rides a ceiling bridge, the
+       cone and pool are visible, and a real SpotLight does the
+       highlighting while the room lights dip slightly. Position,
+       aim, radius and intensity are a pure function of audio time:
+       transitions begin just before each mention and settle just
+       after it, so pause / seek / restart land on exactly the same
+       reflector state for the same t. No shadow map (the key light
+       already owns shadows) and a soft, low-opacity cone keep it
+       comfortable in the headset. */
+    var reflSubjects = {};
+    function reflSubject(key, label, target, fixture, pool, radius, kind, strength){
+      reflSubjects[key] = {
+        key: key, label: label, kind: kind || 'floor',
+        target: new THREE.Vector3(target[0], target[1], target[2]),
+        fixture: new THREE.Vector3(fixture[0], fixture[1], fixture[2]),
+        pool: new THREE.Vector3(pool[0], pool[1], pool[2]),
+        radius: radius, strength: strength === undefined ? 1 : strength
+      };
+    }
+    reflSubject('queue', 'queue crates', [-8.4, 0.55, 1.9], [-8.4, 5.08, 3.15], [-8.4, 0.04, 1.9], 1.85);
+    reflSubject('bottleneck', 'bottleneck station', [2.25, 1.55, -1.85], [2.25, 5.12, -0.45], [2.25, 0.04, -0.72], 1.65);
+    reflSubject('rack', 'full rack', [-10.15, 1.65, -3.4], [-10.15, 5.12, -1.95], [-10.15, 0.04, -3.15], 1.8);
+    reflSubject('downstream', 'waiting downstream station', [6.75, 1.35, -1.85], [6.75, 5.12, -0.45], [5.9, 0.04, -0.65], 1.9);
+    reflSubject('line', 'whole line', [0, 1.05, 0], [0, 5.18, 1.55], [0, 0.04, 0.75], 3.1, 'floor', 0.82);
+    reflSubject('board', 'diagram board', [-0.62, 2.55, -7.2], [-0.62, 5.12, -4.85], [-0.62, 2.55, -7.13], 1.75, 'board');
+    reflSubject('stations', 'machines', [0, 1.55, -1.85], [0, 5.15, -0.35], [0, 0.04, -0.75], 3.0, 'floor', 0.85);
+    reflSubject('boardTime', 'board: TIME', [-2.09, 2.66, -7.2], [-2.09, 5.05, -4.85], [-2.09, 2.66, -7.13], 1.05, 'board');
+    reflSubject('boardFlow', 'board: FLOW', [-0.58, 2.66, -7.2], [-0.58, 5.05, -4.85], [-0.58, 2.66, -7.13], 1.05, 'board');
+    reflSubject('boardStuck', 'board: STUCK', [0.94, 2.66, -7.2], [0.94, 5.05, -4.85], [0.94, 2.66, -7.13], 1.05, 'board');
+    reflSubject('stopwatch', 'stopwatch bench', [8.48, 1.32, 3.68], [8.48, 5.05, 4.78], [8.72, 0.99, 3.48], 1.25, 'bench');
+    reflSubject('boardWorking', 'board: WORKING', [-2.14, 2.63, -7.2], [-2.14, 5.05, -4.85], [-2.14, 2.63, -7.13], 1.08, 'board');
+    reflSubject('boardWaiting', 'board: WAITING', [-0.58, 2.63, -7.2], [-0.58, 5.05, -4.85], [-0.58, 2.63, -7.13], 1.08, 'board');
+    reflSubject('boardExtra', 'board: EXTRA STEPS', [0.99, 2.63, -7.2], [0.99, 5.05, -4.85], [0.99, 2.63, -7.13], 1.08, 'board');
+    reflSubject('spread', 'spread workstation', [-2.25, 1.35, -1.85], [-2.25, 5.1, -0.4], [-2.25, 0.04, -0.72], 1.7);
+    reflSubject('flow', 'parts flowing', [-1.4, 1.0, 0], [-1.4, 5.12, 1.45], [-1.4, 0.04, 0.72], 2.2);
+    reflSubject('pile', 'the pile', [1.05, 0.48, 1.05], [1.05, 5.08, 2.45], [1.05, 0.045, 1.05], 1.55);
+    reflSubject('boardCost', 'board: pace and cost', [-0.62, 2.45, -7.2], [-0.62, 5.12, -4.85], [-0.62, 2.45, -7.13], 1.9, 'board');
+    reflSubject('boardMeasure', 'board loop: Measure', [-1.83, 3.01, -7.2], [-1.83, 5.08, -4.85], [-1.83, 3.01, -7.13], 0.95, 'board');
+    reflSubject('boardFind', 'board loop: Find', [1.22, 3.01, -7.2], [1.22, 5.08, -4.85], [1.22, 3.01, -7.13], 0.95, 'board');
+    reflSubject('boardFix', 'board loop: Fix', [1.22, 2.08, -7.2], [1.22, 5.08, -4.85], [1.22, 2.08, -7.13], 0.95, 'board');
+    reflSubject('boardAgain', 'board loop: Measure again', [-1.83, 2.08, -7.2], [-1.83, 5.08, -4.85], [-1.83, 2.08, -7.13], 0.95, 'board');
+    reflSubject('neat', 'neat station', [-8.8, 1.12, 3.4], [-8.8, 5.05, 4.68], [-8.8, 0.99, 3.4], 1.45, 'bench');
+    reflSubject('end', 'end card', [-0.62, 2.55, -7.2], [-0.62, 5.12, -4.85], [-0.62, 2.55, -7.13], 2.25, 'board', 0.58);
+
+    /* Caption-level timeline: finer than BEATS where one caption
+       names two subjects (buried -> waiting, pile -> bottleneck,
+       six seconds -> parts never made) and split into thirds /
+       quarters where the board itself steps TIME/FLOW/STUCK,
+       WORKING/WAITING/EXTRA and Measure/Find/Fix/Measure again. */
+    var REFL_TIMELINE = [
+      [0.00, 'queue'], [3.40, 'bottleneck'], [6.84, 'rack'],
+      [9.35, 'downstream'], [11.00, 'line'], [14.60, 'board'],
+      [17.60, 'stations'], [21.173, 'boardTime'], [22.368, 'boardFlow'],
+      [23.564, 'boardStuck'], [24.76, 'stopwatch'], [29.36, 'boardWorking'],
+      [30.56, 'boardWaiting'], [31.76, 'boardExtra'], [32.96, 'spread'],
+      [37.04, 'flow'], [38.55, 'pile'], [40.55, 'downstream'],
+      [42.48, 'pile'], [44.35, 'bottleneck'], [46.20, 'line'],
+      [48.24, 'pile'], [51.28, 'boardCost'], [55.44, 'bottleneck'],
+      [58.35, 'boardCost'], [61.44, 'boardCost'], [63.707, 'boardMeasure'],
+      [65.840, 'boardFind'], [67.974, 'boardFix'], [70.107, 'boardAgain'],
+      [72.24, 'neat'], [77.44, 'board'], [79.95, 'stopwatch'],
+      [82.40, 'stopwatch'], [87.12, 'end']
+    ];
+    var reflPoolQuat = {
+      floor: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)),
+      bench: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)),
+      board: new THREE.Quaternion()
+    };
+    var reflPoolAspect = { floor: 1, bench: 0.78, board: 0.72 };
+    var reflState = {
+      from: 'queue', to: 'queue', subject: 'queue', label: 'queue crates',
+      kind: 'floor', transition: 0, strength: 1, radius: 1.85, aspect: 1,
+      target: new THREE.Vector3(), fixture: new THREE.Vector3(),
+      pool: new THREE.Vector3(), poolQuat: new THREE.Quaternion()
+    };
+    function reflectorStateAt(t){
+      var idx = 0;
+      for (var i = 0; i < REFL_TIMELINE.length; i++){
+        if (t >= REFL_TIMELINE[i][0]) idx = i;
+      }
+      var from = reflSubjects[REFL_TIMELINE[idx][1]];
+      var to = from, p = 1, dip = 0.28;
+      /* a transition window straddles its segment start (begins
+         0.75 s before the mention, settles 0.35 s after), so check
+         every window rather than only the next segment — otherwise
+         the light would snap the last third of its travel at the
+         exact moment the subject is named */
+      for (var j = 1; j < REFL_TIMELINE.length; j++){
+        var start = REFL_TIMELINE[j][0];
+        if (t >= start - 0.75 && t <= start + 0.35){
+          from = reflSubjects[REFL_TIMELINE[j - 1][1]];
+          to = reflSubjects[REFL_TIMELINE[j][1]];
+          p = clamp01((t - (start - 0.75)) / 1.1);
+          /* long throws (rack -> downstream, bench -> board) fade
+             deeper while travelling so the cone never streaks
+             across the room at full brightness */
+          dip = Math.min(0.8, 0.28 + from.target.distanceTo(to.target) * 0.035);
+          break;
+        }
+      }
+      var u = p * p * (3 - 2 * p);
+      reflState.from = from.key; reflState.to = to.key;
+      reflState.subject = p >= 0.5 ? to.key : from.key;
+      reflState.label = p >= 0.5 ? to.label : from.label;
+      reflState.kind = p >= 0.5 ? to.kind : from.kind;
+      reflState.transition = from === to ? 0 : p;
+      reflState.target.copy(from.target).lerp(to.target, u);
+      reflState.fixture.copy(from.fixture).lerp(to.fixture, u);
+      reflState.pool.copy(from.pool).lerp(to.pool, u);
+      reflState.poolQuat.copy(reflPoolQuat[from.kind]).slerp(reflPoolQuat[to.kind], u);
+      reflState.radius = from.radius + (to.radius - from.radius) * u;
+      reflState.aspect = reflPoolAspect[from.kind] +
+        (reflPoolAspect[to.kind] - reflPoolAspect[from.kind]) * u;
+      /* gentle dip while travelling, full strength once settled on
+         the named subject — a fade, never a snap or a flash */
+      reflState.strength = (from.strength + (to.strength - from.strength) * u) *
+        (from === to ? 1 : 1 - dip * Math.sin(Math.PI * p));
+      return reflState;
+    }
+
+    /* ceiling rails + travelling bridge the fixture rides on */
+    var reflBridge = new THREE.Group(); scene.add(reflBridge);
+    (function buildReflectorRig(){
+      [-4.85, 4.85].forEach(function(rz){
+        box(22.6, 0.09, 0.12, M.iron, 0, 6.03, rz);
+        for (var hx = -10; hx <= 10; hx += 5)
+          box(0.05, 0.34, 0.05, M.iron, hx, 6.24, rz);
+      });
+      box(0.1, 0.12, 9.9, M.steelD, 0, 5.92, 0, reflBridge);
+      box(0.34, 0.16, 0.3, M.iron, 0, 5.96, -4.85, reflBridge);
+      box(0.34, 0.16, 0.3, M.iron, 0, 5.96, 4.85, reflBridge);
+    })();
+    var reflCarriage = new THREE.Group(); scene.add(reflCarriage);
+    box(0.42, 0.18, 0.42, M.iron, 0, 0, 0, reflCarriage);
+    box(0.46, 0.05, 0.46, M.orange, 0, -0.11, 0, reflCarriage);
+    var reflRod = cyl(0.028, 0.028, 1, M.steelD, 0, 5.5, 0);
+    /* yoke stays upright; the housing inside it pivots to aim */
+    var reflBase = new THREE.Group(); scene.add(reflBase);
+    box(0.05, 0.52, 0.05, M.iron, -0.36, 0.12, 0, reflBase);
+    box(0.05, 0.52, 0.05, M.iron, 0.36, 0.12, 0, reflBase);
+    box(0.77, 0.05, 0.05, M.iron, 0, 0.39, 0, reflBase);
+    var reflAim = new THREE.Group(); scene.add(reflAim);
+    var reflHousing = cyl(0.31, 0.17, 0.38, M.steelD, 0, 0, 0, reflAim, 28);
+    reflHousing.rotation.x = Math.PI / 2;
+    var reflBack = cyl(0.17, 0.13, 0.12, M.iron, 0, 0, -0.24, reflAim, 20);
+    reflBack.rotation.x = Math.PI / 2;
+    var reflRim = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.028, 10, 36),
+      new THREE.MeshStandardMaterial({ color: 0x8a3d0c, roughness: 0.45, metalness: 0.35,
+        emissive: 0xFF6E14, emissiveIntensity: 0.55 }));
+    reflRim.position.z = 0.19; reflAim.add(reflRim);
+    var reflLensMat = new THREE.MeshStandardMaterial({ color: 0x2a1c0e, roughness: 0.35,
+      metalness: 0.1, emissive: 0xffc98a, emissiveIntensity: 2.2 });
+    var reflLens = new THREE.Mesh(new THREE.CircleGeometry(0.27, 32), reflLensMat);
+    reflLens.position.z = 0.185; reflAim.add(reflLens);
+    [-0.36, 0.36].forEach(function(kx){
+      var knob = cyl(0.045, 0.045, 0.07, M.iron, kx, 0, 0, reflAim, 12);
+      knob.rotation.z = Math.PI / 2;
+    });
+    var reflSpot = new THREE.SpotLight(0xffc98a, 0, 19, 0.35, 0.72, 1.45);
+    reflSpot.castShadow = false;
+    scene.add(reflSpot); scene.add(reflSpot.target);
+    /* visible cone: gradient alpha, strongest at the lens, feathered
+       out before it reaches the subject */
+    var reflConePair = cnv(64, 256), rcx = reflConePair[1];
+    var rcg = rcx.createLinearGradient(0, 0, 0, 256);
+    rcg.addColorStop(0, "rgba(255,255,255,0.85)");
+    rcg.addColorStop(0.55, "rgba(255,255,255,0.34)");
+    rcg.addColorStop(1, "rgba(255,255,255,0.05)");
+    rcx.fillStyle = rcg; rcx.fillRect(0, 0, 64, 256);
+    var reflConeGeo = new THREE.CylinderGeometry(0.13, 1, 1, 28, 1, true);
+    reflConeGeo.translate(0, -0.5, 0);   /* lens at origin, beam down -Y */
+    var reflConeMat = new THREE.MeshBasicMaterial({ map: ctex(reflConePair[0]),
+      color: 0xffbe78, transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
+      depthWrite: false, side: THREE.DoubleSide, fog: false });
+    var reflCone = new THREE.Mesh(reflConeGeo, reflConeMat);
+    reflCone.renderOrder = 3; reflCone.frustumCulled = false; scene.add(reflCone);
+    /* light pool where the beam lands (floor, bench top, or board) */
+    var reflPoolPair = cnv(256, 256), rpx = reflPoolPair[1];
+    var rpg = rpx.createRadialGradient(128, 128, 6, 128, 128, 128);
+    rpg.addColorStop(0, "rgba(255,255,255,0.9)");
+    rpg.addColorStop(0.55, "rgba(255,255,255,0.38)");
+    rpg.addColorStop(1, "rgba(255,255,255,0)");
+    rpx.fillStyle = rpg; rpx.fillRect(0, 0, 256, 256);
+    var reflPoolMat = new THREE.MeshBasicMaterial({ map: ctex(reflPoolPair[0]),
+      color: 0xffa64d, transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
+      depthWrite: false, fog: false });
+    var reflPool = new THREE.Mesh(new THREE.CircleGeometry(1, 40), reflPoolMat);
+    reflPool.renderOrder = 4; reflPool.frustumCulled = false; scene.add(reflPool);
+
+    var _reflDir = new THREE.Vector3(), _reflLens = new THREE.Vector3();
+    var _reflDown = new THREE.Vector3(0, -1, 0), _reflFwd = new THREE.Vector3(0, 0, 1);
+    function updateReflector(t){
+      var st = reflectorStateAt(t);
+      reflBridge.position.x = st.fixture.x;
+      reflCarriage.position.set(st.fixture.x, 5.92, st.fixture.z);
+      reflRod.position.set(st.fixture.x, (5.92 + st.fixture.y + 0.39) / 2, st.fixture.z);
+      reflRod.scale.y = Math.max(0.1, 5.92 - (st.fixture.y + 0.39));
+      reflBase.position.copy(st.fixture);
+      reflAim.position.copy(st.fixture);
+      _reflDir.copy(st.target).sub(st.fixture);
+      var dist = Math.max(0.5, _reflDir.length());
+      _reflDir.normalize();
+      reflAim.quaternion.setFromUnitVectors(_reflFwd, _reflDir);
+      _reflLens.copy(st.fixture).addScaledVector(_reflDir, 0.22);
+      reflSpot.position.copy(_reflLens);
+      reflSpot.target.position.copy(st.target);
+      reflSpot.angle = Math.max(0.16, Math.min(0.5, Math.atan(st.radius * 1.08 / dist)));
+      reflSpot.intensity = 112 * st.strength;
+      reflLensMat.emissiveIntensity = 0.35 + 1.9 * st.strength;
+      reflCone.position.copy(_reflLens);
+      reflCone.quaternion.setFromUnitVectors(_reflDown, _reflDir);
+      reflCone.scale.set(st.radius * 0.92, dist, st.radius * 0.92);
+      reflConeMat.opacity = 0.145 * st.strength;
+      reflPool.position.copy(st.pool);
+      reflPool.quaternion.copy(st.poolQuat);
+      reflPool.scale.set(st.radius, st.radius * st.aspect, 1);
+      reflPoolMat.opacity = (st.kind === 'board' ? 0.24 : 0.30) * st.strength;
+      /* everything else recedes a touch while the reflector works.
+         updateFlow has just reset key/fill/rim/exposure from t, so
+         scaling them here stays a pure function of t. */
+      hemi.intensity = 1.3 - 0.16 * st.strength;
+      key.intensity *= 1 - 0.10 * st.strength;
+      fill.intensity *= 1 - 0.16 * st.strength;
+      rim.intensity *= 1 - 0.12 * st.strength;
+      renderer.toneMappingExposure -= 0.025 * st.strength;
+      if (window.__opener){
+        window.__opener.reflector = {
+          subject: st.subject, label: st.label, from: st.from, to: st.to,
+          transition: Math.round(st.transition * 1000) / 1000,
+          strength: Math.round(st.strength * 1000) / 1000,
+          fixture: st.fixture.toArray().map(function(v){ return Math.round(v * 100) / 100; }),
+          target: st.target.toArray().map(function(v){ return Math.round(v * 100) / 100; }),
+          pool: st.pool.toArray().map(function(v){ return Math.round(v * 100) / 100; }),
+          radius: Math.round(st.radius * 100) / 100,
+          spotIntensity: Math.round(reflSpot.intensity * 10) / 10,
+          coneOpacity: Math.round(reflConeMat.opacity * 1000) / 1000,
+          poolOpacity: Math.round(reflPoolMat.opacity * 1000) / 1000
+        };
+      }
+      return st;
+    }
+
     /* ============================================================ interactables */
     var interactables = [];
     function regAction(mesh, action, extra){
@@ -3370,6 +3615,10 @@
           posterOuterEdgeAz: 20.2, posterCenterEl: 14.8, boardHalfAz: 10.6 } },
       board: boardLayout,
       consoleStatus: '', caption: '', humanTraces: humanTraces, watches: watchState,
+      reflector: { subject: 'queue', label: 'queue crates', from: 'queue', to: 'queue',
+        transition: 0, strength: 1, fixture: [-8.4, 5.08, 3.15],
+        target: [-8.4, 0.55, 1.9], pool: [-8.4, 0.04, 1.9], radius: 1.85,
+        spotIntensity: 112, coneOpacity: 0.145, poolOpacity: 0.3 },
       posters: memePosterState,
       background: { panels: filmPanelState },
       pile: { visible: 0, total: pileTotal, pokes: 0 },
@@ -4856,23 +5105,14 @@
       /* station 4 waits, starved, while the constraint holds */
       stationLampMat[3].emissive.setHex(jam > 0.55 ? 0xffa63d : 0x53ff7a);
       stationLampMat[3].emissiveIntensity = jam > 0.55 ? 0.55 : 1.4;
-      /* highlight frames — faint now; the warm light pool does the pointing */
-      HL.queue.opacity = bi === 0 ? 0.5 : 0;
-      HL.rack.opacity = bi === 1 ? 0.5 : 0;
-      HL.stopwatch.opacity = (bi === 4 || bi === 16) ? 0.5 : 0;
-      HL.spread.opacity = bi === 6 ? 0.5 : 0;
-      HL.pile.opacity = (bi === 7 || bi === 8 || bi === 9) ? 0.5 : 0;
-      HL.neat.opacity = bi === 14 ? 0.5 : 0;
-      /* one warm pool = the hero: queue -> rack -> stopwatch ->
-         spread bench -> pile -> bottleneck -> pile -> neat station */
-      var glowAt = bi === 0 ? [-8.4, 1.9] : bi === 1 ? [-10.15, -3.4] :
-        (bi === 4 || bi === 16) ? [8.8, 3.4] : bi === 6 ? [ST_X[1], -1.2] :
-        bi === 7 ? [1.05, 0.6] : bi === 8 ? [ST_X[2], -1.0] :
-        bi === 9 ? [1.05, 0.6] : (bi >= 10 && bi <= 12) ? [ST_X[2], -1.0] :
-        bi === 13 ? [1.05, 0.6] : bi === 14 ? [-8.8, 3.4] : null;
-      if (glowAt){ hlGlow.visible = true; hlGlow.position.x = glowAt[0]; hlGlow.position.z = glowAt[1];
-        hlGlow.material.opacity = 0.82 + 0.18 * Math.sin(elapsed * 2.2); }
-      else hlGlow.visible = false;
+      /* the narration reflector does the pointing now: fixture,
+         cone, pool and spotlight track the mentioned subject as a
+         pure function of t. The old jumping highlight frames and
+         floor glow stay off so there is one clear light cue. */
+      HL.queue.opacity = 0; HL.rack.opacity = 0; HL.stopwatch.opacity = 0;
+      HL.spread.opacity = 0; HL.pile.opacity = 0; HL.neat.opacity = 0;
+      hlGlow.visible = false;
+      updateReflector(t);
       /* belt parts, flow lamps, stack light and counters: updateFlow above */
       /* stopwatch needle: one revolution per minute of film time */
       if (swNeedle) swNeedle.rotation.z = -((t % 60) / 60) * Math.PI * 2;
