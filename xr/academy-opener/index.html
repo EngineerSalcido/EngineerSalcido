@@ -166,7 +166,10 @@
         <p><strong>Move:</strong> aim either controller ray at a glowing floor pad — Queue, Bottleneck, Stopwatch,
           Neat Station — and pull the trigger (squeeze or pinch works too), or aim at the big low console to
           play, pause, and skip. The ray turns green and the button lights up when you're on target, and the
-          line under the console names your controller, what you're hovering, and your last press. Hold the
+          line at the top of the console names your controller, what you're hovering, and your last press.
+          Your <strong>left wrist watch shows QUEUE / WIP</strong> and your <strong>right wrist watch shows
+          OUTPUT</strong> — glance at either controller for the number, its trend, and the line status.
+          Hold the
           trigger on <strong>DRAG TO MOVE</strong> to place the console; <strong>HIDE</strong> collapses it to a
           SHOW tab, RESET puts it back. The big <strong>EXIT VR</strong> button on the console (and on the
           SHOW tab) returns you to the flat, non-VR view without stopping the film. A/X also plays/pauses, B/Y goes Home, thumbstick left/right snap-turns
@@ -181,7 +184,8 @@
         <div id="startStatus" role="status">Audio loading…</div>
         <p class="note">On Quest: either button starts the audio first — Enter VR begins playback inside this tap,
           then opens the headset view, so the film is already running when you put the headset on. In VR, the
-          low console at your lower-left has the same Play / Pause / seek controls, with a status line under the clock.
+          console at your lower-left has the same Play / Pause / seek controls; captions sit lower-right so
+          the two screens never cover each other.
           If one audio source fails, the page automatically tries the next — hosted file, rebuilt stream, then
           decoded playback.</p>
       </div>
@@ -1287,9 +1291,15 @@
         dbox(g, 0.7, 0.04, 0.5, DM.mid, -0.15, 0.98, 0.78, 0, 0, 0.22);          /* queue chute */
         dbox(g, 0.7, 0.09, 0.03, DM.dark, -0.15, 1.0, 1.02, 0, 0, 0.22);
       } else { /* INSPECT: ring lamp, gauge, go/no-go fixture, printer, scanner, tray */
-        dcyl(g, 0.02, 0.6, DM.dark, -1.05, 1.28, -0.35, 0, 0.45);
+        /* Pass 7: the arm leaned AWAY from the ring (rotation sign), so
+           the lamp read as a stray floating white ring. Arm now meets
+           the ring, with a joint knuckle and bracket; emissive toned
+           down so it reads as a lamp, not a halo. */
+        dcyl(g, 0.02, 0.62, DM.dark, -1.0, 1.3, -0.28, 0, -0.42);
+        dsph(g, 0.04, DM.dark, -0.88, 1.56, -0.24);
+        dbox(g, 0.05, 0.16, 0.05, DM.dark, -0.84, 1.6, -0.22, 0, 0.3);
         var ringL = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.028, 10, 28),
-          new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 1.1, roughness: 0.4 }));
+          new THREE.MeshStandardMaterial({ color: 0x2a2c30, emissive: 0xfff2d8, emissiveIntensity: 0.5, roughness: 0.45 }));
         ringL.position.set(-0.82, 1.62, -0.2); ringL.rotation.x = 0.9; g.add(ringL);
         var lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), DM.guard);
         lens.position.copy(ringL.position); lens.rotation.x = 0.9 - Math.PI / 2; g.add(lens);
@@ -1392,12 +1402,18 @@
        through its middle, hiding "…STRAINT BRO…". The banner now
        hangs at z 1.66 — 0.17 m clear of the block — on two straps
        from the front crossbeam, so the full text always reads. */
-    var bnTag = labelPlane("BOTTLENECK", 1.5, { fs: 64, color: "#14161A", bg: "#FF6E14" });
-    bnTag.position.set(1.2, 2.10, 1.66); bnTag.visible = false; bnTag.renderOrder = 9; scene.add(bnTag);
-    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 1.5, { fs: 54, color: "#0e1a10", bg: "#53d769" });
-    flowTag.position.set(1.2, 2.10, 1.66); flowTag.visible = false; flowTag.renderOrder = 9; scene.add(flowTag);
-    box(0.025, 0.22, 0.025, M.iron, 0.62, 2.24, 1.62);
-    box(0.025, 0.22, 0.025, M.iron, 1.78, 2.24, 1.62);
+    /* Pass 7: the translucent banner let the gantry column/knee brace
+       show through its right edge while fading. Opaque now, a touch
+       narrower and left (right edge x 1.79, left edge still clear of
+       the board), so the full banner always reads complete. */
+    var bnTag = labelPlane("BOTTLENECK", 1.42, { fs: 64, color: "#14161A", bg: "#FF6E14" });
+    bnTag.position.set(1.08, 2.10, 1.66); bnTag.visible = false; bnTag.renderOrder = 9;
+    bnTag.material.transparent = false; bnTag.material.depthWrite = true; scene.add(bnTag);
+    var flowTag = labelPlane("CONSTRAINT BROKEN — FLOWING", 1.42, { fs: 54, color: "#0e1a10", bg: "#53d769" });
+    flowTag.position.set(1.08, 2.10, 1.66); flowTag.visible = false; flowTag.renderOrder = 9;
+    flowTag.material.transparent = false; flowTag.material.depthWrite = true; scene.add(flowTag);
+    box(0.025, 0.22, 0.025, M.iron, 0.52, 2.24, 1.62);
+    box(0.025, 0.22, 0.025, M.iron, 1.64, 2.24, 1.62);
     /* three-segment stack light on the bottleneck bench: red while it
        constrains the line, amber mid-fix, green once it runs at takt */
     var bnStack = {
@@ -1437,29 +1453,128 @@
       x.strokeStyle = "rgba(255,255,255,0.28)"; x.lineWidth = 4; x.strokeRect(3, 3, 754, 314);
       tex.needsUpdate = true;
     }
-    function drawFlowBoard(wip, out, status, arrow){
-      var key = wip + "|" + out + "|" + status + "|" + arrow;
+    /* ---------------- wrist watches ----------------
+       Arturo's headset feedback: the queue/output numbers belong on
+       the controllers, not only on distant hanging signs. Left wrist
+       = QUEUE / WIP, right wrist = OUTPUT, each a big smartwatch face
+       (number, trend, status, sparkline) driven by the same pure
+       function of film time as the hanging counters, so seek/pause
+       stay exact. Attachment (grip / hand / flat-preview fallback) is
+       resolved per frame by updateWatchAttachments() once the input
+       slots exist; until then both watches ride the camera as the
+       flat preview, lower-left and lower-right. */
+    var watchState = {
+      left:  { label: "QUEUE / WIP", value: 58, status: "CONSTRAINT", trend: "", attached: "flat-preview", visible: true },
+      right: { label: "OUTPUT", value: 0, status: "CONSTRAINT", trend: "", attached: "flat-preview", visible: true }
+    };
+    function makeWatch(side, label, accent){
+      var pair = cnv(512, 640);
+      var g = new THREE.Group();
+      var strapMat = new THREE.MeshStandardMaterial({ color: 0x17181c, roughness: 0.72, metalness: 0.18 });
+      [-1, 1].forEach(function(sgn){
+        var strap = new THREE.Mesh(new THREE.BoxGeometry(0.108, 0.17, 0.014), strapMat);
+        strap.position.set(0, sgn * 0.185, -0.026); strap.rotation.x = -sgn * 0.42; g.add(strap);
+        var stitch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.15, 0.004),
+          new THREE.MeshBasicMaterial({ color: accent, toneMapped: false, fog: false }));
+        stitch.position.set(-0.04, sgn * 0.185, -0.017); stitch.rotation.x = -sgn * 0.42; g.add(stitch);
+        var stitch2 = stitch.clone(); stitch2.position.x = 0.04; g.add(stitch2);
+      });
+      var caseM = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.188, 0.23, 0.03, 3, 0.028),
+        new THREE.MeshStandardMaterial({ color: 0x23252b, roughness: 0.38, metalness: 0.62 }));
+      caseM.position.z = -0.009; g.add(caseM);
+      var crown = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 14),
+        new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: 0.35, metalness: 0.85 }));
+      crown.rotation.z = Math.PI / 2; crown.position.set(0.102, 0.045, -0.006); g.add(crown);
+      var tex = ctex(pair[0]);
+      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      var face = new THREE.Mesh(new THREE.PlaneGeometry(0.168, 0.21),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false }));
+      face.position.z = 0.008; face.renderOrder = 12; face.frustumCulled = false; g.add(face);
+      g.visible = true;
+      camera.add(g);
+      return { side: side, label: label, accent: accent, group: g, ctx: pair[1], tex: tex, attached: "flat-preview" };
+    }
+    var watchL = makeWatch("left", "QUEUE / WIP", "#FF6E14");
+    var watchR = makeWatch("right", "OUTPUT", "#53d769");
+    watchL.group.position.set(-0.5, -0.24, -1.05); watchL.group.rotation.set(-0.12, 0.18, 0);
+    watchR.group.position.set(0.5, -0.24, -1.05); watchR.group.rotation.set(-0.12, -0.18, 0);
+    function watchValueAt(kind, t){ return kind === "wip" ? wipAt(t) : outputAt(t); }
+    function watchTrend(kind, t){
+      if (kind === "wip"){
+        var d = wipAt(Math.min(DUR, t + 3)) - wipAt(Math.max(0, t - 3));
+        return d > 2 ? "\u25B2 RISING" : d < -2 ? "\u25BC DRAINING" : "\u2192 STEADY";
+      }
+      var rate = Math.round((outputAt(Math.min(DUR, t + 5)) - outputAt(Math.max(0, t - 5))) / 10 * 60);
+      return "\u25B2 +" + rate + " / MIN";
+    }
+    function drawWatch(w, kind, value, status, t){
+      var x = w.ctx, accent = status === "FLOWING" ? "#53d769" : status === "FIXING" ? "#ffa63d" : w.accent;
+      x.clearRect(0, 0, 512, 640);
+      x.fillStyle = "#0c0e11"; roundRect(x, 4, 4, 504, 632, 56); x.fill();
+      x.strokeStyle = accent; x.lineWidth = 9; roundRect(x, 9, 9, 494, 622, 52); x.stroke();
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = "#9a958a"; x.font = "800 33px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(w.side === "left" ? "LEFT WRIST" : "RIGHT WRIST", 256, 54);
+      x.fillStyle = accent; x.font = "800 57px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(w.label, 256, 116);
+      x.fillStyle = "#F2EDE7"; x.font = "800 238px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(String(value), 256, 318);
+      var trend = watchTrend(kind, t);
+      x.fillStyle = accent; x.font = "800 52px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      x.fillText(trend, 256, 468);
+      x.font = "800 46px 'Avenir Next','Segoe UI',Arial,sans-serif";
+      var pillW = Math.min(440, x.measureText(status).width + 64);
+      x.fillStyle = "rgba(242,237,231,0.10)"; roundRect(x, 256 - pillW / 2, 500, pillW, 64, 32); x.fill();
+      x.fillStyle = "#F2EDE7"; x.fillText(status, 256, 534);
+      /* sparkline of the whole film, dot at current t — pure t, seek-safe */
+      var maxV = kind === "wip" ? 175 : 130, sx0 = 58, sx1 = 454, sy0 = 622, sy1 = 582;
+      x.strokeStyle = "rgba(242,237,231,0.22)"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(sx0, sy0); x.lineTo(sx1, sy0); x.stroke();
+      x.strokeStyle = accent; x.lineWidth = 6; x.beginPath();
+      for (var i = 0; i <= 28; i++){
+        var tt = DUR * i / 28;
+        var px = sx0 + (sx1 - sx0) * i / 28;
+        var py = sy0 - (sy0 - sy1) * Math.min(1, watchValueAt(kind, tt) / maxV);
+        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+      x.stroke();
+      var dotX = sx0 + (sx1 - sx0) * clamp01(t / DUR);
+      var dotY = sy0 - (sy0 - sy1) * Math.min(1, value / maxV);
+      x.fillStyle = "#F2EDE7"; x.beginPath(); x.arc(dotX, dotY, 10, 0, 7); x.fill();
+      w.tex.needsUpdate = true;
+      var st = watchState[w.side];
+      st.value = value; st.status = status; st.trend = trend; st.visible = w.group.visible;
+    }
+    function drawWatches(wip, out, status, t){
+      drawWatch(watchL, "wip", wip, status, t);
+      drawWatch(watchR, "output", out, status, t);
+    }
+    function drawFlowBoard(wip, out, status, arrow, t){
+      t = t || 0;
+      var key = wip + "|" + out + "|" + status + "|" + arrow + "|" + Math.round(t * 2);
       if (key === lastFlowKey) return;
       lastFlowKey = key;
       drawCounter(queueCtx, queueTex, "QUEUE / WIP", wip, arrow, status);
       drawCounter(outputCtx, outputTex, "OUTPUT", out, "\u2191", status);
+      drawWatches(wip, out, status, t);
     }
     var signGroups = null;
     (function buildFlowBoard(){
       function makeSign(tex, x){
-        /* raised/outboard so from spawn the sign bottom clears the
-           STATION labels (y 3.15) and the tag row (y 3.02) entirely */
-        var g = new THREE.Group(); g.position.set(x, 4.18, -0.55); g.rotation.x = 0.16; scene.add(g);
-        box(2.62, 1.15, 0.07, M.iron, 0, 0, 0, g);
-        var p = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.053),
+        /* Pass 7: top boards read tiny at spawn (x ±5.55, 2.5 m wide).
+           Bigger and inboard now — still clear of the poster row and
+           station labels in projection. */
+        var g = new THREE.Group(); g.position.set(x, 4.02, -0.55); g.rotation.x = 0.16; scene.add(g);
+        box(2.98, 1.32, 0.07, M.iron, 0, 0, 0, g);
+        var p = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 1.20),
           new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
         p.position.z = 0.045; p.renderOrder = 6; g.add(p); g.userData.mat = p.material;
-        cyl(0.018, 0.018, 1.35, M.iron, x - 0.95, 5.38, -0.62);
-        cyl(0.018, 0.018, 1.35, M.iron, x + 0.95, 5.38, -0.62);
+        cyl(0.018, 0.018, 1.1, M.iron, x - 1.1, 5.22, -0.62);
+        cyl(0.018, 0.018, 1.1, M.iron, x + 1.1, 5.22, -0.62);
         return g;
       }
-      signGroups = { queue: makeSign(queueTex, -5.55), output: makeSign(outputTex, 5.55), focusCur: 0.34 };
-      drawFlowBoard(58, 0, "CONSTRAINT", "\u2191");   /* = flowStateAt(0), repainted on first frame */
+      signGroups = { queue: makeSign(queueTex, -4.95), output: makeSign(outputTex, 4.95), focusCur: 0.34 };
+      drawFlowBoard(58, 0, "CONSTRAINT", "\u2191", 0);   /* = flowStateAt(0), repainted on first frame */
     })();
 
     /* ---------------- queue crates (before station 1) ---------------- */
@@ -1509,11 +1624,23 @@
         for (var bIdx = 0; bIdx < 3; bIdx++){
           var bin = box(0.68, 0.3, 0.45, lvl % 2 ? M.crateE : M.crate, -0.78 + bIdx * 0.78, 0.53 + lvl * 0.78, 0, g);
           bin.castShadow = true;
-          var fp = makePart(0.7); fp.position.set(-0.78 + bIdx * 0.78, 0.62 + lvl * 0.78, 0); g.add(fp);
+          /* Pass 7: parts sat INSIDE the bins, so the rack read empty.
+             Three castings now crest above each bin rim, bright machined
+             faces catching the light — a rack that is visibly FULL. */
+          for (var fpI = 0; fpI < 3; fpI++){
+            var fp = makePart(0.72);
+            fp.position.set(-0.98 + bIdx * 0.78 + fpI * 0.2, 0.68 + lvl * 0.78, (fpI % 2 ? 0.07 : -0.06));
+            fp.rotation.y = fpI * 1.1 + lvl * 0.7; g.add(fp);
+          }
+          var binTag = box(0.3, 0.09, 0.012, M.orange, -0.78 + bIdx * 0.78, 0.53 + lvl * 0.78, 0.232, g);
+          binTag.castShadow = false;
         }
       }
-      var lb = labelPlane("FULL RACK", 1.4, { fs: 56, color: "#F2EDE7", bg: "rgba(16,17,20,0.85)" });
-      lb.position.set(-10.15, 3.6, -3.4);   /* Pass 6: inboard so FULL RACK stays inside the spawn frame */ scene.add(lb); regFocus(lb, [1]);
+      var lb = labelPlane("FULL RACK", 1.95, { fs: 64, color: "#F2EDE7", bg: "rgba(16,17,20,0.94)" });
+      lb.position.set(-10.15, 3.62, -3.4); scene.add(lb);
+      /* Pass 7: was focus-dimmed to 26% outside beat 2 and read faint
+         at spawn; it now stays lit through the opening beats */
+      regFocus(lb, [0, 1, 7, 8]);
     })();
 
     /* ---------------- the pile before station 3 ----------------
@@ -2602,44 +2729,15 @@
         bText("Stopwatch Time Study", 600, 365, 104, INK);
         bRule(600, 465, 170);
       } else {
-        bText("IE SHOWDOWN", 600, 260, 116, INK);
-        bRule(600, 350, 150);
-        bText("ieshowdown.com", 600, 460, 84, ORG);
-        bText("See you on the floor.", 600, 570, 60, INK, "center", 800);
+        /* Pass 7: end-card lines lifted up-board — the last line sat
+           low enough for the conveyor/machines to clip it from spawn */
+        bText("IE SHOWDOWN", 600, 205, 116, INK);
+        bRule(600, 290, 150);
+        bText("ieshowdown.com", 600, 390, 88, ORG);
+        bText("See you on the floor.", 600, 492, 68, INK, "center", 800);
       }
       boardTex.needsUpdate = true;
     }
-
-    /* ============================================================ guide — AI core
-       Home (-1.35, 2.0, 3.2): the old right-side spot put the GUIDE
-       CORE label exactly over the STATION 4 plate from spawn. Here
-       it sits left-foreground, clear of STATION 1/2 plates, the
-       QUEUE sign, the board and the poster row. */
-    var orb = new THREE.Group(); orb.position.set(-1.35, 2.0, 3.2); orb.scale.setScalar(0.85); scene.add(orb);
-    var orbRings = [];
-    (function buildOrb(){
-      var core = new THREE.Mesh(new THREE.SphereGeometry(0.13, 28, 22),
-        new THREE.MeshStandardMaterial({ color: 0x1a1208, emissive: 0xFF6E14, emissiveIntensity: 2.4, roughness: 0.3 }));
-      orb.add(core);
-      var shell = new THREE.Mesh(new THREE.SphereGeometry(0.185, 28, 22),
-        new THREE.MeshPhysicalMaterial({ color: 0xbfd9ff, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22 }));
-      orb.add(shell);
-      for (var i = 0; i < 3; i++){
-        var ring = new THREE.Mesh(new THREE.TorusGeometry(0.27 + i * 0.055, 0.008, 8, 64),
-          new THREE.MeshBasicMaterial({ color: i === 1 ? 0x7fd4ff : 0xFF8C3A, transparent: true, opacity: 0.85 }));
-        ring.rotation.set(i * 1.05, i * 0.7, 0); orb.add(ring); orbRings.push(ring);
-        for (var n = 0; n < 3; n++){
-          var node = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8),
-            new THREE.MeshBasicMaterial({ color: 0xaee2ff }));
-          var a = n / 3 * Math.PI * 2;
-          node.position.set(Math.cos(a) * (0.27 + i * 0.055), 0, Math.sin(a) * (0.27 + i * 0.055));
-          ring.add(node);
-        }
-      }
-      var pl = new THREE.PointLight(0xFF8C3A, 5, 5, 1.8); orb.add(pl);
-      var lb = labelPlane("GUIDE CORE", 0.62, { fs: 52, color: "#aee2ff" });
-      lb.position.y = -0.48; orb.add(lb);
-    })();
 
     /* ============================================================ interactables */
     var interactables = [];
@@ -2691,13 +2789,18 @@
        to the current flat field of view, so it cannot be parked
        half off-screen. Drag / HIDE / RESET unchanged. */
     var CONSOLE_HOME = new THREE.Vector3(-0.74, 0.58, -1.98);
-    /* VR home is closer, higher and full scale: the flat lectern spot
-       (y 0.38, 1.8 m out, scale 0.82) put ~11 cm buttons 34 degrees
-       below eye level in the headset — easy to miss with a ray and
-       hard to even see. At (-0.36, 0.70, -1.55) scale 1.0 the panel
-       is a big target in the lower-left view, clear of the caption
-       band, and still leaves the conveyor and posters unobstructed. */
-    var CONSOLE_HOME_VR = new THREE.Vector3(-0.36, 0.70, -1.55);
+    /* VR home: raised and pushed left after Arturo's headset report
+       that the bottom screens were hard to see and one looked
+       incomplete — the old centred-low console sat under the caption
+       band, which covered its top rows, and a detached input-status
+       strip hung below the panel where it read as a clipped extra
+       screen. Now there are exactly two bottom screens, separated:
+       this console lower-left at (-0.72, 0.94, -1.52) scale 0.96
+       (whole panel, handle to EXIT row, inside the comfortable
+       field) and the caption band lower-right. The input-status
+       line lives INSIDE the panel as its top row — no detached
+       strip under the console or the SHOW tab. */
+    var CONSOLE_HOME_VR = new THREE.Vector3(-0.72, 0.94, -1.52);
     var viewportLayout = { portrait: false, aspect: 1, hfovRad: 1.3, fov: 74 };
     var consoleAtHome = true;
     var consoleG = new THREE.Group();
@@ -2796,13 +2899,20 @@
       consoleDrag.active = false; consoleDrag.controller = null; consoleDrag.flat = false;
       syncConsoleState();
     }
+    /* input-status line: top row INSIDE the console panel (it used to
+       be a separate strip floating below the panel — the incomplete-
+       looking bottom screen). Canvas/text are drawn by
+       drawInputStatus() below; syncInputState() feeds it. */
+    var inputStatusPair = cnv(1400, 104), inputStatusCtx = inputStatusPair[1];
+    var inputStatusTex = ctex(inputStatusPair[0]);
     (function buildConsole(){
       /* panel grew downward (0.68 -> 0.78 tall, centre y -0.03) to
          fit the EXIT VR row without shrinking any existing target */
       var back = box(1.34, 0.78, 0.04, new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6, metalness: 0.3 }), 0, -0.03, -0.02, consoleG);
       back.material.emissive = new THREE.Color(0xFF6E14); back.material.emissiveIntensity = 0.05;
-      var title = labelPlane("ACADEMY OPENER — CONSOLE", 0.8, { fs: 46, color: "#c9c2b4" });
-      title.position.set(0, 0.285, 0.01); consoleG.add(title);
+      var strip = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.092),
+        new THREE.MeshBasicMaterial({ map: inputStatusTex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+      strip.position.set(0, 0.285, 0.012); strip.renderOrder = 6; consoleG.add(strip);
     })();
     function makeButton(w, h, x, y, label, action, bgc, parent, hitW, hitH){
       var g = new THREE.Group(); g.position.set(x, y, 0.01); (parent || consoleG).add(g);
@@ -2895,23 +3005,28 @@
       regAction(seekMesh, "seek");
       /* tall invisible seek target; its uv.x is the seek fraction */
       addHitBox(consoleG, 1.24, 0.14, 0, -0.025, 0.04, "seek");
-      var timePair = cnv(512, 118), tx = timePair[1];
+      var timePair = cnv(640, 140), tx = timePair[1];
       window.__timeDraw = function(txt, st, state){
-        tx.clearRect(0, 0, 512, 118);
+        tx.clearRect(0, 0, 640, 140);
         tx.textAlign = "center"; tx.textBaseline = "middle";
-        tx.font = "700 34px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        var tfs = 40;
+        tx.font = "700 " + tfs + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        if (tx.measureText(txt).width > 624){
+          tfs = Math.max(26, Math.floor(tfs * 624 / tx.measureText(txt).width));
+          tx.font = "700 " + tfs + "px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        }
         tx.fillStyle = "#c9c2b4";
-        tx.fillText(txt, 256, 28);
-        tx.font = "700 29px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        tx.fillText(txt, 320, 34);
+        tx.font = "700 34px 'Avenir Next','Segoe UI',Arial,sans-serif";
         tx.fillStyle = state === 'playing' ? '#8fd98a' : (state === 'blocked' || state === 'error') ? '#ff9a8a' : '#ffb37a';
         var s = st || '';
-        while (s.length > 34 && tx.measureText(s).width > 500) s = s.slice(0, -2);
-        tx.fillText(s, 256, 84);
+        while (s.length > 34 && tx.measureText(s).width > 624) s = s.slice(0, -2);
+        tx.fillText(s, 320, 100);
         timeTex.needsUpdate = true;
         if (window.__opener) window.__opener.consoleStatus = s;
       };
       var timeTex = ctex(timePair[0]);
-      var tm = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.166),
+      var tm = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.201),
         new THREE.MeshBasicMaterial({ map: timeTex, transparent: true, depthWrite: false }));
       tm.position.set(0, -0.155, 0.012); consoleG.add(tm);
     })();
@@ -2932,26 +3047,10 @@
       seekCtx.beginPath(); seekCtx.arc(Math.round(512 * frac), 20, 13, 0, 7); seekCtx.fill();
       seekTex.needsUpdate = true;
     }
-    /* Input status line under the console (VR only — flat composition
-       is unchanged): which controllers the page can see, what the ray
-       is hovering, and the last press that landed. If controls ever
-       feel dead again, this line says whether the headset input is
-       reaching the page at all. A twin rides the SHOW tab. */
-    var inputStatusPair = cnv(1400, 104), inputStatusCtx = inputStatusPair[1];
-    var inputStatusTex = ctex(inputStatusPair[0]);
-    var inputStatusGroups = [];
-    function buildInputStatus(parent, y){
-      var g = new THREE.Group(); g.position.set(0, y, 0); g.visible = false; parent.add(g);
-      box(1.32, 0.135, 0.03, new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.6, metalness: 0.3,
-        emissive: 0xFF6E14, emissiveIntensity: 0.08 }), 0, 0, -0.012, g);
-      var m = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 0.095),
-        new THREE.MeshBasicMaterial({ map: inputStatusTex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
-      m.position.z = 0.006; m.renderOrder = 6; g.add(m);
-      inputStatusGroups.push(g);
-      return g;
-    }
-    buildInputStatus(consoleG, -0.56);
-    buildInputStatus(showTabG, -0.36);
+    /* Input status text for the console's top row: which controllers
+       the page can see, what the ray is hovering, and the last press
+       that landed. If controls ever feel dead again, this line says
+       whether headset input is reaching the page at all. */
     var inputStatusText = '';
     function drawInputStatus(txt){
       if (txt === inputStatusText) return;
@@ -2969,7 +3068,7 @@
       x.fillText(txt, 700, 54);
       inputStatusTex.needsUpdate = true;
     }
-    drawInputStatus('Controllers: waiting…');
+    drawInputStatus('Left watch: WIP · Right watch: OUTPUT');
 
     /* ---------------- teleport pads ---------------- */
     var VIEWS = {
@@ -3023,21 +3122,23 @@
     var flatCaptionEl = document.getElementById('flatCaption');
     var capPair = cnv(1024, 170), capCtx = capPair[1];
     var capTex = ctex(capPair[0]);
-    var capMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.146),
+    var capMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.17),
       new THREE.MeshBasicMaterial({ map: capTex, transparent: true, depthWrite: false }));
-    capMesh.position.set(0, -0.485, -1.15); capMesh.renderOrder = 20; capMesh.visible = false;
+    /* lower-RIGHT, opposite the console: centred, it covered the
+       console's top rows and made that screen look incomplete */
+    capMesh.position.set(0.34, -0.40, -1.15); capMesh.renderOrder = 20; capMesh.visible = false;
     camera.add(capMesh);
     var capCurrent = "__none__";
     function drawCaption(txt){
       capCtx.clearRect(0, 0, 1024, 170);
       if (txt){
         capCtx.fillStyle = "rgba(9,10,12,0.78)"; roundRect(capCtx, 6, 6, 1012, 158, 26); capCtx.fill();
-        capCtx.font = "700 47px 'Avenir Next','Segoe UI',Arial,sans-serif";
+        capCtx.font = "700 54px 'Avenir Next','Segoe UI',Arial,sans-serif";
         capCtx.textAlign = "center"; capCtx.textBaseline = "middle"; capCtx.fillStyle = "#F2EDE7";
         var words = txt.split(" "), lines = [], line = "";
         for (var i = 0; i < words.length; i++){
           var test = line ? line + " " + words[i] : words[i];
-          if (capCtx.measureText(test).width > 930 && line){ lines.push(line); line = words[i]; }
+          if (capCtx.measureText(test).width > 920 && line){ lines.push(line); line = words[i]; }
           else line = test;
         }
         lines.push(line);
@@ -3094,9 +3195,10 @@
         placeConsole(consoleAtHome ? consoleHome() : consoleG.position.clone(), true);
       }
       var capMaxW = 2 * Math.tan(viewportLayout.hfovRad / 2) * 1.15 * 0.92;
-      var capScale = Math.min(1, capMaxW / 0.88);
+      var capScale = Math.min(1, capMaxW / 0.72);
       capMesh.scale.set(capScale, capScale, 1);
-      capMesh.position.y = -0.44;
+      capMesh.position.set(0.34, -0.40, -1.15);
+      if (typeof updateWatchAttachments === 'function') updateWatchAttachments();
       if (window.__opener){
         window.__opener.layout = {
           portrait: portrait, aspect: Math.round(aspect * 1000) / 1000,
@@ -3164,11 +3266,11 @@
           gantryAz: 14.5, gantryEl: 8.8, dischargeAz: -13.3, dischargeEl: -2.3,
           posterOuterEdgeAz: 18.0, posterCenterEl: 14.6, boardHalfAz: 8.6 } },
       board: boardLayout,
-      consoleStatus: '', caption: '', humanTraces: humanTraces,
+      consoleStatus: '', caption: '', humanTraces: humanTraces, watches: watchState,
       posters: memePosterState,
       background: { panels: filmPanelState },
       pile: { visible: 0, total: pileTotal, pokes: 0 },
-      flow: { jam: 0, wip: 0, output: 0, upstream: 0, downstream: 0, status: '', bnTag: false, flowTag: false, guide: [-1.35, 2.0, 3.2], guideVisible: true, beltTopY: BELT_TOP_Y, partCount: BELT_N, partTopY: BELT_TOP_Y + 0.32, parts: [], signs: {}, tags: {} } };
+      flow: { jam: 0, wip: 0, output: 0, upstream: 0, downstream: 0, status: '', bnTag: false, flowTag: false, guide: null, guideVisible: false, beltTopY: BELT_TOP_Y, partCount: BELT_N, partTopY: BELT_TOP_Y + 0.32, parts: [], signs: {}, tags: {} } };
     syncConsoleState(); layoutViewport();
 
     /* ---------------- source candidates ---------------- */
@@ -3680,13 +3782,12 @@
       vrAlignPending = 4;
       /* full-scale console at the closer VR home (see CONSOLE_HOME_VR);
          a console the user already placed keeps its spot, re-clamped */
-      consoleG.scale.setScalar(1.0); showTabG.scale.setScalar(1.0);
+      consoleG.scale.setScalar(0.96); showTabG.scale.setScalar(0.96);
       placeConsole(consoleAtHome ? CONSOLE_HOME_VR.clone() : consoleG.position.clone(), true);
       lastCue = "__none__";
       if (window.__opener && window.__opener.vr) window.__opener.vr.presenting = true;
       setVRButtons(false);   /* console + DOM buttons now read EXIT VR */
       camera.position.set(0, 0, 0);
-      inputStatusGroups.forEach(function(g){ g.visible = true; });
       resetInputState();
       reticle.visible = connectedInputCount() === 0;
       document.getElementById('startCard').style.display = 'none';
@@ -3702,7 +3803,6 @@
       camera.position.set(0, 1.6, 0);
       lastCue = "__none__";
       endConsoleDrag(null);
-      inputStatusGroups.forEach(function(g){ g.visible = false; });
       resetInputState();
       layoutViewport();
       goView(curView || 'home');
@@ -3726,7 +3826,7 @@
        fallback if a select event is ever missed, A/X = play/pause,
        B/Y = home, thumbstick snap-turn and ±10s, gaze dwell ONLY
        when no controller/hand is connected, and an input status line
-       under the console naming connected controllers, hover target
+       inside the console naming connected controllers, hover target
        and last landed press. */
     var raycaster = new THREE.Raycaster();
     raycaster.far = 20;
@@ -3772,9 +3872,9 @@
       var connected = inputSlots.filter(function(s){ return s.connected; });
       var txt;
       if (!renderer.xr.isPresenting){
-        txt = 'Controllers: ' + (connected.length ? connected.map(slotName).join(' + ') : 'waiting…');
+        txt = 'Left watch: WIP · Right watch: OUTPUT';
       } else if (!connected.length){
-        txt = 'No controller seen — gaze at a button for 1s, or wake a controller';
+        txt = 'No controller — gaze at a button for 1s, or wake one';
       } else {
         txt = connected.map(slotName).join(' + ') +
           ' • Hover: ' + (hoverAction ? actionLabel(hoverAction) : '—') +
@@ -3902,6 +4002,7 @@
       slot.isHand = !!source.hand;
       slot.connected = true;
       syncInputState();
+      if (typeof updateWatchAttachments === 'function') updateWatchAttachments();
     }
     function markDisconnected(slot){
       slot.connected = false;
@@ -3910,6 +4011,7 @@
       if (slot.dot) slot.dot.visible = false;
       endConsoleDrag(slot.rayObj);
       syncInputState();
+      if (typeof updateWatchAttachments === 'function') updateWatchAttachments();
     }
 
     var rayTubeGeo = new THREE.CylinderGeometry(0.0038, 0.0038, 1, 10, 1, true);
@@ -3988,6 +4090,49 @@
        reports — slot order/handedness are never assumed */
     for (var slotIdx = 0; slotIdx < 4; slotIdx++) makeInputSlot(slotIdx);
     var controllers = inputSlots.map(function(s){ return s.rayObj; });
+
+    /* Wrist-watch attachment, resolved from live handedness every
+       frame (slot order is never assumed): left watch -> left grip
+       (or left hand), right watch -> right grip (or right hand),
+       controller preferred when both report. With no matching
+       controller/hand — flat preview, or gaze-only VR — the watch
+       rides the camera at the lower corner on its own side, so both
+       numbers are always readable and never swap sides. */
+    function updateWatchAttachments(){
+      if (typeof inputSlots === 'undefined' || !inputSlots) return;
+      [watchL, watchR].forEach(function(w){
+        var slot = null;
+        if (renderer.xr.isPresenting){
+          inputSlots.forEach(function(sl){
+            if (!sl.connected || sl.handedness !== w.side) return;
+            if (!slot || (slot.isHand && !sl.isHand)) slot = sl;
+          });
+        }
+        var parent, attached;
+        if (slot){
+          parent = slot.isHand ? slot.handObj : slot.gripObj;
+          attached = w.side + (slot.isHand ? '-hand' : '-controller');
+          if (slot.isHand){ w.group.position.set(0, 0.045, 0.07); }
+          else { w.group.position.set(0, 0.058, 0.105); }
+          w.group.rotation.set(-1.08, 0, 0);
+        } else {
+          parent = camera;
+          attached = renderer.xr.isPresenting ? 'vr-fallback' : 'flat-preview';
+          var dist = 1.05;
+          var halfW = Math.tan(viewportLayout.hfovRad / 2) * dist;
+          var ax = Math.min(0.56, Math.max(0.20, halfW * 0.74));
+          w.group.position.set((w.side === 'left' ? -ax : ax),
+            viewportLayout.portrait ? -0.30 : -0.24, -dist);
+          w.group.rotation.set(-0.12, w.side === 'left' ? 0.18 : -0.18, 0);
+        }
+        if (w.group.parent !== parent) parent.add(w.group);
+        w.group.visible = true;
+        w.attached = attached;
+        watchState[w.side].attached = attached;
+        watchState[w.side].visible = true;
+      });
+    }
+    updateWatchAttachments();
 
     function findSlotForSource(source, index){
       var i, slot;
@@ -4257,6 +4402,15 @@
     var queueCounts = [18, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 10, 10, 10, 10];
     var queueFlat = [];
     queueCrates.forEach(function(c){ c.parts.forEach(function(p){ queueFlat.push(p); }); });
+    function pwLin(t, pts){
+      if (t <= pts[0][0]) return pts[0][1];
+      for (var i = 1; i < pts.length; i++){
+        if (t <= pts[i][0])
+          return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) *
+            ((t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]));
+      }
+      return pts[pts.length - 1][1];
+    }
     function pw(t, pts){
       if (t <= pts[0][0]) return pts[0][1];
       for (var i = 1; i < pts.length; i++){
@@ -4270,8 +4424,8 @@
        path — play, pause, seek forward, seek back, restart, first
        frame — reads flowStateAt(t) and nothing else, so the same t
        always shows the same numbers and the same heap. The pile
-       drains hard through the fix: ~64 castings at 1:12, then zero
-       by ~1:14.7 — Pass 6 removed the residual flattened debris
+       drains through the fix in even steps (Pass 7 smooth drain),
+       zero by ~1:15.5 — Pass 6 removed the residual flattened debris
        (24 castings clipping the chute legs at 1:15) so FLOWING sits
        over a clean, empty floor area through the end card. */
     function flowStateAt(t){
@@ -4281,11 +4435,16 @@
         wip: wipAt(t), output: outputAt(t),
         status: t < 65.8 ? "CONSTRAINT" : jam > 0.35 ? "FIXING" : "FLOWING",
         arrow: t < 63.707 ? "\u2191" : t < 77.44 ? "\u2193" : "\u2192",
-        pileCount: Math.round(pw(t, [[0, 58], [37.04, 58], [42.48, 154], [48.24, 238],
-          [55.44, 330], [63.707, 360], [68.2, 170], [72.24, 64], [74.7, 0],
-          [95.253, 0]])),
-        pileHeight: pw(t, [[0, 0.55], [37.04, 0.55], [48.24, 0.85], [63.707, 1],
-          [68.2, 0.62], [72.24, 0.34], [74.7, 0.12], [95.253, 0.12]])
+        /* Pass 7: drain redistributed into small even steps so the
+           heap melts gradually 1:08 -> 1:15 instead of clearing in
+           two steep drops (360 -> 170 -> 64 -> 0). Still fully clear
+           by ~1:15.5, still a pure function of t. */
+        pileCount: Math.round(pwLin(t, [[0, 58], [37.04, 58], [42.48, 154], [48.24, 238],
+          [55.44, 330], [63.707, 360], [66, 302], [68.2, 238], [70, 168],
+          [72.24, 98], [74, 40], [75.5, 0], [95.253, 0]])),
+        pileHeight: pwLin(t, [[0, 0.55], [37.04, 0.55], [48.24, 0.85], [63.707, 1],
+          [66, 0.9], [68.2, 0.78], [70, 0.64], [72.24, 0.48], [74, 0.3],
+          [75.5, 0.12], [95.253, 0.12]])
       };
     }
     if (window.__opener) window.__opener.flowStateAt = flowStateAt;
@@ -4519,7 +4678,7 @@
       }
       updateSound(t, jam);
       var status = fs.status, wip = fs.wip, out = fs.output;
-      drawFlowBoard(wip, out, status, fs.arrow);
+      drawFlowBoard(wip, out, status, fs.arrow, t);
       if (window.__opener && window.__opener.flow){
         window.__opener.flow.t = Math.round(t * 1000) / 1000;
         window.__opener.flow.jam = Math.round(jam * 1000) / 1000;
@@ -4664,24 +4823,7 @@
         btnPlay3D.face.material.emissiveIntensity =
           ((tPaused() && !tEnded()) ? 0.6 + 0.4 * Math.sin(elapsed * 5) : 0.28) +
           (hoverAction === 'play' ? 0.45 : 0);
-        /* guide core idle motion — ambient only, never the camera.
-           During the bottleneck / constraint-broken beats it parks
-           up and to the right: its home spot sits exactly on the
-           spawn -> Station 4 sightline and hid the downstream line. */
-        var aside = smooth(35.5, 37, t) * (1 - smooth(82.4, 84, t));
-        orb.position.set(-1.35 + 5.0 * aside,
-          2.0 + 1.75 * aside + Math.sin(elapsed * 1.3) * 0.05,
-          3.2 + 1.0 * aside);
-        /* hard hide for the whole bottleneck/flow window (flat + VR):
-           parking alone still crossed Station 4 from some viewpoints */
-        orb.visible = !(t >= 37 && t <= 82.4);
-        if (window.__opener && window.__opener.flow){
-          window.__opener.flow.guide = [Math.round(orb.position.x * 100) / 100,
-            Math.round(orb.position.y * 100) / 100, Math.round(orb.position.z * 100) / 100];
-          window.__opener.flow.guideVisible = orb.visible;
-        }
         if (dustPoints){ dustPoints.rotation.y = elapsed * 0.004; dustPoints.position.y = Math.sin(elapsed * 0.11) * 0.08; }
-        orbRings[0].rotation.z += dt * 0.7; orbRings[1].rotation.x += dt * 0.5; orbRings[2].rotation.y += dt * 0.6;
         updatePile(elapsed);
         handleMat.emissiveIntensity =
           consoleDrag.active ? 0.95 : hoverAction === 'console-drag' ? 0.8 : 0.35;
@@ -4703,6 +4845,7 @@
           updateGaze(dt);
         }
         updateButtonVisuals();
+        updateWatchAttachments();
         renderer.render(scene, camera);
       } catch (err) {
         if (!window.__loopErr){ window.__loopErr = true; showErr('Render hiccup: ' + (err && err.message ? err.message : err)); }
