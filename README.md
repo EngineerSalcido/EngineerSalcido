@@ -11,12 +11,3 @@ I also built a math adventure game for my son, offline-first, with progress sync
 I build with Grok Bot agents and Grok Build.
 
 [X @EngineerSalcido](https://x.com/EngineerSalcido) · [LinkedIn](https://www.linkedin.com/in/arturo-salcido/)
-
-
-
-
-
-
-
-
-
