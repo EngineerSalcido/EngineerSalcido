@@ -1,0 +1,112 @@
+@font-face {
+  font-family: IEShowdown;
+  src: url("./fonts/Inter-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #101318;
+  --ink: #f4f1ea;
+  --mut: #d5dbe2;
+  --orange: #ff6e14;
+  --panel: rgba(16, 19, 24, 0.88);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: IEShowdown, Inter, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+#app, canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#top, #dock { pointer-events: none; }
+
+#top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+  padding: calc(12px + env(safe-area-inset-top)) 18px 0;
+}
+
+.brand {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.brand span { color: var(--orange); }
+
+#status {
+  margin: 0;
+  max-width: 52vw;
+  text-align: right;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+#dock {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+#dock button {
+  pointer-events: auto;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid #3c4450;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#btn-play, #btn-vr {
+  background: var(--orange);
+  color: #1a0e05;
+  border-color: var(--orange);
+  min-width: 148px;
+  font-size: 18px;
+}
+
+#dock button.on { border-color: var(--orange); }
+
+body.hud-off #top,
+body.hud-off #dock,
+body.in-vr #top,
+body.in-vr #dock { display: none; }
+
+@media (max-width: 720px) {
+  #status { display: none; }
+  #dock button { min-height: 48px; font-size: 15px; padding: 0 12px; }
+}
