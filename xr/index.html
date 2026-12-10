@@ -5390,14 +5390,14 @@
        pass over ~52 castings + machines is the priciest pass on
        Quest/software GL, and 30 Hz shadows are indistinguishable */
     /* ============================================================
-       UNIFIED IE SHOWDOWN VR SITE (build 2026.12.09-u7)
+       UNIFIED IE SHOWDOWN VR SITE (build 2026.12.09-u8)
        Lobby + Quiz + Academy + Podcast + Simulator + 360 Factory,
        in the same scene/renderer/session as the Academy opener.
        Opener objects live under openerRoot; lobby under lobbyRoot.
        Exactly one root is visible; podcast/save state persist.
        ============================================================ */
     var U = window.__U = {
-      version: '2026.12.09-u7', active: 'opener', zone: 'opener',
+      version: '2026.12.09-u8', active: 'opener', zone: 'opener',
       errors: [], startedAt: Date.now()
     };
     var UDATA = {"shops":[{"id":"casting","name":"Casting"},{"id":"stamping","name":"Stamping"},{"id":"ie","name":"IE Methods"},{"id":"ai","name":"AI for IE"},{"id":"biw","name":"Body in White"},{"id":"mw","name":"Machine Work"},{"id":"ga","name":"General Assembly"},{"id":"tocs","name":"Theory of Constraints: The Story"}],"lessons":[{"id":"v01","t":"Casting Shop 101: The Process Flow","shop":"casting","dur":56.5,"src":"videos/v01.mp4?v=20261121b","sum":"An automotive aluminum die casting shop turns ingot and returns into machined, inspected parts. Each part number has its own routing; routings drive every capacity and labor calculation.","formula":"Routing = ordered operations + cycle time per operation","quiz":{"q":"What drives every capacity and labor calculation in a casting shop?","o":["The routing of each part number","The paint color","The number of furnaces"],"a":0,"why":"Each part number has its own routing; routings drive capacity and labor math."}},{"id":"v02","t":"Die Casting Machines (DCMs)","shop":"casting","dur":64.3,"src":"videos/v02.mp4?v=20261121b","sum":"Hot chamber machines (zinc, small magnesium) keep the injection gooseneck in the melt; aluminum runs on cold chamber machines with a shot sleeve. The cycle runs close, dose, slow shot, fast shot, intensification, solidif","formula":"Clamp force \u2265 projected area \u00d7 cavity pressure \u00d7 safety factor","quiz":{"q":"Which machine type runs aluminum?","o":["Hot chamber","Cold chamber with a shot sleeve","Injection molding"],"a":1,"why":"Aluminum runs on cold chamber machines with a shot sleeve."}},{"id":"v03","t":"Furnaces: Melting, Holding & Metal Quality","shop":"casting","dur":59.3,"src":"videos/v03.mp4?v=20261121b","sum":"Central melters feed transfer ladles (degassing, drossing) that fill holding furnaces at each DCM. Hold temperature, hydrogen and dross drive quality and cost. Melt capacity must cover full shot weight, including runners","formula":"Melt needed (kg/h) = \u03a3 (shots/h \u00d7 shot weight) \u00f7 (1 \u2212 melt loss)","quiz":{"q":"Melt capacity must cover\u2026","o":["Only the good part weight","Full shot weight plus melt loss","Only the runners"],"a":1,"why":"Shot weight includes runners, overflows and biscuit, plus melt loss."}},{"id":"v04","t":"Dies: Cavities, Inserts, Thermal Control & Die Life","shop":"casting","dur":59.0,"src":"videos/v04.mp4?v=20261121b","sum":"A die has a fixed cover half and moving ejector half, cavities (parts per shot), replaceable H13-type inserts, slides/cores, runners, gates, overflows and vents. Stable die temperature (cooling lines, die spray) prevents","formula":"Parts per shot = number of cavities","quiz":{"q":"Which mainly limits die life?","o":["Heat checking, erosion and soldering","Paint wear","Operator height"],"a":0,"why":"Die life is limited mainly by heat checking, erosion and soldering."}},{"id":"v05","t":"Die Changes & SMED","shop":"casting","dur":61.9,"src":"videos/v05.mp4?v=20261121b","sum":"SMED (Shigeo Shingo) separates internal work (machine stopped) from external work (machine running), converts internal to external, and streamlines the rest. On shared DCMs, shorter changeovers free capacity and allow sm","formula":"Hours freed = changes/week \u00d7 minutes saved \u00f7 60","quiz":{"q":"In SMED, internal work is done\u2026","o":["While the machine is stopped","While the machine runs","Outside the plant"],"a":0,"why":"Internal = machine stopped; move as much as possible to external."}},{"id":"v06","t":"Trimming & Deburring","shop":"casting","dur":46.6,"src":"videos/v06.mp4?v=20261121b","sum":"Castings leave the die with biscuit, runners, gates, overflows and flash. A trim press with a part-specific trim die shears them off; robots, brushes or operators deburr. Trimmed metal returns to the furnace. The trim st","formula":"Trim cycle \u2264 DCM cycle (or the cell slows down)","quiz":{"q":"What happens to trimmed metal (runners, overflows)?","o":["It returns to the furnace","It is sold as parts","It is painted"],"a":0,"why":"Trimmed metal is remelted."}},{"id":"v07","t":"Downstream: Heat Treat, Impregnation, X-ray, Leak Test","shop":"casting","dur":65.1,"src":"videos/v07.mp4?v=20261121b","sum":"T5 = aging only; T6 = solution treat, quench, age. Conventional HPDC can blister in T6, so T6 is mainly for high-vacuum (HVDC) structural castings; ordinary vacuum-assist parts can still blister. Vacuum impregnation seal","formula":"Station capacity = available s \u00f7 test cycle s \u00d7 fixtures","quiz":{"q":"What does T6 involve?","o":["Aging only","Solution treat, quench and age","Painting"],"a":1,"why":"T5 = aging only; T6 = solution treat, quench, age."}},{"id":"v08","t":"Casting Defects, Scrap, Remelt & Yield","shop":"casting","dur":62.1,"src":"videos/v08.mp4?v=20261121b","sum":"Key defects: gas and shrink porosity, cold shuts, flash, soldering, cracks/hot tears. Casting yield = good casting weight \u00f7 shot weight. Returns are remelted but cost energy and melt loss. Pareto scrap by defect, cavity,","formula":"Yield = good casting kg \u00f7 shot kg;  Scrap % = rejects \u00f7 produced","quiz":{"q":"Casting yield equals\u2026","o":["Good casting weight \u00f7 shot weight","Scrap \u00f7 good parts","Shots per hour"],"a":0,"why":"Yield = good casting weight \u00f7 shot weight."}},{"id":"def1","t":"Gas vs Shrinkage Porosity: Read the Pore","shop":"casting","dur":57.8,"src":"videos/def1.mp4?v=20261121b","sum":"Porosity is two defects with two different fixes. Gas porosity: usually round, smooth-walled pores (sometimes slightly flattened by pressure), often near the surface, from trapped air, lubricant gases or hydrogen. Shrink","formula":"Round + smooth walls \u2192 likely gas;  jagged + branched \u2192 likely shrinkage","quiz":{"q":"Round, smooth-walled pores usually point to\u2026","o":["Gas porosity","Shrinkage porosity","Cold shut"],"a":0,"why":"Gas pores are typically round and smooth-walled."}},{"id":"def2","t":"Cold Shuts, Soldering, Blisters, Flash & Heat Checking","shop":"casting","dur":61.4,"src":"videos/def2.mp4?v=20261121b","sum":"Cold shut: two metal fronts that did not fuse; misrun: cavity not completely filled (both from lost fluidity/premature solidification, narrow sections or vent back-pressure). Soldering: casting alloy bonding to the die w","formula":"Same symptom, many causes: confirm the defect type before changing settings","quiz":{"q":"A cold shut is\u2026","o":["Two metal fronts that did not fuse","A crack in the die","Flash at the parting line"],"a":0,"why":"Cold shut: two metal fronts that did not fuse."}},{"id":"def3","t":"A Structured Troubleshooting Method","shop":"casting","dur":57.2,"src":"videos/def3.mp4?v=20261121b","sum":"Six steps: 1) Define the defect (photos, X-ray, location, when it started). 2) Pareto by defect, cavity, machine and shift. 3) Fishbone (Ishikawa) brainstorm of causes by category. 4) 5 Whys on the top suspects, backing ","formula":"Define \u2192 Pareto \u2192 Fishbone \u2192 5 Whys \u2192 DOE \u2192 Verify & standardize","quiz":{"q":"What does a Pareto chart help you do?","o":["Find the biggest defect categories","Measure hardness","Set clamp force"],"a":0,"why":"Pareto by defect, cavity, machine and shift."}},{"id":"def4","t":"Published Case Study: DOE vs Porosity in a 14 kg Housing","shop":"casting","dur":63.3,"src":"videos/def4.mp4?v=20261121b","sum":"Published case study: Hossin (2026), Link\u00f6ping University master's thesis at a major Swedish HPDC plant. Symptom: 14 kg AlSi9Cu3 truck flywheel housing, \u224848,000/year, scrap \u22487.2%; porosity \u224816% of scrap at end of line an","formula":"Lowest predicted porosity: high melt temp + low 1st-stage velocity + high 2nd-stage velocity + short 1st stage","quiz":{"q":"How many runs did the published DOE use?","o":["32 randomized runs","4 runs","1,000 runs"],"a":0,"why":"2-level full factorial, 4 factors, 2 replicates = 32 runs."}},{"id":"def5","t":"Published Case Study: Cold Shuts on a Cosmetic Zinc Part","shop":"casting","dur":61.3,"src":"videos/def5.mp4?v=20261121b","sum":"Published case study: Armillotta, Fasoli & Guarinoni (Politecnico di Milano with Bruschi SpA), Int J Adv Manuf Technol. Symptom: frequent cold shuts on an espresso-machine boiler casing (Zamak 5, 3 mm walls, hot-chamber,","formula":"Cold flow risk rises as metal temperature at end of fill falls \u2192 shorten fill time first","quiz":{"q":"What was the root cause of the cold shuts in the zinc case?","o":["Premature solidification","Too much vacuum","Wrong paint"],"a":0,"why":"Metal temperature at end of fill matched defect locations."}},{"id":"def6","t":"Published Case Study: PVD Coating vs Soldering & Die Spray","shop":"casting","dur":63.3,"src":"videos/def6.mp4?v=20261121b","sum":"Published case study (vendor co-authored): Bell et al., Die Casting Engineer, Sept 2019; lead author is Phygen's CEO, with co-authors from Mercury Castings and The Midson Group. Symptom/root cause (Part 1): soldering occ","formula":"Net benefit = savings (repair + lube + cycle + die life) \u2212 coating cost   [estimates]","quiz":{"q":"What did the PVD coating case report for die spray time?","o":["About \u221285%","About +85%","No change"],"a":0,"why":"Spray time fell about 85% (not eliminated). Vendor co-authored."}},{"id":"def7","t":"AI Search Over Your Own Shop Logs (RAG)","shop":"casting","dur":65.6,"src":"videos/def7.mp4?v=20261121b","sum":"Concept: retrieval-augmented generation (RAG, Lewis et al. 2020) pairs a language model with a searchable index of documents, so answers are grounded in retrieved passages that can be shown as sources. For a plant: index","formula":"Answer = model + retrieved passages from YOUR documents (always show the sources)","quiz":{"q":"In RAG, answers are grounded in\u2026","o":["Retrieved passages from your documents","Random guesses","The machine's PLC"],"a":0,"why":"Retrieval-augmented generation cites retrieved passages."}},{"id":"v09","t":"CNC Machining of Castings","shop":"casting","dur":56.0,"src":"videos/v09.mp4?v=20261121b","sum":"HMCs dominate high-volume casting machining (chip evacuation, rotary B-axis, pallet changers); VMCs suit simpler parts. Fixtures locate on casting datums; each operation needs a fixture and program. Tool-life management ","formula":"CNC cycle = cutting + tool changes + rapids + pallet swap","quiz":{"q":"Which machine type dominates high-volume casting machining?","o":["HMC (horizontal machining center)","Lathe only","Manual mill"],"a":0,"why":"HMCs: chip evacuation, B-axis, pallet changers."}},{"id":"v10","t":"Mikron Machines: Two Different Mikrons","shop":"casting","dur":62.6,"src":"videos/v10.mp4?v=20261121b","sum":"MIKRON MILL: high-speed/5-axis milling centers (MILL S, X, P) from the former GF Machining Solutions, now part of United Machining Solutions (2025) under a trademark licence from Mikron. Mikron Machining (Mikron Group, S","formula":"Transfer machine output/h = 3600 \u00f7 slowest station cycle (s) \u00d7 availability","quiz":{"q":"MIKRON MILL and Mikron Machining are\u2026","o":["Two different companies/brands","The same company","Both die casting machines"],"a":0,"why":"They are two different Mikrons."}},{"id":"v11","t":"CMM & Metrology Basics","shop":"casting","dur":55.9,"src":"videos/v11.mp4?v=20261121b","sum":"CMM types: bridge (most common, accurate), gantry (large parts), cantilever (open access), horizontal arm (large parts, lower accuracy), plus portable arms and 3D scanners. Touch-trigger probes take discrete points; scan","formula":"Inspection load (min) = parts sampled \u00d7 CMM minutes per part","quiz":{"q":"Which CMM type is most common and accurate?","o":["Bridge","Horizontal arm","Portable arm"],"a":0,"why":"Bridge CMMs are the most common and accurate."}},{"id":"v12","t":"SPC & Cp/Cpk","shop":"casting","dur":51.2,"src":"videos/v12.mp4?v=20261121b","sum":"SPC control charts detect special causes; control limits come from the process, not the drawing. Cp = (USL\u2212LSL)/6\u03c3 measures spread only; Cpk uses the nearer spec limit /3\u03c3. 1.33 is a common minimum; AIAG PPAP asks Ppk \u2265 ","formula":"Cp = (USL \u2212 LSL) / 6\u03c3;   Cpk = min(USL \u2212 \u03bc, \u03bc \u2212 LSL) / 3\u03c3","quiz":{"q":"Control limits come from\u2026","o":["The process","The drawing","The customer"],"a":0,"why":"Control limits come from the process, not the drawing."}},{"id":"v12b","t":"MSA (Gage R&R) & PPAP","shop":"casting","dur":33.5,"src":"videos/v12b.mp4?v=20261121b","sum":"Before trusting data, check the gage: Gage R&R splits measurement variation into repeatability and reproducibility (<10% acceptable, 10-30% case by case, >30% not acceptable). PPAP approves new or changed parts. PPAP has","formula":"%GRR = gage variation \u00f7 tolerance (or total variation)","quiz":{"q":"A Gage R&R under 10% is\u2026","o":["Acceptable","Not acceptable","Case by case"],"a":0,"why":"<10% acceptable, 10-30% case by case, >30% not acceptable."}},{"id":"v13","t":"Capacity Basics: Parts per Shift","shop":"casting","dur":51.1,"src":"videos/v13.mp4?v=20261121b","sum":"Good parts = planned time \u00f7 ideal cycle \u00d7 cavities \u00d7 OEE. Use the ideal cycle because OEE already includes downtime, slow cycles and scrap. Then scale by shifts and days and check every downstream step.","formula":"Good parts = (planned s \u00f7 ideal cycle s) \u00d7 cavities \u00d7 OEE","quiz":{"q":"Why use the ideal cycle in the capacity formula?","o":["OEE already includes downtime and slow cycles","It is faster to type","It ignores scrap"],"a":0,"why":"Using the actual cycle would double-count losses."}},{"id":"v14","t":"Shared Machines (1): The Hours-Required Method","shop":"casting","dur":42.4,"src":"videos/v14.mp4?v=20261121b","sum":"For shared machines, convert weekly demand per part number into machine hours (demand \u00f7 cavities \u00d7 cycle \u00f7 3600), add changeover hours, and compare with effective available hours (planned hours \u00d7 OEE). All numbers in the","formula":"Load % = \u03a3 (demand \u00f7 cav \u00d7 cycle \u00f7 3600 + changeover h) \u00f7 effective h","quiz":{"q":"Machine hours per part = demand \u00f7 cavities \u00d7 cycle \u00f7 \u2026","o":["3600","60","100"],"a":0,"why":"Cycle in seconds \u00f7 3600 gives hours."}},{"id":"v14b","t":"Shared Machines (2): Finding & Fixing the Bottleneck","shop":"casting","dur":45.7,"src":"videos/v14b.mp4?v=20261121b","sum":"Load % per machine = (run hours of assigned parts + changeover hours) \u00f7 effective hours. In the example, DCM-2 running A + C is at 101% (bottleneck); moving C to DCM-3 (if die, tonnage and connections fit) balances the s","formula":"Load % = \u03a3 (demand \u00f7 cav \u00d7 cycle \u00f7 3600 + changeover h) \u00f7 effective h","quiz":{"q":"A machine loaded above 100% is\u2026","o":["A bottleneck","Idle","Perfect"],"a":0,"why":"In the example DCM-2 at 101% was the bottleneck."}},{"id":"v15","t":"Utilization vs Efficiency vs OEE","shop":"casting","dur":51.4,"src":"videos/v15.mp4?v=20261121b","sum":"Utilization = run time \u00f7 scheduled (or calendar) time: how busy. Efficiency = actual output \u00f7 standard output (same as earned hours \u00f7 actual hours): speed vs standard. OEE = Availability \u00d7 Performance \u00d7 Quality: good par","formula":"Utilization = run \u00f7 scheduled;  Efficiency = actual output \u00f7 standard output (same as earned hours \u00f7 actual hours);  OEE = A \u00d7 P \u00d7 Q","quiz":{"q":"Which metric compares good parts with ideal output in planned time?","o":["OEE","Utilization","Headcount"],"a":0,"why":"OEE = Availability \u00d7 Performance \u00d7 Quality."}},{"id":"v16","t":"OEE Deep Dive & the Six Big Losses","shop":"casting","dur":66.4,"src":"videos/v16.mp4?v=20261121b","sum":"OEE = Availability \u00d7 Performance \u00d7 Quality. A = run \u00f7 planned time; P = ideal cycle \u00d7 total count \u00f7 run time; Q = good \u00f7 total. Nakajima's six big losses: breakdowns, setups (availability); minor stops, reduced speed (pe","formula":"OEE = A \u00d7 P \u00d7 Q = (good count \u00d7 ideal cycle) \u00f7 planned time","quiz":{"q":"Breakdowns and setups are losses of\u2026","o":["Availability","Quality","Performance"],"a":0,"why":"Nakajima's six big losses: breakdowns and setups hit availability."}},{"id":"toc1","t":"Theory of Constraints: The Five Focusing Steps","shop":"casting","dur":53.5,"src":"videos/toc1.mp4?v=20261121b","sum":"Goldratt's Theory of Constraints (introduced in his 1984 novel The Goal): every system has at least one constraint, and output only rises if more flows through it. In Goldratt's words: \"An hour lost at a bottleneck is an","formula":"System output = output of the constraint","quiz":{"q":"Which is the first focusing step?","o":["Identify the constraint","Elevate","Buy machines"],"a":0,"why":"Identify, Exploit, Subordinate, Elevate, Repeat."}},{"id":"toc2","t":"Finding the Real Bottleneck","shop":"casting","dur":63.8,"src":"videos/toc2.mp4?v=20261121b","sum":"Ways to find the bottleneck: load % (required \u00f7 available hours, the planning view); queues/WIP that often pile up in front of it (only works if there is room to queue); utilization (easy, but research shows it can point","formula":"Starved / empty buffer \u2192 look upstream;  blocked / full buffer \u2192 look downstream","quiz":{"q":"Starved machines and nearly empty buffers point\u2026","o":["Upstream to the bottleneck","Downstream","Nowhere"],"a":0,"why":"The bottleneck walk: starvation points upstream."}},{"id":"toc3","t":"Worked Example: DCM \u2192 Trim \u2192 CNC \u2192 CMM","shop":"casting","dur":64.9,"src":"videos/toc3.mp4?v=20261121b","sum":"Worked example (all numbers are examples). Demand 9,000 good parts/week. 2% scrap after CNC and 5% casting scrap mean 9,184 parts must be machined and 9,667 castings made (\u2248 4,834 shots with 2 cavities). With 90 effectiv","formula":"Starts at a step = good demand \u00f7 yield of all later steps;  Load % = required h \u00f7 available h","quiz":{"q":"In the worked example, which step was the constraint?","o":["The CNC cell","The DCMs","Trim"],"a":0,"why":"CNC at 99% load was the constraint."}},{"id":"toc4","t":"Exploit & Subordinate: Drum-Buffer-Rope","shop":"casting","dur":52.4,"src":"videos/toc4.mp4?v=20261121b","sum":"Exploit the constraint (the CNC cell in the example): stagger breaks so it never idles, put a quality check in front so it only processes good castings, move maintenance and tool presetting outside its run time, cut its ","formula":"Buffer (parts) \u2248 constraint rate \u00d7 buffer time;  Little's law: WIP = throughput \u00d7 lead time","quiz":{"q":"In drum-buffer-rope, the drum is\u2026","o":["The constraint's schedule","The furnace","The scrap bin"],"a":0,"why":"The drum is the constraint's schedule."}},{"id":"toc5","t":"Throughput Accounting: What a Constraint Hour Is Worth","shop":"casting","dur":69.2,"src":"videos/toc5.mp4?v=20261121b","sum":"Throughput accounting (Goldratt): Throughput T = sales \u2212 totally variable cost (in die casting, mostly metal); Investment I = money tied up in inventory, machines and buildings; Operating expense OE = the rest (payroll, ","formula":"T = sales \u2212 TVC;  NP = T \u2212 OE;  ROI = NP \u00f7 I;  rank by T \u00f7 constraint minutes","quiz":{"q":"Throughput T equals\u2026","o":["Sales \u2212 totally variable cost","Sales \u2212 payroll","Profit \u00d7 2"],"a":0,"why":"T = sales \u2212 totally variable cost."}},{"id":"toc6","t":"Capacity vs Demand: Elevate, Add & the Moving Bottleneck","shop":"casting","dur":65.8,"src":"videos/toc6.mp4?v=20261121b","sum":"Plan capacity against demand month by month: required hours per resource group (demand \u00f7 yield \u00d7 cycle \u00f7 cavities + changeovers) vs available hours. Don't plan resources near 100%: Kingman's formula (an approximation for","formula":"Queue time \u221d u \u00f7 (1 \u2212 u)  (Kingman);  Load % = required h \u00f7 available h","quiz":{"q":"Per Kingman's approximation, queue time factor u \u00f7 (1 \u2212 u) at 90% is\u2026","o":["9","4","1"],"a":0,"why":"4 at 80%, 9 at 90%, 19 at 95%."}},{"id":"v17","t":"Labor Planning: Takt, Headcount & Relief","shop":"casting","dur":60.1,"src":"videos/v17.mp4?v=20261121b","sum":"Takt = available time \u00f7 demand. Operators = manual work content \u00f7 takt. Headcount = operators \u00d7 (1 + relief) \u00f7 (1 \u2212 absenteeism), rounded up. Use man-machine charts to see how many automated cells one operator can tend, ","formula":"Takt = available time \u00f7 demand;  Headcount = \u2308work \u00f7 takt \u00d7 (1 + relief) \u00f7 (1 \u2212 absent)\u2309","quiz":{"q":"Takt time equals\u2026","o":["Available time \u00f7 demand","Demand \u00f7 cycle","Headcount \u00d7 hours"],"a":0,"why":"Takt = available time \u00f7 demand."}},{"id":"v18","t":"Lean in a Casting Shop","shop":"casting","dur":60.4,"src":"videos/v18.mp4?v=20261121b","sum":"Value stream mapping (walk the flow, data boxes, inventory triangles, lead time vs value-added time), 5S (Sort, Set in order, Shine, Standardize, Sustain), standard work (takt, sequence, standard WIP), and kaizen through","formula":"Lead time \u226b value-added time  (VSM timeline)","quiz":{"q":"What are the 5S?","o":["Sort, Set in order, Shine, Standardize, Sustain","Speed, Safety, Scrap, Shift, Stock","None"],"a":0,"why":"5S: Sort, Set in order, Shine, Standardize, Sustain."}},{"id":"v19","t":"TPM & Maintenance for DCMs and CNCs","shop":"casting","dur":62.3,"src":"videos/v19.mp4?v=20261121b","sum":"TPM's eight pillars (on a 5S base) include autonomous and planned maintenance. DCM checks: hydraulics, shot end (plunger tip, sleeve), die thermal units, spray, tie bars. CNC checks: spindle, coolant, lube, chip conveyor","formula":"MTBF = run time \u00f7 failures;  MTTR = repair time \u00f7 failures;  A \u2248 MTBF \u00f7 (MTBF + MTTR)","quiz":{"q":"Which pair are TPM maintenance pillars?","o":["Autonomous and planned maintenance","Painting and plating","Sales and marketing"],"a":0,"why":"TPM includes autonomous and planned maintenance."}},{"id":"v20","t":"KPIs & the Manager View","shop":"casting","dur":58.9,"src":"videos/v20.mp4?v=20261121b","sum":"Managers run the shop through KPIs: safety, scrap % and customer ppm, OEE (especially the bottleneck), uptime/MTBF/MTTR, labor productivity, cost per good part, on-time delivery. Capex (e.g., a new DCM) only after provin","formula":"Cost per good part = total cost \u00f7 good parts","quiz":{"q":"When should capex like a new DCM be considered?","o":["After proving the bottleneck and exhausting cheaper options","First","Never"],"a":0,"why":"Prove the bottleneck and try cheaper options first."}},{"id":"v21","t":"Role Guide: IE Technician vs Engineer vs Manager","shop":"casting","dur":53.1,"src":"videos/v21.mp4?v=20261121b","sum":"IE technicians collect data and run time studies, maintain standards and routings, and support kaizen. IE engineers build capacity and labor models, design layouts, launch parts and lead improvement projects. IE managers","formula":"Same shop, three horizons: shift \u2192 quarter \u2192 years","quiz":{"q":"Who typically owns capacity strategy and capex?","o":["IE manager","IE technician","Operator"],"a":0,"why":"IE managers own capacity strategy, budgets and capex."}},{"id":"v22","t":"How Industrial Engineers Use AI in Casting & Machining","shop":"casting","dur":62.9,"src":"videos/v22.mp4?v=20261121b","sum":"AI use cases: predictive maintenance from machine data, vision/X-ray defect detection, shot-data scrap prediction and process optimization, digital twins, shared-machine scheduling, OEE/downtime analytics, and gen-AI for","formula":"Start: 1 KPI \u2192 clean data \u2192 simple baseline \u2192 pilot \u2192 standardize","quiz":{"q":"A good way to start with AI is\u2026","o":["One painful KPI and a pilot with humans in the loop","Automate everything at once","Skip data cleaning"],"a":0,"why":"Start small, clean data, simple baseline, pilot."}},{"id":"st01","t":"Stamping Shop 101: From Coil to Body Panel","shop":"stamping","dur":50.8,"src":"videos/st01.mp4?v=20261121b","sum":"A stamping shop turns steel or aluminum coil into body panels and structural parts. Coils are straightened or leveled (to remove coil set and crossbow), cut into blanks (blanking press or laser blanking), then formed in ","formula":"Coil \u2192 straighten/level \u2192 blank \u2192 draw \u2192 trim / flange / pierce \u2192 rack \u2192 body shop","quiz":{"q":"What usually happens right after the coil is straightened or leveled?","o":["Painting","Cutting it into blanks","Welding into the body"],"a":1,"why":"Flat coil is cut into blanks (blanking press or laser) before forming."}},{"id":"st02","t":"Press Types: Mechanical, Hydraulic & Servo","shop":"stamping","dur":49.4,"src":"videos/st02.mp4?v=20261121b","sum":"Mechanical presses use an electric motor and a flywheel that stores kinetic energy, released through cranks, knuckle joints or links; they are fast but full tonnage is only near bottom dead center. Hydraulic presses driv","formula":"Mechanical: speed + flywheel energy;  Hydraulic: force through stroke;  Servo: programmable motion","quiz":{"q":"Where does a mechanical press store the energy it uses each stroke?","o":["In a flywheel","In a battery","In the die"],"a":0,"why":"An electric motor spins a large flywheel that stores kinetic energy."}},{"id":"st03","t":"Tandem, Transfer & Progressive Lines","shop":"stamping","dur":50.8,"src":"videos/st03.mp4?v=20261121b","sum":"Tandem lines are a row of separate presses with handling (robots or dedicated automation) between them; their smaller individual dies are easier to work on and they are flexible, but they sacrifice some output (AIDA's vi","formula":"Line output \u2248 min(press SPM, safe transfer speed) \u00d7 parts per stroke","quiz":{"q":"In a progressive die, how does the part move between stations?","o":["By crossbar","Attached to the coil strip","By hand"],"a":1,"why":"The strip carries the part through stations until it is cut off at the end."}},{"id":"st04","t":"Blanking, Cut Edges & Laser Blanking","shop":"stamping","dur":45.6,"src":"videos/st04.mp4?v=20261121b","sum":"A mechanically sheared edge has four zones: rollover, burnish, fracture and burr. Cutting work-hardens the edge (the affected zone can reach about half the sheet thickness), which is why AHSS edges can split at lower str","formula":"Burr check (mild/HSLA practice): burr height < ~10% of sheet thickness","quiz":{"q":"Which is NOT one of the four zones of a sheared edge?","o":["Burnish","Burr","Weld nugget","Rollover"],"a":2,"why":"A sheared edge has rollover, burnish, fracture and burr zones."}},{"id":"st05","t":"Tonnage, Energy & Strokes per Minute","shop":"stamping","dur":55.5,"src":"videos/st05.mp4?v=20261121b","sum":"A press needs enough force (tonnage), energy and power. On a mechanical press, available tonnage drops away from bottom dead center: AHSS Insights shows a 600-ton press with only about 250 tons available about 3 in above","formula":"Cutting force \u2248 cut length \u00d7 thickness \u00d7 shear strength (rule of thumb; verify for AHSS)","quiz":{"q":"In the AHSS Insights example, how much of a 600-ton press's rating was available about 3 inches above bottom dead center?","o":["About 600 tons","About 250 tons","About 50 tons"],"a":1,"why":"De-rated tonnage: only about 250 tons were available at that point."}},{"id":"st06","t":"Dies: Draw, Trim, Flange & Pierce","shop":"stamping","dur":39.6,"src":"videos/st06.mp4?v=20261121b","sum":"A line of dies makes one panel: the draw die forms the shape while the binder (blankholder) controls metal flow, often with draw beads; trim dies cut off excess; flange dies bend edges; pierce dies punch holes; cams allo","formula":"Large radius \u2192 more flow (wrinkle risk);  small radius \u2192 less flow (split risk)","quiz":{"q":"What does the binder (blankholder) control in a draw die?","o":["Paint thickness","Metal flow into the die","Press speed"],"a":1,"why":"The binder holds the blank and controls how metal flows in."}},{"id":"st07","t":"Quick Die Change: From Hours to Minutes","shop":"stamping","dur":46.1,"src":"videos/st07.mp4?v=20261121b","sum":"Quick Die Change (QDC) began at Toyota: Taiichi Ohno saw Danly presses with rapid die change in 1955 and Toyota bought several for its Motomachi plant; Shigeo Shingo later popularized the method as SMED. 'Single minute' ","formula":"Changeover = internal time (press stopped) \u2192 move work to external","quiz":{"q":"In SMED, what is 'external' setup?","o":["Work done while the press is running","Work done outside the plant","Work done by a supplier"],"a":0,"why":"External setup can be done without stopping the line."}},{"id":"st08","t":"Press Automation: Destackers, Crossbars & Robots","shop":"stamping","dur":38.6,"src":"videos/st08.mp4?v=20261121b","sum":"Automation feeds and moves parts: destackers lift single blanks from the stack (magnetic pickups can be used for steel, aluminum requires suction cups, per Schuler in Gardner Web); blank feeding devices can sense and cor","formula":"Feed \u2192 destack \u2192 (wash/oil) \u2192 press \u2192 transfer \u2192 end-of-line racking","quiz":{"q":"For aluminum blanks, the destacker needs\u2026","o":["Magnetic pickups","Suction cups","No pickup"],"a":1,"why":"Aluminum isn't magnetic, so destackers use suction cups."}},{"id":"st09","t":"Sheet Steels: Mild, HSLA & AHSS","shop":"stamping","dur":41.6,"src":"videos/st09.mp4?v=20261121b","sum":"Automotive sheet ranges from mild and HSLA steels to Advanced High-Strength Steels (AHSS) such as dual-phase (DP) and TRIP, and press-hardening steels. Higher strength lets designers save weight but makes stamping harder","formula":"Higher strength \u2192 more load, more springback, more die wear, smaller process window","quiz":{"q":"Compared with mild steel, AHSS usually means\u2026","o":["Less springback","More springback and higher loads","No change in tooling"],"a":1,"why":"Higher strength raises forming loads and springback."}},{"id":"st10","t":"Aluminum Sheet: 5xxx vs 6xxx","shop":"stamping","dur":45.8,"src":"videos/st10.mp4?v=20261121b","sum":"Per the European Aluminium Automotive Manual: two families dominate automotive sheet. AA5xxx (Al-Mg) alloys are highly formable, usually supplied fully annealed (O temper), used for inner and structural parts; stress-str","formula":"Outer panels \u2192 6xxx (T4, paint-bake hardening);  inner/structural \u2192 5xxx (O temper)","quiz":{"q":"Which aluminum family is standard for outer body panels?","o":["5xxx","6xxx","1xxx"],"a":1,"why":"6xxx (Al-Mg-Si) is the standard for outer body applications."}},{"id":"st11","t":"Hot Stamping (Press Hardening)","shop":"stamping","dur":44.1,"src":"videos/st11.mp4?v=20261121b","sum":"Press-hardening steels like 22MnB5 (PHS1500) reach a typical tensile strength of about 1,500 MPa after quenching. In the direct process, cut blanks are heated (roller-hearth or multi-chamber furnace) above 900 \u00b0C to aust","formula":"Heat > 900 \u00b0C \u2192 transfer 6-10 s \u2192 form before ~420 \u00b0C \u2192 quench in die (> 27 \u00b0C/s)","quiz":{"q":"In direct hot stamping, where is the part quenched?","o":["In a water tank later","In the forming die","In the paint shop"],"a":1,"why":"Blanks are formed hot and quenched in the same die."}},{"id":"st12","t":"Formability: FLC, Strain & Circle Grids","shop":"stamping","dur":42.6,"src":"videos/st12.mp4?v=20261121b","sum":"A Forming Limit Curve (FLC) maps the major/minor strain combinations at which through-thickness necking starts; the strains below it are the useful deformation and safety margins are calculated from it. Circle Grid Strai","formula":"Safety margin = distance of measured strain below the FLC;  LDR = max blank \u00d8 \u00f7 punch \u00d8","quiz":{"q":"In circle grid analysis, what do the circles turn into after forming?","o":["Squares","Ellipses","Lines"],"a":1,"why":"Circles become ellipses whose axes give major and minor strains."}},{"id":"st13","t":"Stamping Defects: A Field Guide","shop":"stamping","dur":43.6,"src":"videos/st13.mp4?v=20261121b","sum":"Common stamping defects: splits/necks (strain beyond the forming limit, small radii, too much restraint); wrinkles (too little restraint, large radii, low binder force); excessive thinning; galling and scoring (adhesive ","formula":"Too much restraint \u2192 splits;  too little \u2192 wrinkles","quiz":{"q":"Too little restraint on the binder tends to cause\u2026","o":["Wrinkles","Splits","Burrs"],"a":0,"why":"Low restraint or large radii let metal flow too freely, causing wrinkles."}},{"id":"st14","t":"Springback: Why It Happens & How to Fix It","shop":"stamping","dur":41.5,"src":"videos/st14.mp4?v=20261121b","sum":"Springback is the elastic recovery when the part leaves the die; its magnitude is proportional to elastic modulus, yield strength and work hardening, plus part design. Three modes in channels and underbody parts: angular","formula":"Springback \u221d yield strength & work hardening \u00f7 modulus (and part design)","quiz":{"q":"Which is one of the three springback modes?","o":["Sidewall curl","Galling","Burr"],"a":0,"why":"The three modes are angular change, sidewall curl and twist."}},{"id":"st15","t":"Troubleshooting a Stamping Problem, Step by Step","shop":"stamping","dur":38.7,"src":"videos/st15.mp4?v=20261121b","sum":"A structured approach: define the defect (location, frequency, which die and operation); contain it; compare the current panel and process with the reference panel (a draw shell documenting input settings and outputs suc","formula":"Define \u2192 contain \u2192 compare to reference \u2192 check inputs \u2192 root cause \u2192 fix \u2192 standardize","quiz":{"q":"What is a reference panel?","o":["A good draw shell that documents settings and outputs","A painted show car","A blank coil"],"a":0,"why":"A reference panel records inputs and outputs (strains, draw-in lines) when the process was good."}},{"id":"st16","t":"Case: When D2 Tooling Broke on AHSS","shop":"stamping","dur":46.1,"src":"videos/st16.mp4?v=20261121b","sum":"Published case (AHSS Insights blog, contributed by a tool-steel producer): a curl tool for a control arm made from D2 broke prematurely when forming AHSS. Tougher alternatives A2 and DC53 at 58-60 HRC showed similar fail","formula":"Failure mode first: wear \u2192 harder / coated;  breakage \u2192 tougher (e.g. PM steel)","quiz":{"q":"In the case, what finally fixed the broken D2 curl tool?","o":["A powder-metallurgy (PM) tool steel","More lubricant","A slower press"],"a":0,"why":"Switching to a tougher PM tool steel gave about 10x tool life."}},{"id":"st17","t":"Case: Faster Die Spotting at SAIC-GM-Wuling","shop":"stamping","dur":45.8,"src":"videos/st17.mp4?v=20261121b","sum":"Die spotting makes sure the die gap matches the formed sheet, which is not uniformly thick. Blue paste/colour shows contact: per toolmaker CT Franci, a minimum spotted area (usually 80%) is needed before tool buy-off, an","formula":"Spotting rate \u2191, hours \u2193: 40% / 224 h \u2192 58% / 140 h (published case)","quiz":{"q":"Why do dies need spotting?","o":["The formed sheet isn't uniformly thick","To paint the die","To cool the die"],"a":0,"why":"The die gap must match a sheet whose thickness changes during forming."}},{"id":"st18","t":"Simulation, Die Tryout & Buy-off","shop":"stamping","dur":36.7,"src":"videos/st18.mp4?v=20261121b","sum":"Forming simulation (computerized die tryout) predicts blank movement, strains, thinning, wrinkles, buckles and necking severity before tools are built; what-if scenarios in software are faster than grinding and welding r","formula":"Virtual tryout \u2192 build \u2192 physical tryout (spot, measure, correct) \u2192 buy-off at production settings","quiz":{"q":"Where is the cheapest place to find a split?","o":["In simulation software","On the production press","At the body shop"],"a":0,"why":"The video: the cheapest place to find a split is in software."}},{"id":"st19","t":"Die Maintenance & Lubrication","shop":"stamping","dur":42.5,"src":"videos/st19.mp4?v=20261121b","sum":"Die wear comes from friction between sheet and tool; it depends on die material, sheet strength, contact pressure, surface finish, sliding speed, temperature and lubrication. Galling (adhesive wear) transfers sheet mater","formula":"Shot/hit counter \u2192 planned die PM;  burr or galling found \u2192 sharpen, polish, re-coat","quiz":{"q":"Why do several automakers specify only PVD die coatings?","o":["CVD/TD are applied around 1,000 \u00b0C and can soften or distort the die","PVD is always cheapest","PVD needs no tool steel"],"a":0,"why":"High-temperature CVD/TD can soften the die and cause distortion."}},{"id":"st20","t":"Stamping Quality: Fixtures, CMM, Scanning & PPAP","shop":"stamping","dur":38.5,"src":"videos/st20.mp4?v=20261121b","sum":"Stamped parts are checked on part-specific checking fixtures, on CMMs (mechanical or laser probes measuring XYZ points), and increasingly by optical/blue-light 3D scanning against CAD (vendors cite hole position, trim li","formula":"Dimensions (fixture / CMM / scan) + surface (stoning) + approval (PPAP)","quiz":{"q":"How many elements does a full PPAP have?","o":["5","18","100"],"a":1,"why":"PPAP lists 18 elements."}},{"id":"st21","t":"Engineered Scrap & Material Yield","shop":"stamping","dur":48.9,"src":"videos/st21.mp4?v=20261121b","sum":"In stamping, material is often the largest cost, and some scrap is engineered: the binder area, addendum and trim offal needed to form the part. Material yield (utilization) = part weight \u00f7 blank (or coil) weight. Levers","formula":"Material yield = part weight \u00f7 blank weight;  scrap kg = blank kg \u2212 part kg","quiz":{"q":"Material yield is\u2026","o":["Part weight \u00f7 blank weight","Blank weight \u00f7 part weight","Scrap \u00f7 labor hours"],"a":0,"why":"Yield compares the finished part weight to the blank it came from."}},{"id":"st22","t":"OEE for Press Lines","shop":"stamping","dur":47.6,"src":"videos/st22.mp4?v=20261121b","sum":"OEE = Availability \u00d7 Performance \u00d7 Quality. For a press line: availability loses come from breakdowns and die changes; performance compares actual strokes to ideal strokes (ideal SPM per die, including parts per stroke);","formula":"OEE = Availability \u00d7 Performance \u00d7 Quality","quiz":{"q":"OEE multiplies availability, performance and\u2026","o":["Quality","Cost","Safety"],"a":0,"why":"OEE = Availability \u00d7 Performance \u00d7 Quality."}},{"id":"st23","t":"Press Capacity with Shared Dies","shop":"stamping","dur":46.3,"src":"videos/st23.mp4?v=20261121b","sum":"Most press lines run many dies. Capacity check: for each part, hours = demand \u00f7 parts per stroke \u00f7 SPM \u00f7 60, plus die-change hours (changes \u00d7 changeover time); sum per line and compare with effective available hours (pla","formula":"Line load % = \u03a3(run h + change h) \u00f7 effective available h","quiz":{"q":"If a press line's load is above 100%, which is a valid response?","o":["Move a die to another compatible line","Ignore it","Increase the blank size"],"a":0,"why":"Rebalancing, overtime, or faster changeovers resolve overload."}},{"id":"st24","t":"Batch Size, Changeovers & Inventory (EOQ)","shop":"stamping","dur":42.7,"src":"videos/st24.mp4?v=20261121b","sum":"Press shops run parts in batches because of die changes. Bigger batches mean fewer changes but more inventory (cash, floor space, racks, damage risk); smaller batches mean more changes. The classic economic order quantit","formula":"Q* = \u221a(2 D K \u00f7 h)","quiz":{"q":"If changeover cost (K) falls, the economic batch size\u2026","o":["Gets smaller","Gets bigger","Stays the same"],"a":0,"why":"Q* = \u221a(2DK/h): lower K means smaller Q*."}},{"id":"st25","t":"Labor: Crews, Parts per Labor Hour & HPV","shop":"stamping","dur":47.2,"src":"videos/st25.mp4?v=20261121b","sum":"Labor productivity in stamping: parts per labor hour = good parts \u00f7 paid labor hours (operators, die setters, quality, material handling, maintenance as you define it). The Harbour Report measured hours per vehicle (HPV)","formula":"Parts per labor hour = good parts \u00f7 labor hours;  HPV = total hours \u00f7 vehicles","quiz":{"q":"HPV stands for\u2026","o":["Hours per vehicle","High-pressure valve","Hits per volume"],"a":0,"why":"Harbour's HPV = total labor hours \u00f7 vehicles produced."}},{"id":"st26","t":"Cost per Part & Cost per Stroke","shop":"stamping","dur":44.2,"src":"videos/st26.mp4?v=20261121b","sum":"A simple cost model (illustrative): cost per part = material (blank kg \u00d7 price \u2212 offal credit) + press line cost per hour \u00f7 good parts per hour + die cost per part (die maintenance and amortization \u00f7 volume) + packaging/","formula":"Cost/part = material \u2212 offal credit + line $/h \u00f7 good parts/h + die $/part","quiz":{"q":"Dividing the press line's hourly cost by strokes per hour gives\u2026","o":["Cost per stroke","Material yield","OEE"],"a":0,"why":"Line $/h \u00f7 strokes/h = cost per stroke."}},{"id":"st27","t":"Takt, Leveling & Kanban for Stamped Parts","shop":"stamping","dur":44.5,"src":"videos/st27.mp4?v=20261121b","sum":"Takt time = available time \u00f7 customer demand; the body shop pulls panels at takt, while press lines run much faster in batches, so a buffer (store or 'supermarket') decouples them. Kanban signals replenishment as parts a","formula":"Takt = available time \u00f7 demand;  press runs in batches \u2192 supermarket \u2192 body shop pulls at takt","quiz":{"q":"Takt time equals\u2026","o":["Available time \u00f7 customer demand","Cycle time \u00d7 OEE","Strokes per minute \u00f7 60"],"a":0,"why":"Takt is based on customer demand."}},{"id":"st28","t":"World Class Manufacturing: Cost Deployment, AM & PM","shop":"stamping","dur":49.4,"src":"videos/st28.mp4?v=20261121b","sum":"WCM, developed with Prof. Hajime Yamashina and deployed at Fiat Group from 2005 (later Chrysler), has ten technical pillars: Safety, Cost Deployment, Focused Improvement, Autonomous Maintenance & Workplace Organization, ","formula":"Cost Deployment: losses \u2192 costs \u2192 rank \u2192 attack the biggest \u20ac/$ first","quiz":{"q":"What does WCM's Cost Deployment pillar do?","o":["Assigns costs to losses to set priorities","Sets paint colors","Buys new presses"],"a":0,"why":"It puts a cost on each loss so improvement is prioritized economically."}},{"id":"st29","t":"TPM for Presses","shop":"stamping","dur":38.8,"src":"videos/st29.mp4?v=20261121b","sum":"Total Productive Maintenance (developed by Seiichi Nakajima; first PM award to Nippondenso in 1971) spreads responsibility for equipment: its pillars include autonomous maintenance (operators use their senses to spot cau","formula":"Operator checks daily + planned maintenance + fix root causes = fewer breakdowns","quiz":{"q":"In TPM, what is autonomous maintenance?","o":["Operators doing basic checks and care of their equipment","Robots doing all maintenance","Outsourcing maintenance"],"a":0,"why":"Operators use their senses to spot losses and keep basic condition."}},{"id":"st30","t":"Press Safety Basics (OSHA 1910.217)","shop":"stamping","dur":44.9,"src":"videos/st30.mp4?v=20261121b","sum":"In the US, 29 CFR 1910.217 (mechanical power presses) makes the employer responsible for providing and ensuring use of point-of-operation guards or properly applied devices on every operation (OSHA clarifies this applies","formula":"Every operation: a guard or a properly applied device. Hands never in the die.","quiz":{"q":"Under 1910.217, who must provide and ensure use of point-of-operation guards?","o":["The employer","The steel supplier","The customer"],"a":0,"why":"The standard puts that responsibility on the employer."}},{"id":"st31","t":"KPIs for Stamping Managers","shop":"stamping","dur":41.0,"src":"videos/st31.mp4?v=20261121b","sum":"A compact stamping scorecard: safety (incidents, near misses, guard audits); quality (scrap %, internal and customer rejects, surface audits); delivery (schedule attainment, supermarket stock vs min/max); productivity (O","formula":"Safety \u2192 Quality \u2192 Delivery \u2192 Productivity \u2192 Cost (in that order)","quiz":{"q":"Which KPI measures how fast dies are changed?","o":["Average die change time","Material yield","Takt time"],"a":0,"why":"Die change time is a key stamping KPI (also in the Harbour index)."}},{"id":"st32","t":"Role Guide: Your Path Through Stamping","shop":"stamping","dur":35.4,"src":"videos/st32.mp4?v=20261121b","sum":"Suggested paths. Technicians: Stamping 101, press types, lines, blanking, dies, automation, defects field guide, die maintenance, quality, TPM, safety. Engineers: add tonnage and energy, materials (steel, aluminum, hot s","formula":"Tech \u2192 Engineer \u2192 Manager: same shop, wider view","quiz":{"q":"How can you filter videos for your role in this app?","o":["Use the level chips","Change the video speed","You can't"],"a":0,"why":"Level chips (Tech, Engineer, Manager) filter the feed."}},{"id":"im01","t":"Stopwatch Time Study: Elements, Sample Size & Rating","shop":"ie","dur":49.3,"src":"videos/im01.mp4?v=20261121b","sum":"A stopwatch time study sets a standard for one defined method. The analyst splits the job into elements, times enough cycles, rates the operator's pace, and adds allowances. Sample size: n = (z\u00b7s \u00f7 (k\u00b7x\u0304))\u00b2, where z is t","formula":"n = (z\u00b7s \u00f7 (k\u00b7x\u0304))\u00b2;  Normal = observed \u00d7 rating \u00f7 100","quiz":{"q":"Normal time equals\u2026","o":["Observed time times the rating","Observed time divided by allowances","Takt \u00d7 demand"],"a":0,"why":"Normal time is observed time times the performance rating."}},{"id":"im02","t":"Time Study Worked Example: Allowances & Standard Time","shop":"ie","dur":54.5,"src":"videos/im02.mp4?v=20261121b","sum":"Standard time = normal time \u00d7 (1 + A), where A is the allowance for personal needs, fatigue and delay (PF&D), typically 10\u201320%; the ILO cites 5% personal plus 4% basic fatigue as a base. Example numbers: E1 load 12.0 s a","formula":"Standard = Normal \u00d7 (1 + A)","quiz":{"q":"Normal time 40 s with a 15% allowance gives a standard of\u2026","o":["Forty-six seconds","Forty seconds","Fifty-five seconds"],"a":0,"why":"40 s \u00d7 1.15 = 46 s."}},{"id":"im03","t":"Predetermined Time Systems: MTM, MOST & MODAPTS","shop":"ie","dur":50.6,"src":"videos/im03.mp4?v=20261121b","sum":"Predetermined time systems (PTS) set a standard time without a stopwatch: break the task into basic motions, give each a time from the system, and add them up. MTM (Maynard, Stegemerten & Schwab, 1948) and MOST (BasicMOS","formula":"Standard = \u03a3 motion times (TMU \u00d7 0.036 s, or MOD \u00d7 0.129 s) \u00d7 (1 + A)","quiz":{"q":"1 TMU equals\u2026","o":["0.036 seconds","0.129 seconds","1 second"],"a":0,"why":"1 TMU = 0.00001 h = 0.036 s."}},{"id":"im04","t":"Line Balancing: Takt, Precedence & Minimum Stations","shop":"ie","dur":47.8,"src":"videos/im04.mp4?v=20261121b","sum":"Takt = available time \u00f7 demand. A precedence diagram shows which tasks must come first; a task can be assigned only after all its predecessors. Minimum stations = sum of task times \u00f7 takt, always rounded up. No station m","formula":"Takt = available time \u00f7 demand;  N min = \u2308\u03a3 task times \u00f7 takt\u2309","quiz":{"q":"Task times total 2.8 min and takt is 1.2 min. Minimum stations?","o":["Three stations","Two stations","Four stations"],"a":0,"why":"2.8 \u00f7 1.2 = 2.33, always round up: 3."}},{"id":"im05","t":"Line Balancing Worked Example: Efficiency & Balance Delay","shop":"ie","dur":51.5,"src":"videos/im05.mp4?v=20261121b","sum":"Largest Candidate Rule (Groover): list tasks by time, longest first, and assign the longest task whose predecessors are done and that still fits within takt. Other heuristics: Kilbridge & Wester, and ranked positional we","formula":"Efficiency = \u03a3t \u00f7 (n \u00d7 takt);  Balance delay = 1 \u2212 efficiency","quiz":{"q":"Balance delay equals\u2026","o":["One minus efficiency","Takt minus cycle time","Stations \u00d7 takt"],"a":0,"why":"Balance delay is one minus efficiency."}},{"id":"im06","t":"TPM Deeper: Six Big Losses, MTBF & Autonomous Maintenance","shop":"ie","dur":57.6,"src":"videos/im06.mp4?v=20261121b","sum":"Nakajima (1988) grouped equipment losses into six big losses: availability (breakdowns; setup and adjustment), performance (idling and minor stops; reduced speed) and quality (defects and rework; startup yield). OEE = A ","formula":"OEE = good \u00d7 ideal CT \u00f7 planned time;  A_inh = MTBF \u00f7 (MTBF + MTTR)","quiz":{"q":"Minor stops and reduced speed are which kind of loss?","o":["Performance","Availability","Quality"],"a":0,"why":"Minor stops and reduced speed are performance losses."}},{"id":"im07","t":"WCM Cost Deployment: The 7 Steps","shop":"ie","dur":56.9,"src":"videos/im07.mp4?v=20261121b","sum":"Manufacturing Cost Deployment (Yamashina & Kubo, 2002) is a seven-step method for choosing improvement projects by attacking the root (causal) losses: (1) quantify total conversion cost and set targets; (2) identify and ","formula":"Priority = expected yearly saving \u00f7 project cost","quiz":{"q":"In Cost Deployment, what is done right after identifying losses?","o":["Separate causal from resultant losses","Buy new equipment","Skip to implementation"],"a":0,"why":"Step 3 separates causal losses from resultant losses."}},{"id":"im08","t":"Simulation Basics: Discrete-Event Models & Queues","shop":"ie","dur":51.0,"src":"videos/im08.mp4?v=20261121b","sum":"Discrete-event simulation (DES) moves an event-driven clock from event to event, tracking entities, resources and queues. Run several replications with different random seeds and report confidence intervals; discard the ","formula":"Kingman (M/M/1, exact):  Wq = (u \u00f7 (1 \u2212 u)) \u00d7 process time;  L = \u03bbW","quiz":{"q":"In a simulation, the warm-up period is\u2026","o":["The early stretch when the model starts empty","The fastest replication","The first part made"],"a":0,"why":"Warm-up data is discarded so start-up effects don't bias results."}},{"id":"ai01","t":"What AI Is for an IE (and the Options Today)","shop":"ai","dur":48.5,"src":"videos/ai01.mp4?v=20261121b","sum":"For an IE, AI means two things: machine learning that finds patterns in plant data, and chat assistants (large language models) that read and write text, formulas and code. Start from a measured loss, use the simplest to","formula":"Value of AI = loss it removes \u2212 cost and risk it adds","quiz":{"q":"NIST's first question before using AI is\u2026","o":["Why is AI needed for this problem?","Which tool is the newest?","How fast is the computer?"],"a":0,"why":"NIST's first of ten questions: why is AI needed for this problem?"}},{"id":"ai02","t":"Prompt, Skill & Connection (MCP)","shop":"ai","dur":50.3,"src":"videos/ai02.mp4?v=20261121b","sum":"A prompt is the instruction you type: role, task, data, output format. A skill is a saved, reusable set of instructions (in the open Agent Skills format, a folder with a SKILL.md file) that an agent loads when a task mat","formula":"Prompt = role + task + data + output format","quiz":{"q":"You repeat the same 10-line time-study instructions every week. What should you turn them into?","o":["a skill","a connection","a longer prompt"],"a":0,"why":"A skill is a saved, reusable set of instructions."}},{"id":"ai03","t":"Floor Prompts: Time Study, Line Balancing, OEE, Root Cause","shop":"ai","dur":49.0,"src":"videos/ai03.mp4?v=20261121b","sum":"Four practice prompts with made-up data: time study (normal and standard time), line balancing (assign elements to stations against takt), OEE (availability \u00d7 performance \u00d7 quality), and root cause (5 Whys and a fishbone","formula":"OEE = Availability \u00d7 Performance \u00d7 Quality","quiz":{"q":"An assistant gives an OEE of 95% and cites a report you can't find. What do you do?","o":["recompute by hand and open the source","trust it, it sounded sure","ask it to repeat the answer"],"a":0,"why":"Confident but false output (NIST: confabulation) includes invented citations."}},{"id":"ai04","t":"How IEs Use AI Today: Public Examples","shop":"ai","dur":52.1,"src":"videos/ai04.mp4?v=20261121b","sum":"Only public, cited examples. A NIST MEP blog (webinar recap with an AI vendor) lists five areas where AI creates financial impact in manufacturing: predictive maintenance, predictive quality, scrap reduction, yield/throu","formula":"Pilot one line \u2192 measure vs baseline \u2192 scale","quiz":{"q":"NIST MEP advice for a first AI project is to pilot on\u2026","o":["one production line","every plant at once","the office printer"],"a":0,"why":"NIST MEP: start with a pilot such as one production line, then scale."}},{"id":"ai05","t":"Reasoning Models vs Fast Models","shop":"ai","dur":43.5,"src":"videos/ai05.mp4?v=20261121b","sum":"Reasoning models spend extra internal reasoning tokens to plan and check multi-step problems before answering; they are slower and use more tokens. Fast models answer quickly and cheaply and suit summaries, rewording and","formula":"Harder, multi-step task \u2192 more reasoning; simple task \u2192 fast model","quiz":{"q":"Which task is worth a slower reasoning model?","o":["loading 3 machines across 12 part numbers","summarizing shift notes","rewording a work instruction"],"a":0,"why":"Multi-step planning benefits from more reasoning. (Example numbers.)"}},{"id":"ai06","t":"Tokens: How AI Counts Your Words","shop":"ai","dur":50.3,"src":"videos/ai06.mp4?v=20261121b","sum":"Tokens are the pieces of text a model reads and writes: a whole word, part of a word, or punctuation. Rough rule for English: 100 tokens \u2248 75 words. Input and output tokens both count; reasoning tokens count as output. T","formula":"Tokens \u2248 words \u00f7 0.75   (100 tokens \u2248 75 words)","quiz":{"q":"A rough rule for English text is\u2026","o":["100 tokens is about 75 words","1 token is 10 words","tokens equal letters"],"a":0,"why":"100 tokens \u2248 75 words."}},{"id":"ai07","t":"Grok Bot Agent Teams + My 30-Day Starter Plan","shop":"ai","dur":47.9,"src":"videos/ai07.mp4?v=20261121b","sum":"First-hand personal learning, not a vendor claim (there is no public Grok Bot source to cite). In this series, several Grok Bot agents worked as a team: each expert drafted its own module, a research agent fact-checked c","formula":"Week 1 prompts \u2192 Week 2 check math \u2192 Week 3 one skill \u2192 Week 4 one-line pilot plan","quiz":{"q":"An AI agent team drafts a supplier email. Before it is sent, who should approve it?","o":["a human","the research agent","nobody, it's automated"],"a":0,"why":"Agents make mistakes; a person approves anything that leaves the team."}},{"id":"biw01","t":"BIW 101: From Stamped Panels to a Body","shop":"biw","dur":48.7,"src":"videos/biw01.mp4?v=20261121b","sum":"Body in white (BIW) is the joined sheet-metal body before paint and trim; 'white' means bare metal, not a color. It usually excludes the moving hang-on parts (doors, hood, decklid, fenders), although some OEMs still coun","formula":"Stamping \u2192 Body shop (BIW) \u2192 Paint \u2192 General assembly","quiz":{"q":"A body leaves the body shop with a dimensional error. Why won't the paint shop fix it?","o":["Paint coats the structure but doesn't change its geometry","Paint ovens straighten panels","Paint adds strength that corrects it"],"a":0,"why":"Geometry is set in BIW; paint only coats it."}},{"id":"biw02","t":"Body Shop Layout: Underbody, Framing, Closures","shop":"biw","dur":48.4,"src":"videos/biw02.mp4?v=20261121b","sum":"A generic body shop (not any real plant): underbody and body-side subassemblies are built in parallel and merge at framing. Framing, also called a geo station, joins body sides, roof and underbody in one fixture and lock","formula":"Underbody + body sides \u2192 Framing (geo) \u2192 Respot \u2192 Closures \u2192 Final check","quiz":{"q":"Why does framing add only some welds and leave the rest for respot?","o":["Framing welds lock the geometry; the rest can be added without changing it","Respot robots are cheaper","Framing can't weld steel"],"a":0,"why":"Geometry is set at framing; strength welds follow off-fixture."}},{"id":"biw03","t":"Resistance Spot Welding Basics","shop":"biw","dur":46.8,"src":"videos/biw03.mp4?v=20261121b","sum":"Resistance spot welding clamps the sheets between two water-cooled copper electrodes and passes a current. Heat is proportional to I\u00b2\u00b7R\u00b7t, and the highest resistance is at the faying interface between the sheets, so the ","formula":"Heat \u221d I\u00b2 \u00d7 R \u00d7 t","quiz":{"q":"Weld current goes up a little, everything else the same. What happens to the heat?","o":["It rises faster than the current, because current is squared","It rises by the same share as the current","It stays the same"],"a":0,"why":"Heat grows with current squared, so a small change in current makes a big change in heat."}},{"id":"biw04","t":"Spot Weld Quality: Nugget, Expulsion, Teardown & Ultrasonic","shop":"biw","dur":46.1,"src":"videos/biw04.mp4?v=20261121b","sum":"Nugget diameter is the main measure of spot weld quality. ISO 14373:2015 gives a common reference size dw = 5\u221at mm, where t is the thinner sheet in mm; example: t = 1.0 mm gives 5.0 mm. (I-CAR's '5\u00d7 thickness' is a colli","formula":"dw = 5 \u221at  mm  (t = thinner sheet, mm; ISO 14373)","quiz":{"q":"A cell shows heavy spatter and the welds are getting weaker. Which way should current go?","o":["Down: spatter means expulsion from too much heat","Up, to melt more metal","Leave it; spatter is cosmetic"],"a":0,"why":"Expulsion comes from too much heat."}},{"id":"biw05","t":"Fixtures, Locators & the 3-2-1 Principle","shop":"biw","dur":48.2,"src":"videos/biw05.mp4?v=20261121b","sum":"A rigid part has six degrees of freedom. The 3-2-1 principle fixes them with 3 points on the primary plane, 2 on the secondary and 1 on the tertiary. Locators set position; clamps hold it. Flexible sheet metal sags, so b","formula":"Rigid: 3-2-1 = 6 constraints \u00b7 Flexible sheet: N-2-1 (N > 3)","quiz":{"q":"A fixture puts 4 locators on the primary plane of a rigid part. What's the risk?","o":["Over-constraint: 3 points define a plane, so the 4th can rock or distort it","None; more is always better","It frees a degree of freedom"],"a":0,"why":"Rigid parts stay on 3-2-1; N-2-1 is for flexible sheet."}},{"id":"biw06","t":"Dimensional Control: Inline Measurement, CMM, Gap & Flush","shop":"biw","dur":44.9,"src":"videos/biw06.mp4?v=20261121b","sum":"Gap is the space between two panels; flush is the height difference across them. Inline optical stations measure selected points on every body; an offline CMM measures many points accurately on sampled bodies. Use both: ","formula":"Inline: every body, few points \u00b7 CMM: sampled bodies, many points","quiz":{"q":"You need to catch a sudden shift on any body within the shift. Which check?","o":["Inline, because it measures every body","CMM, because it's more accurate","A monthly audit"],"a":0,"why":"CMM only samples, and slowly."}},{"id":"biw07","t":"Line Rate, Takt & Jobs per Hour","shop":"biw","dur":50.2,"src":"videos/biw07.mp4?v=20261121b","sum":"Takt = available production time \u00f7 customer demand. Example numbers: 2 shifts \u00d7 7.5 h = 54,000 s; demand 900 bodies per day \u2192 takt 60 s. Jobs per hour = 3,600 \u00f7 cycle in seconds: a 60 s cycle gives 60 JPH, 55 s gives abo","formula":"Takt = available time \u00f7 demand;  JPH = 3,600 \u00f7 cycle (s)","quiz":{"q":"Stations run 50, 52, 58 and 54 s (example). Cutting which one raises output?","o":["The 58 s station","The 50 s station","Any of them equally"],"a":0,"why":"The bottleneck sets the line rate."}},{"id":"biw08","t":"Role Guide: Your Path Through BIW","shop":"biw","dur":51.7,"src":"videos/biw08.mp4?v=20261121b","sum":"A personal-learning map through wave 1, with no salary or employer claims. Technician: layout, spot welding, fixtures, then tip dressing next. Industrial engineer: layout and line rate, then balancing, buffers and OEE. W","formula":"Basics \u2192 your role's path \u2192 wave 2","quiz":{"q":"An IE wants to raise body shop output. What should they check first?","o":["Which station is the bottleneck, and its cycle vs takt","Every weld schedule","Every CMM point"],"a":0,"why":"The slowest station sets the line rate."}},{"id":"mw01","t":"Where Does the Cycle Really Go?","shop":"mw","dur":87.4,"src":"videos/mw01.mp4?v=20261121b","sum":"Split the whole machine cycle into four buckets, not just program time: cutting, non-cutting (air cuts, rapids, tool changes), load/unload with the machine stopped, and handling (gauging, deburring, chip clearing). Time ","formula":"Cycle = cutting + non-cutting + load/unload + handling","quiz":{"q":"An operator gauges each finished part while the machine stands open and empty. What's the best improvement?","o":["Load the next part, start the cycle, then gauge the previous part while the machine cuts","Gauge faster","Skip gauging","Gauge only at shift end"],"a":0,"why":"Gauging becomes external work done during the cut, so the machine stops for less time."}},{"id":"mw02","t":"Kill the Non-Cutting Time and Manage Tool Life","shop":"mw","dur":91.7,"src":"videos/mw02.mp4?v=20261121b","sum":"A CNC cycle = cutting + rapids + air cuts + tool changes + dwells. To see the split, dry-run the program twice with no part in the machine: feed-rate override 100%, then 200%, with rapid override left at 100%. Feed moves","formula":"CNC cycle = cutting + rapids + air cut + tool changes + dwells","quiz":{"q":"A CNC program has a lot of air cutting and high retract planes. What do you normally try first?","o":["Shorten non-cutting motion (lower clearances, air moves to rapids) after a collision check","+20% feed override on all cuts","Buy a faster machine","Add a finishing pass"],"a":0,"why":"Non-cutting motion is the low-risk saving; prove the edit with a collision check."}},{"id":"mw03","t":"Speeds and Feeds: The Three-Way Trade-off","shop":"mw","dur":92.6,"src":"videos/mw03.mp4?v=20261121b","sum":"Spindle speed n = vc \u00d7 1000 \u00f7 (\u03c0 \u00d7 D) and table feed vf = fz \u00d7 z \u00d7 n (formulas shown as concepts). Taylor's tool life equation V\u00b7T^n = C, with n \u2248 0.2\u20130.25 for carbide (it varies by grade): T is minutes in the cut, and a","formula":"n = vc \u00d7 1000 \u00f7 (\u03c0 \u00d7 D) \u00b7 vf = fz \u00d7 z \u00d7 n \u00b7 V\u00b7T^n = C","quiz":{"q":"On a carbide tool, you raise cutting speed a little (example numbers: +20%). Compared with that speed change, how does tool life move?","o":["It drops by a much bigger share than the speed went up","It drops by about the same share as the speed rise","It stays the same","It rises"],"a":0,"why":"Tool life is very sensitive to speed (Taylor), so a small speed gain costs a much bigger share of tool life."}},{"id":"mw04","t":"How Many Machines Can One Operator Run?","shop":"mw","dur":108.4,"src":"videos/mw04.mp4?v=20261121b","sum":"A man-machine chart shows the operator and each machine on one time scale; blank space is idle time and shows who waits on whom. Fix machine waiting first by moving manual work into run time, then fill the operator's lef","formula":"n = (l + m) \u00f7 (l + w) \u00b7 cost/piece = (K1 + n\u00b7K2) \u00d7 cycle \u00f7 n","quiz":{"q":"An operator runs 3 machines and you add a 4th. What usually changes?","o":["Operator idle time drops, but machines may start waiting","Machines wait less","Nothing changes","Operator idle time rises"],"a":0,"why":"More machines fill the operator's idle time, until the operator's loop becomes the pace and machines wait."}},{"id":"mw05","t":"When Machines Stop at Random: Interference","shop":"mw","dur":64.2,"src":"videos/mw05.mp4?v=20261121b","sum":"Random servicing: machines stop at unpredictable times, not on a fixed loop. When two machines need the operator at once, one waits; that waiting is machine interference (IISE Z94.17). 'About 55% busy does not mean zero ","formula":"Operator load \u2248 machines \u00d7 service \u00f7 (run + service)","quiz":{"q":"The operator is only about 55% loaded, yet machines still wait for service. What's the most likely reason?","o":["Random stops overlap, so two machines need the operator at the same time","The operator is slacking","The machines are too fast","The load is miscalculated"],"a":0,"why":"Random stops collide even at moderate load: that's machine interference."}},{"id":"mw06","t":"The Six Big Losses on One Machine","shop":"mw","dur":74.2,"src":"videos/mw06.mp4?v=20261121b","sum":"Nakajima's six big losses (Nakajima, Introduction to TPM, 1988): availability covers breakdowns and setup/changeover; performance covers minor stops and reduced speed; quality covers startup rejects and production reject","formula":"OEE = A \u00d7 P \u00d7 Q = good parts \u00d7 ideal cycle \u00f7 planned time","quiz":{"q":"The operator keeps stopping briefly to clear chip wraps. Which loss is it?","o":["Minor stops (performance)","Breakdowns (availability)","Startup rejects (quality)","Reduced speed (performance)"],"a":0,"why":"Short, frequent stops are minor stops, a performance loss."}},{"id":"mw07","t":"SMED on a Machine Changeover","shop":"mw","dur":72.7,"src":"videos/mw07.mp4?v=20261121b","sum":"Changeover time runs from the last good part A to the first good part B at normal production speed. SMED (single-minute exchange of die) targets single-digit minutes, under 10. Steps: separate internal from external work","formula":"Changeover = last good A \u2192 first good B at normal speed","quiz":{"q":"12 minutes of each changeover is walking to the tool crib. What's the first move?","o":["Make it external: stage tools before the machine stops","Walk faster","Skip some tools","Do changeovers less often and never fix the walk"],"a":0,"why":"Fetching tools is work that can happen while the machine still runs."}},{"id":"ie-3m01","t":"The Three Ms: Muda, Mura, Muri","shop":"ie","dur":65.7,"src":"videos/ie-3m01.mp4?v=20261121b","sum":"Toyota\u2019s Three Ms are complementary lenses: muda (waste), mura (unevenness), muri (overburden). Fixing only muda leaves the uneven schedules and overloads that regenerate waste.","formula":"3M = muda (waste) + mura (unevenness) + muri (overburden)","quiz":{"q":"In the Three Ms, what is muri?","o":["Overburdening people or equipment beyond reasonable capacity","Inventory between processes","A leveled schedule"],"a":0,"why":"Narration defines muri as overburden."}},{"id":"ie-va01","t":"VA, NVABN, and NVA (how to classify work)","shop":"ie","dur":71.3,"src":"videos/ie-va01.mp4?v=20261121b","sum":"Classify every observed second as value-added, necessary non-value-added (NVABN / essential but nonvalue-added), or pure non-value-added waste. Customers pay for VA; minimize NVABN; eliminate NVA.","formula":"Observe \u2192 VA | NVABN (necessary) | NVA (waste)","quiz":{"q":"What is NVABN in this Academy\u2019s taxonomy?","o":["Necessary today but not customer value","Pure waste to delete this shift","Any machining cut"],"a":0,"why":"This follows the lesson narration."}},{"id":"ie-cap01","t":"Capacity analysis: the production capacity sheet idea","shop":"ie","dur":73.9,"src":"videos/ie-cap01.mp4?v=20261121b","sum":"Capacity analysis separates manual time, machine-only time, and changeover amortized by lot size, then compares process time to target cycle / takt. If a process exceeds target, you need a faster method or more resources","formula":"Process capacity \u2248 Operating time \u00f7 (manual + machine + changeover\u00f7lot)  \n*(Toyota-style production capacity sheet logic; AllAboutLean exposition)*","quiz":{"q":"Why split manual time from machine-only time?","o":["So you can see who waits on whom and whether people or machines limit output","Because machines never wait","Because manual time is always VA"],"a":0,"why":"This follows the lesson narration."}},{"id":"hc-labor01","t":"Direct, indirect, associates, and team leads","shop":"ie","dur":63.2,"src":"videos/hc-labor01.mp4?v=20261121b","sum":"\u201cDirect\u201d and \u201cindirect\u201d are accounting/policy labels. Public BLS \u201cproduction workers\u201d include fabricating, assembling, maintenance, materials handling, and production-related recordkeeping, and can include working group ","formula":"Headcount comparisons are only valid under one written labor definition","quiz":{"q":"Why can\u2019t you compare two plants\u2019 \u201cdirect headcount\u201d without a definition?","o":["Direct/indirect coding is policy-dependent","All plants use BLS codes identically","Team leads are never labor"],"a":0,"why":"This follows the lesson narration."}},{"id":"hc-st01","t":"Stamping rebalance: it depends on the press line","shop":"stamping","dur":71.9,"src":"videos/hc-st01.mp4?v=20261121b","sum":"Stamping headcount is driven by line architecture \u2014 progressive vs transfer vs tandem/line dies \u2014 plus automation for destack, transfer, and racking, not by a single \u201cpress operators per press\u201d rule.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Why might progressive stamping need fewer attendants than tandem line dies?","o":["Parts stay on a strip/carrier in one die set, often with less manual transfer","Progressive always uses more robots","Tandem never needs people"],"a":0,"why":"This follows the lesson narration."}},{"id":"hc-biw01","t":"BIW rebalance: multi-cell loading and interference","shop":"biw","dur":58.8,"src":"videos/hc-biw01.mp4?v=20261121b","sum":"In body shops, one associate may load or tend multiple cells when machine time covers walk and load. Random stops create machine interference \u2014 waiting that grows nonlinearly with the number of machines.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"What makes multi-cell loading feasible in BIW?","o":["Automatic process time long enough to cover the associate\u2019s loop","Ignoring faults","Removing takt"],"a":0,"why":"This follows the lesson narration."}},{"id":"hc-ga01","t":"GA rebalance: movable work \u2014 if space, parts, and tools allow","shop":"ga","dur":55.6,"src":"videos/hc-ga01.mp4?v=20261121b","sum":"On trim and final lines, many work elements can move across stations if precedence allows \u2014 but real lines add zoning: fixed equipment, reach envelopes, part presentation space, and tool utilities. Moving a task without ","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Why can\u2019t every GA task move freely to any open seconds on the line?","o":["Zoning, fixed equipment, parts presentation, and tools constrain stations","Takt forbids all moves","Precedence never exists"],"a":0,"why":"This follows the lesson narration."}},{"id":"hc-good01","t":"What \u201cgood balance\u201d means per shop (compare)","shop":"ie","dur":36.9,"src":"videos/hc-good01.mp4?v=20261121b","sum":"\u201cGood balance\u201d is not one KPI.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"A flat yamazumi that ignores an overloaded shoulder angle is missing which lens?","o":["Muri","Only muda of inventory","Paint color balance"],"a":0,"why":"This follows the lesson narration."}},{"id":"ga01","t":"General Assembly 101: After the painted body","shop":"ga","dur":49.7,"src":"videos/ga01.mp4?v=20261121b","sum":"After body-in-white and paint, general assembly installs interiors, chassis modules, glass, seats, fluids, and wheels, then commissions and tests the vehicle. It is usually more labor-dense and less robot-dense than the ","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Where does this Academy\u2019s GA track begin?","o":["After paint, with trim/chassis/final work","At the first stamping press","Only at the dealership"],"a":0,"why":"This follows the lesson narration."}},{"id":"ga02","t":"Door-off, trim, and ergonomic carriers","shop":"ga","dur":30.6,"src":"videos/ga02.mp4?v=20261121b","sum":"Many plants remove doors for parallel door-line work while the body receives interior trim on height-adjustable or rotating carriers for ergonomics.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Why remove doors during trim?","o":["Improve access for interior work while doors build in parallel","Doors are scrapped","Paint is not dry"],"a":0,"why":"This follows the lesson narration."}},{"id":"ga03","t":"Chassis line and marriage","shop":"ga","dur":39.1,"src":"videos/ga03.mp4?v=20261121b","sum":"Chassis modules \u2014 powertrain, suspension, brakes, exhaust or EV drive units \u2014 are prepared and joined to the body at marriage, often highly automated. Fixed joining equipment makes marriage a common unmovable zone.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Why is marriage often treated as a fixed zone in line balance?","o":["Heavy automated joining equipment and safety constraints","It has no cycle time","It is always manual"],"a":0,"why":"This follows the lesson narration."}},{"id":"ga04","t":"Fluids, wheels, commissioning, test","shop":"ga","dur":32.2,"src":"videos/ga04.mp4?v=20261121b","sum":"Final assembly fills fuels/fluids as applicable, fits wheels, commissions electronics, runs tests and leak checks, then audit sampling before shipment.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Fluid fill and leak test are often best first-labeled as\u2026","o":["NVABN or quality-required work to minimize, not romanticize as VA","Pure muda of overproduction","Optional decoration"],"a":0,"why":"This follows the lesson narration."}},{"id":"ga05","t":"Mixed-model GA and option content","shop":"ga","dur":30.5,"src":"videos/ga05.mp4?v=20261121b","sum":"Option content changes work content per vehicle. Balance to expected mix; sequence separately; common tasks stay on shared stations.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"If average mix fits takt but Monday\u2019s high-option run overloads Station 12, which M is showing?","o":["Mura (unevenness) driving peak muri","Perfect heijunka","Only inventory muda"],"a":0,"why":"This follows the lesson narration."}},{"id":"mw08","t":"Gear Basics: What You\u2019re Trying to Make","shop":"mw","dur":40.2,"src":"videos/mw08.mp4?v=20261121b","sum":"Gears transmit power through meshing teeth based on an involute form. Key terms: pitch circle, base circle, addendum/dedendum. Machining is the most common high-precision manufacturing route.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"The involute form mainly helps gear teeth\u2026","o":["Roll rather than purely scrape, for smoother transmission","Stick with more friction on purpose","Only work on plastic gears"],"a":0,"why":"This follows the lesson narration."}},{"id":"mw09","t":"Gear Hobbing: Generating External Teeth","shop":"mw","dur":45.7,"src":"videos/mw09.mp4?v=20261121b","sum":"Hobbing uses a helical multi-tooth hob; hob and blank rotate in timed relationship while the hob feeds axially, generating external spur or helical teeth. Stacking blanks can raise output. Internal teeth need other proce","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Hobbing is primarily used to produce\u2026","o":["External spur and helical teeth","Only internal ring gears","Paint textures"],"a":0,"why":"This follows the lesson narration."}},{"id":"mw10","t":"Gear Grinding: Hard Finishing After Heat Treat","shop":"mw","dur":34.4,"src":"videos/mw10.mp4?v=20261121b","sum":"After heat treatment, grinding (form or generating) corrects distortion and delivers finish and accuracy. Shaving is typically a soft finishing step before heat treat; honing can polish and correct minor errors.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Why grind many automotive gears after heat treatment?","o":["Correct heat-treat distortion and achieve final accuracy/finish","Soften the steel","Replace carburizing"],"a":0,"why":"This follows the lesson narration."}},{"id":"mw11","t":"Ultrasonic Cleaning for Machined Parts","shop":"mw","dur":49.6,"src":"videos/mw11.mp4?v=20261121b","sum":"Ultrasonic cleaning uses high-frequency sound in a liquid to create cavitation; implosions help dissolve and displace soils, including in complex geometries. Not the same as ultrasonic weld inspection in BIW.","formula":"See the narration. Example numbers are illustrative.","quiz":{"q":"Ultrasonic cleaning\u2019s key mechanism in the bath is\u2026","o":["Cavitation bubble growth and implosion in the liquid","X-ray of the weld nugget","Dry compressed air only"],"a":0,"why":"This follows the lesson narration."}},{"id":"hc-ca01","t":"Casting headcount rebalance","shop":"casting","dur":108.9,"src":"videos/hc-ca01.mp4?v=20261121b","sum":"Casting headcount rebalance starts from each part\u2019s routing and the people loop (operators covering cells), then applies takt \u2192 manual content \u2192 relief/absenteeism. Shared DCMs/CNCs and mix shifts move both machine load ","formula":"Rebalance when takt, mix, or cell coverage changes \u2014 always under one labor definition","quiz":{"q":"In casting, what should you re-check first when headcount \u201cfeels wrong\u201d after a mix change?","o":["Bottleneck load and manual work content under the new mix","Only the number of furnaces","Paint booth staffing","A universal operators-per-DCM ratio"],"a":0,"why":"This follows the reviewed lesson narration."}},{"id":"hc-mw01","t":"Machine Work headcount rebalance","shop":"mw","dur":110.0,"src":"videos/hc-mw01.mp4?v=20261121b","sum":"Machine Work rebalance decides how many machines one associate should tend and when to add people \u2014 using man-machine charts for predictable loops and interference caution for random stops \u2014 then applies one written labo","formula":"Pace = max(machine cycle, operator loop); interference waiting rises sharply (not linearly) as operator load climbs","quiz":{"q":"After a Machine Work rebalance, the operator looks ~55% busy but machines still wait. What should you suspect first?","o":["Machine interference from overlapping random stops","Proof you need 95% operator busyness","Proof machines are too slow","Delete man-machine charts"],"a":0,"why":"This follows the reviewed lesson narration."}},{"id":"toc01","t":"The Goal: 90 Days to Save a Plant","shop":"tocs","dur":123.7,"src":"videos/toc01.mp4?v=20261121b","sum":"Goldratt's 1984 novel in one story: a busy plant that ships late, a mentor who only asks questions, and the one question that changes everything \u2014 what is the goal?","formula":"The goal = make money, now and in the future","quiz":{"q":"Who co-wrote The Goal with Eliyahu Goldratt?","o":["Jeff Cox","Bill Peach","Jonah","Taiichi Ohno"],"a":0,"why":"The Goal (1984) is by Eliyahu Goldratt and Jeff Cox."}},{"id":"toc02","t":"Herbie's Hike: The Slowest Scout Sets the Pace","shop":"tocs","dur":118.6,"src":"videos/toc02.mp4?v=20261121b","sum":"On a ten-mile scout hike, Alex Rogo watches a line of boys stretch out behind one slow walker \u2014 and finally sees his factory clearly.","formula":"System speed = speed of the constraint (Herbie)","quiz":{"q":"In The Goal, who is Herbie?","o":["The slowest scout on the hike","Alex's production manager","The plant's oldest machine","Jonah's nickname for Bill Peach"],"a":0,"why":"Herbie is the slowest boy in the scout troop, carrying a heavy pack."}},{"id":"toc03","t":"The Dice Game: Why Averages Lie on a Balanced Line","shop":"tocs","dur":117.4,"src":"videos/toc03.mp4?v=20261121b","sum":"Bowls, matches, and one die prove that on a chain of dependent steps, delays accumulate and speed-ups vanish \u2014 so a perfectly balanced plant falls behind.","formula":"Dependent events + statistical fluctuations: delays accumulate, gains vanish","quiz":{"q":"In the dice game, what limits how many matches a boy can pass to the next bowl?","o":["Only the die roll","Only the matches actually in his bowl","The die roll, but never more than the matches he actually has","A fixed quota of four per round"],"a":2,"why":"He passes the die roll \u2014 but only if he has that many matches. You can only pass what you have."}},{"id":"toc04","t":"Jonah's Three Numbers: Throughput, Inventory, Operating Expense","shop":"tocs","dur":113.8,"src":"videos/toc04.mp4?v=20261121b","sum":"T, I, and OE in plain words \u2014 the three measures Jonah gives Alex, the two formulas built on them, and the robot cell that fails the test.","formula":"Net profit = T \u2212 OE;  ROI = (T \u2212 OE) \u00f7 I","quiz":{"q":"Throughput is the rate at which the system generates money through\u2026","o":["Production","Shipments to the warehouse","Sales","Cost savings"],"a":2,"why":"Throughput is money generated through sales \u2014 not production."}},{"id":"toc05","t":"Two Famous Fixes: Ford's Line and Toyota's Pull","shop":"tocs","dur":124.7,"src":"videos/toc05.mp4?v=20261121b","sum":"Highland Park 1913 cut chassis assembly from 12 hours 28 minutes to 1 hour 33 \u2014 and Toyota answered a different constraint with pull. Plus the Fremont plant that proved the system was the constraint.","formula":"Highland Park 1913: chassis 12 h 28 min \u2192 1 h 33 min","quiz":{"q":"Ford's first moving assembly line experiments in 1913 were at which plant?","o":["River Rouge, Dearborn","Highland Park, Michigan","Willow Run, Michigan","Fremont, California"],"a":1,"why":"Highland Park, Michigan \u2014 where the Model T line first moved in 1913."}},{"id":"toc06","t":"The Constraint Always Moves: What Alex Did Next","shop":"tocs","dur":119.8,"src":"videos/toc06.mp4?v=20261121b","sum":"Saving the plant is not the end of the story \u2014 the constraint moves to the market, old policies become the new problem, and improvement becomes a process, not a project.","formula":"Step 5: the constraint moved? Go back to step 1, and do not let inertia become the constraint","quiz":{"q":"Once the NCX-10 and heat-treat stop limiting Alex's plant, what becomes the constraint?","o":["The warehouse","The market \u2014 the plant can make more than it can sell","The night shift","Raw material supply"],"a":1,"why":"The constraint moves to the market: throughput is capped by orders, not machines."}}]};
@@ -5848,6 +5848,454 @@
       var beltMats = [], drums = [], returnRollers = null, rollerData = [];
       var realism = U.lobbyRealism = { beltTop:.92, beltWidth:.80, lines:2, items:0,
         fixtures:8, pointLights:0, towerLights:2 };
+      /* ---------- u8 benches/furniture realism ----------
+         Every Lobby bench/furniture-like prop rebuilt with plausible
+         proportions vs the 1.82 m avatar, construction detail and
+         procedural canvas textures. Parts are collected into instanced
+         lists (one draw call per material/geometry) to offset detail. */
+      var fSeed = 20261209;
+      function frnd(){ fSeed = (fSeed * 1103515245 + 12345) % 2147483648; return fSeed / 2147483648; }
+      var woodTex = canvasTex(256, 256, function(x, W, H){
+        var grad = x.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#966f45'); grad.addColorStop(.5, '#86613c'); grad.addColorStop(1, '#7a5734');
+        x.fillStyle = grad; x.fillRect(0, 0, W, H);
+        for (var i = 0; i < 64; i++){ /* long grain */
+          var gy = frnd() * H;
+          x.strokeStyle = 'rgba(' + (52 + frnd() * 40) + ',' + (34 + frnd() * 26) + ',16,' + (0.16 + frnd() * 0.3) + ')';
+          x.lineWidth = .7 + frnd() * 2.2; x.beginPath(); x.moveTo(-6, gy);
+          for (var gx = 0; gx <= W; gx += 32) x.lineTo(gx, gy + Math.sin(gx * .05 + i) * 2.4 + (frnd() - .5) * 3);
+          x.stroke();
+        }
+        for (var k = 0; k < 5; k++){ /* knots */
+          var kx = 24 + frnd() * (W - 48), ky = 24 + frnd() * (H - 48);
+          for (var r = 9; r > 1; r -= 2){
+            x.strokeStyle = 'rgba(58,38,18,' + (0.25 + (9 - r) * 0.07) + ')'; x.lineWidth = 1.4;
+            x.beginPath(); x.ellipse(kx, ky, r * 1.7, r, .2, 0, 7); x.stroke();
+          }
+        }
+        for (var s = 0; s < 26; s++){ /* wear / scuffs */
+          x.strokeStyle = 'rgba(226,204,168,' + (0.05 + frnd() * 0.14) + ')';
+          x.lineWidth = 1 + frnd() * 3; x.beginPath();
+          var sx = frnd() * W, sy = frnd() * H;
+          x.moveTo(sx, sy); x.lineTo(sx + 24 + frnd() * 80, sy + (frnd() - .5) * 10); x.stroke();
+        }
+        x.fillStyle = 'rgba(40,26,12,.35)'; x.fillRect(0, 0, W, 4); x.fillRect(0, H - 4, W, 4);
+      }, 1, 1);
+      var crateTex = canvasTex(256, 256, function(x, W, H){
+        x.fillStyle = '#8a6a44'; x.fillRect(0, 0, W, H);
+        for (var p = 0; p < 4; p++){ /* horizontal planks */
+          x.fillStyle = 'rgba(' + (118 + frnd() * 34) + ',' + (88 + frnd() * 24) + ',52,.55)';
+          x.fillRect(0, p * 64, W, 62);
+          x.fillStyle = 'rgba(38,26,12,.8)'; x.fillRect(0, p * 64 + 61, W, 3);
+          for (var i = 0; i < 16; i++){
+            x.strokeStyle = 'rgba(70,48,24,' + (0.15 + frnd() * 0.25) + ')'; x.lineWidth = 1 + frnd();
+            var gy = p * 64 + 6 + frnd() * 52; x.beginPath(); x.moveTo(0, gy);
+            x.lineTo(W, gy + (frnd() - .5) * 8); x.stroke();
+          }
+        }
+        x.strokeStyle = 'rgba(52,36,18,.9)'; x.lineWidth = 18; x.strokeRect(9, 9, W - 18, H - 18);
+        x.fillStyle = 'rgba(40,28,14,.55)'; x.font = '800 27px Arial'; x.textAlign = 'center';
+        x.fillText('IE SHOWDOWN', W / 2, H / 2 + 9);
+      }, 1, 1);
+      function drumTexFn(base, band){
+        return canvasTex(256, 256, function(x, W, H){
+          x.fillStyle = base; x.fillRect(0, 0, W, H);
+          for (var i = 0; i < 2600; i++){
+            var g = 40 + frnd() * 90;
+            x.fillStyle = 'rgba(' + g + ',' + g + ',' + (g + 8) + ',' + (0.05 + frnd() * 0.12) + ')';
+            x.fillRect(frnd() * W, frnd() * H, 1 + frnd() * 3, 1 + frnd() * 3);
+          }
+          for (var j = 0; j < 34; j++){ /* vertical drip/scuff streaks */
+            x.strokeStyle = 'rgba(18,20,24,' + (0.06 + frnd() * 0.16) + ')';
+            x.lineWidth = .8 + frnd() * 2; x.beginPath();
+            var sx = frnd() * W; x.moveTo(sx, frnd() * H * .5);
+            x.lineTo(sx + (frnd() - .5) * 8, H * (.6 + frnd() * .4)); x.stroke();
+          }
+          x.fillStyle = band; x.fillRect(0, 26, W, 30);
+          x.fillStyle = 'rgba(242,237,231,.92)'; x.font = '800 21px Arial'; x.textAlign = 'center';
+          x.fillText('IE · FLOW', W / 4, 48); x.fillText('IE · FLOW', W * 3 / 4, 48);
+          x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0, H - 22, W, 22);
+        }, 1, 1);
+      }
+      var meshTexBase = canvasTex(128, 128, function(x, W, H){
+        x.clearRect(0, 0, W, H);
+        x.strokeStyle = 'rgba(38,41,47,1)'; x.lineWidth = 5;
+        for (var i = 0; i <= W; i += 32){
+          x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke();
+          x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke();
+        }
+        x.strokeStyle = 'rgba(190,196,204,.5)'; x.lineWidth = 1.6;
+        for (var j = 2; j <= W; j += 32){
+          x.beginPath(); x.moveTo(j, 0); x.lineTo(j, H); x.stroke();
+        }
+      }, 1, 1);
+      var FM = {
+        wood:      new THREE.MeshStandardMaterial({ map:woodTex, roughness:.78, metalness:0, bumpMap:woodTex, bumpScale:.5 }),
+        woodDark:  new THREE.MeshStandardMaterial({ map:woodTex, color:0xb08a68, roughness:.84, metalness:0 }),
+        crateWood: new THREE.MeshStandardMaterial({ map:crateTex, roughness:.88, metalness:0, bumpMap:crateTex, bumpScale:.4 }),
+        charcoal:  new THREE.MeshStandardMaterial({ map:paintTex, color:0x454c56, roughness:.52, metalness:.55 }),
+        charcoal2: new THREE.MeshStandardMaterial({ map:paintTex, color:0x59636e, roughness:.5, metalness:.55 }),
+        orange:    new THREE.MeshStandardMaterial({ map:paintTex, color:0xe06a16, roughness:.5, metalness:.35 }),
+        bluePowder:new THREE.MeshStandardMaterial({ map:paintTex, color:0x3d5a76, roughness:.48, metalness:.55 }),
+        tealPowder:new THREE.MeshStandardMaterial({ map:paintTex, color:0x38606a, roughness:.48, metalness:.55 }),
+        greyPowder:new THREE.MeshStandardMaterial({ map:paintTex, color:0x7d868f, roughness:.46, metalness:.6 }),
+        redPowder: new THREE.MeshStandardMaterial({ map:paintTex, color:0x9a3d1e, roughness:.52, metalness:.45 }),
+        yellow:    RM.yellow, stainless: RM.brushed, galv: RM.galv,
+        rubber: RM.rubber, black: RM.black, cardboard: RM.card,
+        toteBlue: RM.toteBlue, toteGrey: RM.toteGrey, tape: RM.tape,
+        cream: new THREE.MeshStandardMaterial({ color:0xe9e2d2, roughness:.7, metalness:.05 }),
+        greenBtn: new THREE.MeshStandardMaterial({ color:0x2e8a46, roughness:.4, metalness:.2, emissive:0x1d5c2e, emissiveIntensity:.5 }),
+        redBtn:   new THREE.MeshStandardMaterial({ color:0xc22e22, roughness:.4, metalness:.2, emissive:0x6e140c, emissiveIntensity:.5 })
+      };
+      var drumMats = {
+        blue: new THREE.MeshStandardMaterial({ map:drumTexFn('#33566e', '#FF6E14'), roughness:.46, metalness:.6 }),
+        rust: new THREE.MeshStandardMaterial({ map:drumTexFn('#7a4526', '#2c2f36'), roughness:.6, metalness:.45 }),
+        grey: new THREE.MeshStandardMaterial({ map:drumTexFn('#5d666e', '#FF6E14'), roughness:.5, metalness:.55 })
+      };
+      var fLists = {};
+      function fPush(key, gx, gz, gry, lx, ly, lz, sx, sy, sz, rx, ry, rz){
+        var c = Math.cos(gry), s = Math.sin(gry);
+        var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, gry, 0));
+        q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)));
+        (fLists[key] || (fLists[key] = [])).push({
+          p:[gx + lx * c + lz * s, ly, gz - lx * s + lz * c], q:q, s:[sx, sy, sz] });
+      }
+      var furn = realism.furniture = { benches:0, benchSeatH:.48, benchLen:1.9, kiosks:0,
+        racks:0, machineCabinets:0, toolCabinets:0, palletStacks:0, palletW:1.2, palletD:1.0,
+        drums:0, drumDia:.58, drumH:.88, fenceSegments:0, flowPedestals:0, instances:0, instancedMeshes:0 };
+      function fAO(gx, gz, gry, w, d, lx, lz){
+        fPush('aoP', gx, gz, gry, lx || 0, .018, lz || 0, w, d, 1, -Math.PI / 2, 0, 0);
+      }
+      function fLabel(gx, gz, gry, lx, ly, lz, w, h){
+        fPush('labelP', gx, gz, gry, lx, ly, lz, w || .24, h || .15, 1, 0, 0, 0);
+      }
+      /* carton/tote/crate load with tape, rim, label; base at ly */
+      function fLoad(gx, gz, gry, lx, ly, lz, w, h, d, kind){
+        if (kind === 'tote'){
+          var tm = frnd() < .5 ? 'toteBlue' : 'toteGrey';
+          fPush(tm, gx, gz, gry, lx, ly + h / 2, lz, w, h, d);
+          fPush(tm, gx, gz, gry, lx, ly + h - .025, lz, w + .035, .05, d + .035);
+          fPush('black', gx, gz, gry, lx, ly + h + .008, lz, w - .07, .018, d - .07);
+        } else if (kind === 'crate'){
+          fPush('crateWood', gx, gz, gry, lx, ly + h / 2, lz, w, h, d);
+          fPush('woodDark', gx, gz, gry, lx, ly + h - .02, lz, w + .02, .04, d + .02);
+        } else {
+          fPush('cardboard', gx, gz, gry, lx, ly + h / 2, lz, w, h, d);
+          fPush('tape', gx, gz, gry, lx, ly + h + .004, lz, .1, .01, d + .004);
+          fPush('tape', gx, gz, gry, lx, ly + h + .002, lz, w + .004, .008, .02);
+        }
+        fLabel(gx, gz, gry, lx - w * .18, ly + h * .55, lz + d / 2 + .004, .23, .145);
+      }
+      /* --- bench: wood slats, steel side frames, armrests, bolts.
+             Seat top .48 m, depth .51, length 1.9, back top ~1.0 --- */
+      function bench8(x, z, ry){
+        furn.benches++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, 2.25, 1.0);
+        [-.185, -.062, .062, .185].forEach(function(sz2, i){
+          P(i % 2 ? 'woodDark' : 'wood', 0, .46, sz2, 1.9, .04, .105);
+        });
+        [.66, .805, .95].forEach(function(by, i){
+          P(i % 2 ? 'wood' : 'woodDark', 0, by, -.255 - (by - .48) * .12, 1.9, .115, .035, -.12, 0, 0);
+          [-.82, .82].forEach(function(bx){
+            P('stainlessC', bx, by, -.232 - (by - .48) * .12, .026, .018, .026, Math.PI / 2 - .12, 0, 0);
+          });
+        });
+        [-.88, .88].forEach(function(fx){
+          P('charcoal', fx, .225, .20, .06, .45, .06);            /* front leg */
+          P('charcoal', fx, .225, -.22, .06, .45, .06);           /* back leg */
+          P('charcoal', fx, .035, -.01, .075, .05, .62);          /* foot bar */
+          P('rubber', fx, .008, .24, .085, .016, .1);             /* glide pads */
+          P('rubber', fx, .008, -.26, .085, .016, .1);
+          P('charcoal', fx, .425, 0, .055, .05, .54);             /* seat rail */
+          P('wood', fx, .685, -.01, .085, .035, .60);             /* armrest */
+          P('charcoal', fx, .575, .20, .05, .19, .05);            /* arm post */
+          P('charcoal', fx, .72, -.285, .055, .66, .045, -.12, 0, 0); /* back upright */
+          P('stainlessC', fx, .46, .20, .03, .02, .03);           /* seat bolt */
+        });
+        P('stainlessC', 0, .17, .20, .032, 1.76, .032, 0, 0, Math.PI / 2); /* front stretcher */
+        P('charcoal', 0, .40, -.22, 1.76, .045, .045);            /* rear rail */
+      }
+      /* --- info kiosk: plinth, cabinet door, vents, counter, bezel --- */
+      function kiosk8(x, z, ry){
+        furn.kiosks++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, 1.15, .95);
+        P('charcoal', 0, .035, 0, .82, .07, .56);                 /* plinth */
+        [-.34, .34].forEach(function(fx){ [-.2, .2].forEach(function(fz){
+          P('rubberC', fx, .012, fz, .07, .024, .07); }); });
+        P('charcoal2', 0, .47, -.02, .68, .8, .42);               /* pedestal body */
+        P('greyPowder', 0, .47, .20, .56, .66, .025);             /* front door */
+        for (var vi = 0; vi < 5; vi++) P('black', -.13, .24 + vi * .055, .216, .3, .022, .01);
+        P('stainlessC', .20, .62, .225, .035, .03, .035, Math.PI / 2, 0, 0); /* lock */
+        P('stainless', .20, .47, .23, .025, .2, .025);            /* door pull */
+        P('orange', 0, .845, .20, .68, .035, .03);                /* accent strip */
+        P('stainless', 0, .885, .02, .84, .035, .54);             /* counter ledge .90 */
+        P('wood', -.22, .915, .10, .3, .025, .2);                 /* clipboard-ish pad */
+        P('cream', -.22, .93, .10, .26, .006, .16);
+        [-.31, .31].forEach(function(ux){
+          P('charcoal', ux, 1.22, -.10, .06, .66, .06);           /* screen uprights */
+          P('stainlessC', ux, .93, -.10, .09, .03, .09);
+        });
+        P('black', 0, 1.68, -.055, 1.40, .96, .05);               /* bezel shell */
+        P('orange', 0, 1.175, -.03, 1.40, .035, .055);            /* bezel chin strip */
+        fLabel(x, z, ry, .24, .72, .218, .2, .125);
+        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
+        var board = uBoard(g, 1.28, .84, 0, 1.68, .0, 0);
+        board.draw([
+          { text:'IE SHOWDOWN VR', size:52, bold:true, color:'#FF6E14', gap:66 },
+          { text:'Quiz · Academy 124 · Podcast', size:40, gap:54 },
+          { text:'Simulator · 360 Factory', size:40, gap:54 },
+          { text:'Pick a portal. Podcast keeps playing.', size:36, color:'#CFC8BC', maxLines:2 }
+        ]);
+        var cablePts = [new THREE.Vector3(.18, .30, -.24), new THREE.Vector3(.24, .08, -.34),
+          new THREE.Vector3(.42, .025, -.52), new THREE.Vector3(.66, .025, -.44)];
+        var cable = new THREE.Mesh(new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(cablePts), 20, .015, 6), RM.black);
+        g.add(cable);
+        return g;
+      }
+      /* --- pallet rack: blue upright frames, orange beams, wire decks,
+             anchored feet, column guards, varied stored loads --- */
+      function rack8(x, z, ry){
+        furn.racks++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, 4.4, 1.45);
+        [-1.92, 1.92].forEach(function(ux){
+          [-.46, .46].forEach(function(uz){
+            P('bluePowder', ux, 1.7, uz, .095, 3.4, .095);
+            P('galv', ux, .015, uz, .2, .03, .2);                 /* anchor plate */
+            P('stainlessC', ux + .06, .04, uz + .06, .028, .03, .028);
+            P('stainlessC', ux - .06, .04, uz - .06, .028, .03, .028);
+          });
+          [.55, 1.65, 2.75].forEach(function(by){                 /* end-frame bracing */
+            P('bluePowder', ux, by, 0, .045, 1.32, .045, .72, 0, 0);
+            P('bluePowder', ux, by, 0, .045, .05, .92);
+          });
+          P('yellow', ux, .28, .50, .17, .56, .07);               /* column guard */
+          P('black', ux, .06, .505, .17, .1, .075);
+        });
+        [.22, 1.32, 2.42].forEach(function(ly){
+          [-.46, .46].forEach(function(bz){ P('orange', 0, ly, bz, 3.92, .13, .065); });
+          P('galv', 0, ly + .082, 0, 3.84, .028, .92);            /* wire deck */
+          for (var ds = -1.6; ds <= 1.61; ds += .8)
+            P('galv', ds, ly + .055, 0, .05, .04, .9);            /* deck supports */
+          for (var ci = 0; ci < 4; ci++){
+            if (frnd() < .14) continue;                           /* empty slot */
+            var lx = -1.44 + ci * .96 + (frnd() - .5) * .06;
+            var kind = frnd() < .42 ? 'card' : (frnd() < .55 ? 'tote' : 'crate');
+            var lw = .72 + frnd() * .16, lh = .56 + frnd() * .26, ld = .66 + frnd() * .14;
+            fLoad(x, z, ry, lx, ly + .096, (frnd() - .5) * .08, lw, lh, ld, kind);
+            if (frnd() < .3 && lh < .72)
+              fLoad(x, z, ry, lx + (frnd() - .5) * .1, ly + .096 + lh + .01, 0,
+                lw * .72, .3, ld * .78, 'card');
+          }
+        });
+        [-.46, .46].forEach(function(bz){ P('orange', 0, 3.34, bz, 3.92, .13, .065); });
+        P('charcoal', 0, 3.44, 0, 3.95, .05, 1.0);                /* top cap rail */
+      }
+      /* --- machine/electrical cabinet: double doors, hinges, handles,
+             screen bezel, controls, vents, plinth + leveling feet --- */
+      function machineCab8(x, z, ry, title, accent, variant){
+        furn.machineCabinets++;
+        var body = variant === 'teal' ? 'tealPowder' : (variant === 'charcoal' ? 'charcoal2' : 'bluePowder');
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, 2.05, 1.25);
+        P('charcoal', 0, .07, -.03, 1.56, .14, .72);              /* recessed plinth */
+        [-.72, .72].forEach(function(fx){ [-.32, .32].forEach(function(fz){
+          P('stainlessC', fx, .035, fz, .03, .07, .03);
+          P('rubberC', fx, .012, fz, .1, .024, .1); }); });
+        P(body, 0, 1.19, 0, 1.66, 2.1, .8);                       /* carcass .14..2.24 */
+        P('charcoal', 0, 2.27, 0, 1.76, .06, .9);                 /* top cap */
+        P('orange', 0, 2.225, .41, 1.66, .035, .03);
+        [-.408, .408].forEach(function(dx){
+          P(body, dx, 1.19, .412, .79, 2.02, .03);                /* door leaf */
+          [.45, 1.19, 1.93].forEach(function(hy){
+            P('stainless', dx + (dx < 0 ? -.40 : .40), hy, .425, .045, .13, .035); });
+          for (var vi = 0; vi < 6; vi++)                          /* vent louvers */
+            P('black', dx, .34 + vi * .062, .432, .52, .026, .012);
+        });
+        P('black', 0, 1.19, .43, .018, 2.02, .012);               /* centre seam */
+        [-.075, .075].forEach(function(hx){
+          P('stainlessC', hx, 1.12, .475, .032, .44, .032);       /* pull handles */
+          P('stainless', hx, 1.32, .445, .04, .05, .06);
+          P('stainless', hx, .92, .445, .04, .05, .06);
+        });
+        P('black', 0, 1.70, .44, 1.32, 1.0, .045);                /* screen bezel */
+        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
+        plane(1.24, .92, new THREE.MeshBasicMaterial({ map:screenTex(title, accent),
+          toneMapped:false, fog:false }), 0, 1.70, .465, 0, 0, g);
+        /* control row: e-stop, buttons, pilot lights, selector */
+        P('yellowC', -.52, 1.08, .445, .11, .035, .11, Math.PI / 2, 0, 0);
+        P('redBtnC', -.52, 1.08, .475, .075, .05, .075, Math.PI / 2, 0, 0);
+        P('greenBtnC', -.30, 1.08, .455, .055, .04, .055, Math.PI / 2, 0, 0);
+        P('blackC', -.12, 1.08, .455, .055, .04, .055, Math.PI / 2, 0, 0);
+        P('stainlessC', .10, 1.08, .45, .07, .035, .07, Math.PI / 2, 0, 0);
+        P('black', .10, 1.08, .475, .02, .07, .02, 0, 0, .6);
+        P('cream', .42, 1.08, .435, .34, .11, .012);              /* data plate */
+        fLabel(x, z, ry, .55, .82, .435, .22, .14);
+        P('yellow', -.55, .82, .432, .16, .16, .012);             /* warning plate */
+        P('black', -.55, .82, .44, .03, .1, .006);
+        [-.85, .85].forEach(function(sx2){                        /* side seams + glands */
+          P('black', sx2, 1.19, .18, .012, 2.0, .02);
+          P('rubberC', sx2, .3, -.2, .07, .06, .07, 0, 0, Math.PI / 2);
+        });
+        return g;
+      }
+      /* --- rolling tool cabinet: drawers, handles, label holders,
+             top chest, side handle, swivel casters --- */
+      function toolCab8(x, z, ry){
+        furn.toolCabinets++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, 1.5, .95);
+        [-.48, .48].forEach(function(cx){ [-.21, .21].forEach(function(cz){
+          P('galv', cx, .145, cz, .11, .025, .11);                /* swivel plate */
+          P('galv', cx, .095, cz + .035, .02, .09, .02);          /* fork */
+          P('galv', cx, .095, cz - .035, .02, .09, .02);
+          P('rubberC', cx, .062, cz, .124, .045, .124, 0, 0, Math.PI / 2); /* wheel */
+          P('stainlessC', cx, .062, cz, .03, .055, .03, 0, 0, Math.PI / 2);
+        }); });
+        P('redPowder', 0, .615, 0, 1.14, .93, .58);               /* body .15..1.08 */
+        [-.56, .56].forEach(function(bx){ P('rubber', bx, .62, .285, .035, .9, .035); });
+        var drawerY = [.255, .435, .615, .795, .965], drawerH = [.15, .15, .15, .15, .17];
+        drawerY.forEach(function(dy, di){
+          P(di === 4 ? 'orange' : 'redPowder', 0, dy, .298, 1.04, drawerH[di], .03);
+          P('black', 0, dy + drawerH[di] / 2 + .008, .30, 1.04, .016, .02);
+          P('stainlessC', 0, dy - .015, .335, .03, .62, .03, 0, 0, Math.PI / 2);
+          P('stainless', -.31, dy - .015, .318, .035, .035, .04);
+          P('stainless', .31, dy - .015, .318, .035, .035, .04);
+          P('cream', 0, dy + .045, .316, .3, .045, .008);         /* label holder */
+        });
+        P('stainlessC', .44, .965, .32, .04, .03, .04, Math.PI / 2, 0, 0); /* lock */
+        P('wood', 0, 1.10, 0, 1.22, .04, .66);                    /* worktop */
+        P('redPowder', -.06, 1.335, -.06, .94, .43, .48);         /* top chest */
+        [.235, .375, .50].forEach(function(off, di){
+          P('redPowder', -.06, 1.12 + off, .19, .86, .115, .028);
+          P('stainlessC', -.06, 1.10 + off, .222, .026, .44, .026, 0, 0, Math.PI / 2);
+          P('cream', -.06, 1.155 + off, .207, .24, .04, .008);
+        });
+        P('black', -.06, 1.565, -.06, .98, .03, .52);             /* chest lid */
+        P('stainlessC', .635, .92, 0, .032, .44, .032, Math.PI / 2, 0, 0); /* side handle */
+        P('stainless', .60, .92, .22, .07, .04, .04);
+        P('stainless', .60, .92, -.22, .07, .04, .04);
+        fLoad(x, z, ry, .38, 1.12, .12, .34, .2, .3, 'tote');     /* parts tote on top */
+      }
+      /* --- pallet stack: 1.2x1.0 block pallet, strapped carton load --- */
+      function palletStack8(x, z, ry, variant){
+        furn.palletStacks++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, 1.55, 1.35);
+        [-.42, 0, .42].forEach(function(bz){ P('woodDark', 0, .011, bz, 1.2, .022, .14); });
+        [-.52, 0, .52].forEach(function(bx){ [-.42, 0, .42].forEach(function(bz){
+          P('woodDark', bx, .072, bz, .13, .1, .13); }); });      /* 9 blocks */
+        [-.425, -.215, 0, .215, .425].forEach(function(dz, di){
+          P(di % 2 ? 'woodDark' : 'wood', 0, .133, dz, 1.2, .022, .145); });
+        [-.52, 0, .52].forEach(function(bx){ [-.425, 0, .425].forEach(function(dz){
+          P('blackC', bx, .146, dz, .016, .006, .016); }); });    /* nails */
+        var baseY = .144, layers = variant % 2 ? 3 : 2;
+        for (var li = 0; li < layers; li++){
+          var lh = .42 - li * .04, shrink = li * .07;
+          [-1, 1].forEach(function(sx2){ [-1, 1].forEach(function(sz2){
+            if (li === 2 && sx2 > 0 && sz2 > 0) return;
+            fLoad(x, z, ry, sx2 * (.29 - shrink * .4), baseY + li * .43, sz2 * .245,
+              .56 - shrink, lh, .47 - shrink * .6, (li === 1 && sx2 < 0) ? 'tote' : 'card');
+          }); });
+        }
+        var topY = baseY + layers * .43;
+        [-.55, .55].forEach(function(cx){ [-.46, .46].forEach(function(cz){
+          P('cardboard', cx, (baseY + topY) / 2, cz, .05, topY - baseY, .05); }); });
+        [-.3, .3].forEach(function(sx2){                          /* strap bands */
+          P('black', sx2, (baseY + topY) / 2, .485, .035, topY - baseY, .012);
+          P('black', sx2, (baseY + topY) / 2, -.485, .035, topY - baseY, .012);
+          P('black', sx2, topY + .006, 0, .035, .012, .98);
+        });
+        if (variant === 1) fLoad(x, z, ry, .1, topY + .01, -.05, .5, .3, .42, 'crate');
+      }
+      /* --- steel drum: Ø.58 x .88, ribs, chimes, lid, bungs, label --- */
+      function drum8(x, z, kind){
+        furn.drums++;
+        var ry = Math.atan2(-x, 8.5 - z);
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, .85, .85);
+        P(kind + 'DrumC', 0, .44, 0, .58, .88, .58);
+        [.30, .58].forEach(function(ryy2){
+          P(kind + 'RibT', 0, ryy2, 0, .595, .595, .595, Math.PI / 2, 0, 0); });
+        P(kind + 'RibT', 0, .865, 0, .585, .585, .585, Math.PI / 2, 0, 0);   /* top chime */
+        P(kind + 'RibT', 0, .03, 0, .585, .585, .585, Math.PI / 2, 0, 0);    /* bottom chime */
+        P('galvC', 0, .878, 0, .54, .018, .54);                   /* lid */
+        P('stainlessC', .16, .895, .10, .07, .025, .07);          /* bung caps */
+        P('stainlessC', -.17, .892, -.08, .05, .02, .05);
+        fLabel(x, z, ry, 0, .44, .296, .27, .17);
+      }
+      /* --- safety fence: mesh panels, posts, base plates, orange rails --- */
+      function fenceSeg(x, z, len, ry){
+        furn.fenceSegments++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        P('orange', 0, 1.12, 0, len, .055, .055);
+        P('charcoal', 0, .16, 0, len, .045, .045);
+        var tex = meshTexBase.clone(); tex.needsUpdate = true;
+        tex.repeat.set(Math.round(len / .2), 4.5);
+        var mesh = new THREE.Mesh(new THREE.PlaneGeometry(len, .9),
+          new THREE.MeshStandardMaterial({ map:tex, transparent:true, alphaTest:.35,
+            side:THREE.DoubleSide, roughness:.6, metalness:.5 }));
+        mesh.position.set(x, .64, z); mesh.rotation.y = ry; lobbyRoot.add(mesh);
+        var n = Math.max(2, Math.round(len / 1.4));
+        for (var i = 0; i <= n; i++){
+          var px = -len / 2 + (len / n) * i;
+          P('charcoal', px, .60, 0, .06, 1.2, .06);
+          P('galv', px, .015, 0, .18, .03, .18);
+          P('stainlessC', px + .055, .04, .055, .026, .028, .026);
+          P('stainlessC', px - .055, .04, -.055, .026, .028, .026);
+          P('orange', px, 1.215, 0, .075, .03, .075);
+        }
+      }
+      /* --- flow status pedestal under the animated board --- */
+      function flowPedestal8(x, z, ry){
+        furn.flowPedestals++;
+        function P(k, lx, ly, lz, sx, sy, sz, rx, ryy, rz){ fPush(k, x, z, ry, lx, ly, lz, sx, sy, sz, rx, ryy, rz); }
+        fAO(x, z, ry, .95, .8);
+        P('charcoal', 0, .035, 0, .62, .07, .5);
+        P('charcoal2', 0, .55, -.03, .44, .96, .34);
+        P('greyPowder', 0, .55, .15, .36, .8, .025);
+        for (var vi = 0; vi < 4; vi++) P('black', 0, .28 + vi * .055, .166, .24, .022, .01);
+        P('stainlessC', .13, .78, .17, .032, .028, .032, Math.PI / 2, 0, 0);
+        P('orange', 0, 1.0, .15, .44, .035, .03);
+        [-.24, .24].forEach(function(ux){ P('charcoal', ux, 1.18, -.06, .055, .34, .055); });
+        P('black', 0, 1.48, -.075, 1.44, .88, .05);               /* board bezel shell */
+      }
+      function fFlush(){
+        var unitBoxF = new THREE.BoxGeometry(1, 1, 1);
+        var unitCylF = new THREE.CylinderGeometry(.5, .5, 1, 20);
+        var unitPlaneF = new THREE.PlaneGeometry(1, 1);
+        var unitTorusF = new THREE.TorusGeometry(.5, .028, 8, 36);
+        var aoMatF = new THREE.MeshBasicMaterial({ map:radialTex, color:0x000000,
+          transparent:true, opacity:.42, depthWrite:false, fog:false });
+        var defs = {};
+        Object.keys(FM).forEach(function(k){ defs[k] = [unitBoxF, FM[k]]; });
+        ['charcoal', 'orange', 'stainless', 'galv', 'rubber', 'black', 'yellow'].forEach(function(k){
+          defs[k + 'C'] = [unitCylF, FM[k]]; });
+        defs.greenBtnC = [unitCylF, FM.greenBtn];
+        defs.redBtnC = [unitCylF, FM.redBtn];
+        Object.keys(drumMats).forEach(function(k){
+          defs[k + 'DrumC'] = [unitCylF, drumMats[k]];
+          defs[k + 'RibT'] = [unitTorusF, drumMats[k]];
+        });
+        defs.labelP = [unitPlaneF, RM.label];
+        defs.aoP = [unitPlaneF, aoMatF];
+        var mtx = new THREE.Matrix4(), v = new THREE.Vector3(), s = new THREE.Vector3();
+        Object.keys(fLists).forEach(function(key){
+          var list = fLists[key]; if (!list.length || !defs[key]) return;
+          var im = new THREE.InstancedMesh(defs[key][0], defs[key][1], list.length);
+          list.forEach(function(t, i){
+            v.set(t.p[0], t.p[1], t.p[2]); s.set(t.s[0], t.s[1], t.s[2]);
+            mtx.compose(v, t.q, s); im.setMatrixAt(i, mtx);
+          });
+          im.instanceMatrix.needsUpdate = true;
+          if (key === 'aoP') im.renderOrder = 1;
+          lobbyRoot.add(im);
+          furn.instances += list.length; furn.instancedMeshes++;
+        });
+      }
 
       /* lights (u7): same 6 real point lights as u6 (5 warm ~3500K +
          1 cool fill), hemisphere/ambient lowered; softness comes from
@@ -6144,93 +6592,34 @@
       beacon = new THREE.Mesh(new THREE.SphereGeometry(.085, 16, 12),
         new THREE.MeshBasicMaterial({ color:0xff8c1a, toneMapped:false, fog:false }));
       beacon.scale.y = 1.25; beacon.position.set(0, 4.36, -2); lobbyRoot.add(beacon);
-      /* flow status pedestal board (animated) */
-      B(.45, .95, .38, M.machine, 2.75, .47, 3.75, -.4);
+      /* flow status pedestal board (animated) — u8 detailed pedestal */
+      flowPedestal8(2.75, 3.75, -.4);
       flowBoard = uBoard(lobbyRoot, 1.35, .78, 2.75, 1.48, 3.7, -.4);
-      /* safety fence around island, gap at south entry */
-      var posts = [];
-      for (var fx = -5.6; fx <= 5.6; fx += 1.4){ posts.push([fx, .55, -7.1]); if (Math.abs(fx) > 1.2) posts.push([fx, .55, 3.3]); }
-      for (var fz = -5.7; fz <= 3.3; fz += 1.5){ posts.push([-5.6, .55, fz]); posts.push([5.6, .55, fz]); }
-      inst(new THREE.CylinderGeometry(.045, .045, 1.1, 8), UMAT.steel, posts);
-      [.55, 1.05].forEach(function(fy){
-        B(11.2, .06, .06, M.accent, 0, fy, -7.1);
-        B(4.4, .06, .06, M.accent, -3.4, fy, 3.3);
-        B(4.4, .06, .06, M.accent, 3.4, fy, 3.3);
-        B(.06, .06, 10.4, M.accent, -5.6, fy, -1.9);
-        B(.06, .06, 10.4, M.accent, 5.6, fy, -1.9);
-      });
+      /* safety fence around island, gap at south entry (u8 mesh panels) */
+      fenceSeg(0, -7.1, 11.2, 0);
+      fenceSeg(-3.4, 3.3, 4.4, 0); fenceSeg(3.4, 3.3, 4.4, 0);
+      fenceSeg(-5.6, -1.9, 10.4, Math.PI / 2); fenceSeg(5.6, -1.9, 10.4, Math.PI / 2);
       plane(11.4, .5, M.hazard, 0, .03, 3.62, -Math.PI / 2, 0);
       plane(11.4, .5, M.hazard, 0, .03, -7.42, -Math.PI / 2, 0);
 
-      /* ---------- racks, machines, props (sides/background) ---------- */
-      var crateList = [], crate2List = [];
-      function rack(x, z, ry){
-        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
-        [-1.9, 1.9].forEach(function(ux){ B(.16, 3.4, .9, M.column, ux, 1.7, 0, 0, g); });
-        [.35, 1.45, 2.55].forEach(function(sy){
-          B(4.0, .12, .95, M.beam, 0, sy, 0, 0, g);
-          for (var ci = 0; ci < 4; ci++){
-            if (rnd() < .18) continue;
-            var cs = .62 + rnd() * .25;
-            var wp = new THREE.Vector3(-1.45 + ci * .97, sy + .06 + cs / 2, (rnd() - .5) * .12);
-            wp.applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); wp.x += x; wp.z += z;
-            (rnd() < .55 ? crateList : crate2List).push([wp.x, wp.y, wp.z, ry + (rnd() - .5) * .08, cs, cs, cs]);
-          }
-        });
-        B(4.0, .14, .95, M.accent, 0, 3.42, 0, 0, g);
-        return g;
-      }
-      rack(-7.1, -1.2, Math.PI / 2); rack(7.1, -1.2, -Math.PI / 2);
-      rack(-14.9, -8.6, Math.PI / 2); rack(14.9, -8.6, -Math.PI / 2);
-      rack(-14.9, 8.8, Math.PI / 2); rack(14.9, 8.8, -Math.PI / 2);
-      rack(-11.5, -12.1, 0); rack(11.5, -12.1, 0);
-      inst(new THREE.BoxGeometry(1, 1, 1), M.crate, crateList);
-      inst(new THREE.BoxGeometry(1, 1, 1), M.crate2, crate2List);
-      function machineCab(x, z, ry, title, accent, mat){
-        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
-        B(1.7, 2.3, .85, mat || M.machine, 0, 1.15, 0, 0, g);
-        B(1.78, .14, .92, M.accent, 0, 2.37, 0, 0, g);
-        plane(1.25, .94, new THREE.MeshBasicMaterial({ map:screenTex(title, accent), toneMapped:false, fog:false }),
-          0, 1.62, .44, 0, 0, g);
-        for (var bi = 0; bi < 4; bi++)
-          cyl(.055, .055, .06, bi === 0 ? M.accent : UMAT.steel, -.45 + bi * .3, .82, .45, g, 10)
-            .rotation.x = Math.PI / 2;
-        B(1.3, .5, .06, UMAT.dark, 0, .38, .44, 0, g);
-        return g;
-      }
-      machineCab(-5.9, -12.25, 0, 'OEE · LINE 1', '#FF6E14');
-      machineCab(5.9, -12.25, 0, 'TAKT · 79.2s', '#2e7d46', M.machine2);
-      machineCab(-15.35, -3.4, Math.PI / 2, 'ANDON', '#93291a');
-      machineCab(15.35, -3.4, -Math.PI / 2, 'QUALITY', '#33566e', M.machine2);
-      machineCab(-15.35, 6.2, Math.PI / 2, 'SMED', '#FF6E14', M.machine2);
-      machineCab(15.35, 6.2, -Math.PI / 2, 'FLOW', '#2e7d46');
-      function toolCab(x, z, ry){
-        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
-        B(1.15, 1.5, .6, M.cabinet, 0, .82, 0, 0, g);
-        for (var di = 0; di < 5; di++){
-          B(.95, .2, .04, UMAT.dark, 0, .32 + di * .27, .31, 0, g);
-          B(.4, .045, .05, UMAT.steel, 0, .32 + di * .27, .34, 0, g);
-        }
-        B(.8, .3, .5, UMAT.steel, 0, 1.72, 0, 0, g);
-        return g;
-      }
-      toolCab(-6.6, 6.9, .5); toolCab(6.6, 6.9, -.5);
-      toolCab(-13.8, -11.9, 0); toolCab(13.8, -11.9, 0);
-      function palletStack(x, z, ry){
-        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
-        for (var si = 0; si < 5; si++) B(1.25, .05, .16, M.pallet, 0, .14, -.52 + si * .26, 0, g);
-        B(1.05, .62, 1.05, M.crate, 0, .48, 0, .04, g);
-        B(.9, .55, .9, M.crate2, .05, 1.07, -.03, -.06, g);
-        B(.68, .45, .68, M.crate, -.04, 1.57, .04, .1, g);
-        return g;
-      }
-      palletStack(-13.6, 11.3, .3); palletStack(13.6, 11.3, -.3);
-      palletStack(-13.9, -5.9, .15); palletStack(13.9, -5.9, -.15);
-      [[-14.6, 4.6], [-13.9, 4.1], [14.6, 4.6], [13.9, 4.1], [-7.9, -11.9], [7.9, -11.9]]
-      .forEach(function(bp, i){
-        cyl(.34, .34, .95, i % 2 ? M.barrel2 : M.barrel, bp[0], .48, bp[1], lobbyRoot, 18);
-        cyl(.355, .355, .07, UMAT.steel, bp[0], .78, bp[1], lobbyRoot, 18);
-      });
+      /* ---------- racks, machines, props (u8 furniture realism) ---------- */
+      rack8(-7.1, -1.2, Math.PI / 2); rack8(7.1, -1.2, -Math.PI / 2);
+      rack8(-14.9, -8.6, Math.PI / 2); rack8(14.9, -8.6, -Math.PI / 2);
+      rack8(-14.9, 8.8, Math.PI / 2); rack8(14.9, 8.8, -Math.PI / 2);
+      rack8(-11.5, -12.1, 0); rack8(11.5, -12.1, 0);
+      machineCab8(-5.9, -12.25, 0, 'OEE · LINE 1', '#FF6E14', 'blue');
+      machineCab8(5.9, -12.25, 0, 'TAKT · 79.2s', '#2e7d46', 'teal');
+      machineCab8(-15.35, -3.4, Math.PI / 2, 'ANDON', '#93291a', 'charcoal');
+      machineCab8(15.35, -3.4, -Math.PI / 2, 'QUALITY', '#33566e', 'teal');
+      machineCab8(-15.35, 6.2, Math.PI / 2, 'SMED', '#FF6E14', 'teal');
+      machineCab8(15.35, 6.2, -Math.PI / 2, 'FLOW', '#2e7d46', 'blue');
+      toolCab8(-6.6, 6.9, .5); toolCab8(6.6, 6.9, -.5);
+      toolCab8(-13.8, -11.9, 0); toolCab8(13.8, -11.9, 0);
+      palletStack8(-13.6, 11.3, .3, 0); palletStack8(13.6, 11.3, -.3, 1);
+      palletStack8(-13.9, -5.9, .15, 2); palletStack8(13.9, -5.9, -.15, 3);
+      [[-14.6, 4.6, 'blue'], [-13.9, 4.1, 'rust'], [14.6, 4.6, 'grey'],
+       [13.9, 4.1, 'blue'], [-7.9, -11.9, 'rust'], [7.9, -11.9, 'blue']]
+      .forEach(function(bp){ drum8(bp[0], bp[1], bp[2]); });
       /* realistic generated plant cutouts (u6): three species, crossed
          planes for volume, grounded planter + contact shadow */
       var plantSpecies = {
@@ -6308,14 +6697,7 @@
       plant('fiddle',   -4.35, 3.9, 1.70, true,  0xd8e0d2, .4);
       plant('monstera',  4.85, 4.3, 1.38, false, 0xcdd8ca, -.3);
       U._plantSway = plantSway;
-      function bench(x, z, ry){
-        var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; lobbyRoot.add(g);
-        B(2.1, .1, .55, M.pallet, 0, .52, 0, 0, g);
-        B(2.1, .42, .08, M.pallet, 0, .92, -.27, 0, g);
-        [-.9, .9].forEach(function(lx){ B(.1, .52, .5, M.beam, lx, .26, 0, 0, g); });
-        return g;
-      }
-      bench(-4.6, 6.6, .25); bench(4.6, 6.6, -.25);
+      bench8(-4.6, 6.6, .25); bench8(4.6, 6.6, -.25);
       /* wall fans (animated) */
       [-11.5, 11.5].forEach(function(fx){
         var g = new THREE.Group(); g.position.set(fx, 4.15, -12.7); lobbyRoot.add(g);
@@ -6342,16 +6724,9 @@
       });
       uSign(lobbyRoot, 'IEShowDown.com', 0, 1.32, 12.62, 2.6, Math.PI, 50);
 
-      /* info kiosk near spawn (off the centre path) */
-      var kiosk = new THREE.Group(); kiosk.position.set(-4.5, 0, 6.5); kiosk.rotation.y = .65; lobbyRoot.add(kiosk);
-      B(.7, 1.1, .28, M.machine, 0, .55, 0, 0, kiosk);
-      var kBoard = uBoard(kiosk, 1.28, .84, 0, 1.68, .05, 0);
-      kBoard.draw([
-        { text:'IE SHOWDOWN VR', size:52, bold:true, color:'#FF6E14', gap:66 },
-        { text:'Quiz · Academy 124 · Podcast', size:40, gap:54 },
-        { text:'Simulator · 360 Factory', size:40, gap:54 },
-        { text:'Pick a portal. Podcast keeps playing.', size:36, color:'#CFC8BC', maxLines:2 }
-      ]);
+      /* info kiosk near spawn, clear of bench/plant/walkway (u8) */
+      kiosk8(-2.75, 7.55, 1.0);
+      fFlush();
 
       /* ---------- themed portal facades (positions/hitboxes = u1) ---------- */
       var portals = [
