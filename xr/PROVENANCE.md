@@ -1,4 +1,8 @@
-# IE Showdown VR — asset provenance (u9 draft)
+# IE Showdown VR — asset provenance (u10b-opener)
+
+U10b is a brightness-only parameter pass on u10-opener: **no new
+assets** were added, removed, or regenerated. Everything below
+applies unchanged.
 
 Scope: the image assets embedded in the VR pages, plus the libraries and
 media they load. Every entry below states the tool, date, and prompt or
@@ -40,8 +44,14 @@ are the generation-sidecar / output timestamps recorded at build time.
   Embedded in the page as a data URI; no separate image file is served.
 - **Status:** AI-generated likeness of Arturo from his own supplied
   references. Public use of the likeness is Arturo's decision.
+- **u10-opener reuse (P2-6):** the same existing avatar WebP is also
+  shown on a lit framed monitor/stand at the board's left in the
+  Academy opener during the "I'm Arturo" lines (14.6–21.173 s), in
+  both opener copies (`xr/index.html` now embeds the asset twice:
+  lobby host + opener monitor; `xr/academy-opener/index.html` once).
+  No new generation; upper-body crop via texture repeat/offset only.
 
-## 2. Lobby houseplant cutouts (fiddle-leaf, monstera, snake plant)
+## 2. Lobby houseplant cutouts — REMOVED in u10-opener
 
 - **What:** three potted-houseplant cutouts (fiddle-leaf fig 427×1024,
   monstera 752×951, snake plant 351×1024, all WebP), placed eight times
@@ -68,7 +78,12 @@ are the generation-sidecar / output timestamps recorded at build time.
   (quality 82) with a local Python/Pillow script. Embedded in the page
   as data URIs.
 - **Status:** AI-generated houseplants. These are not photos of any real
-  plant or factory.
+  plant or factory. **Removed in u10-opener (P2-7):** the three cutouts
+  and their placement/sway code were deleted from `xr/index.html` and
+  replaced at the same 8 placements with generic procedural props
+  (bollard-crate, drum, tool-cabinet, pallet-crates) built in code —
+  no image generator, prompt, or seed. This section is kept as the
+  historical record of the removed assets.
 
 ## 3. Castings hall backdrop image
 
@@ -151,6 +166,14 @@ are the generation-sidecar / output timestamps recorded at build time.
   benches, racks, portals, boards, signs, and HUD are built in code
   (boxes, planes, and canvas-drawn textures). No third-party models or
   textures.
+- **u10-opener procedural additions** — floor/wall/ceiling tiles,
+  floor roughness tile, grime/oil overlay, expansion joints, south
+  wall, ribbed roller door, pallet-racking silhouettes, high-bay
+  fixtures, procedural factory PMREM environment, generic lobby
+  props, avatar monitor stand/frame, and the `?debug` panel are all
+  code-generated canvas textures and geometry (seeded only by
+  `Math.random()` speckle at runtime). No external generator, prompt,
+  seed, or license applies.
 - **Academy lesson videos** — the real lesson MP4s streamed live from
   ieshowdown.com (`https://ieshowdown.com/academy/videos/…`), 124
   lessons. Not copied into the VR pages.
@@ -166,7 +189,7 @@ are the generation-sidecar / output timestamps recorded at build time.
 | Asset | Gap |
 |---|---|
 | Avatar cutout | Model/seed/settings not exposed by the tool (NOT RECORDED) |
-| Plant cutouts | Model/seed/settings not exposed by the tool (NOT RECORDED) |
+| Plant cutouts (removed in u10) | Model/seed/settings not exposed by the tool (NOT RECORDED) |
 | Castings hall backdrop | Tool, date, prompt, and source all NOT RECORDED / UNVERIFIED |
 | Opener frames | Model/seed/settings NOT RECORDED; one reused still's original prompt NOT RECORDED; per-frame dates NOT RECORDED |
 | Opener narration voice | UNVERIFIED |
