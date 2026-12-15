@@ -1,8 +1,10 @@
-# IE Showdown VR — asset provenance (u10b-opener)
+# IE Showdown VR — asset provenance (u10c-opener)
 
-U10b is a brightness-only parameter pass on u10-opener: **no new
-assets** were added, removed, or regenerated. Everything below
-applies unchanged.
+U10c is a rack-realism pass on u10b-opener: the only new assets are
+procedural canvas textures and box geometry generated in code for
+the pallet racking (see the u10c bullet in section 5). No external
+assets were added, removed, or regenerated; everything else below
+applies unchanged. (U10b itself was a brightness-only pass.)
 
 Scope: the image assets embedded in the VR pages, plus the libraries and
 media they load. Every entry below states the tool, date, and prompt or
@@ -174,6 +176,14 @@ are the generation-sidecar / output timestamps recorded at build time.
   code-generated canvas textures and geometry (seeded only by
   `Math.random()` speckle at runtime). No external generator, prompt,
   seed, or license applies.
+- **u10c-opener rack system** — perforated-upright, beam-paint,
+  carton-kraft, stretch-wrap and pallet-wood canvas textures plus
+  all rack/pallet/load geometry are code-generated in the opener
+  pages (seeded PRNG speckle/scuffs at runtime). Original generic
+  industrial forms; no company shapes, logos, text, external
+  generator, prompt, seed, or license applies. Lobby rack detail
+  (perforation insets, connectors, clips, spacers, capacity label)
+  is instanced boxes in the existing lobby furniture system.
 - **Academy lesson videos** — the real lesson MP4s streamed live from
   ieshowdown.com (`https://ieshowdown.com/academy/videos/…`), 124
   lessons. Not copied into the VR pages.
