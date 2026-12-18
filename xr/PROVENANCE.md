@@ -1,10 +1,13 @@
-# IE Showdown VR — asset provenance (u10c-opener)
+# IE Showdown VR — asset provenance (u10e-opener)
 
-U10c is a rack-realism pass on u10b-opener: the only new assets are
-procedural canvas textures and box geometry generated in code for
-the pallet racking (see the u10c bullet in section 5). No external
-assets were added, removed, or regenerated; everything else below
-applies unchanged. (U10b itself was a brightness-only pass.)
+U10e is a castings-pile pass on u10d-opener, scoped to the pile
+before Station 3: the only new assets are five original procedural
+die-cast part archetypes and one procedural PBR atlas (colour +
+packed ORM + bump) generated in code (see the u10e bullet in
+section 5). No external assets were added, removed, or regenerated,
+and no media generator was used; everything else below applies
+unchanged. (U10d was the rack/pallet/carton texture pass on
+u10c-opener, itself the rack-geometry pass on u10b-opener.)
 
 Scope: the image assets embedded in the VR pages, plus the libraries and
 media they load. Every entry below states the tool, date, and prompt or
@@ -184,6 +187,31 @@ are the generation-sidecar / output timestamps recorded at build time.
   generator, prompt, seed, or license applies. Lobby rack detail
   (perforation insets, connectors, clips, spacers, capacity label)
   is instanced boxes in the existing lobby furniture system.
+- **u10d-opener rack textures** — seven procedural PBR-ish sets
+  generated at load in the opener pages (seeded PRNG + tileable
+  value noise): blue upright paint 256x512, orange beam paint
+  512x128, galvanised steel 256x256, pallet wood 512x256, carton
+  kraft 512x512, stretch wrap 512x512, and a 1024x512 plastic
+  atlas (ribbed tote, dark lid, printed label, packing tape). Each
+  set is an sRGB colour canvas + packed ORM data canvas
+  (R=AO, G=roughness, B=metalness, NoColorSpace) + bump canvas
+  (NoColorSpace). Original generic industrial surfaces; labels
+  carry clean bars, a barcode and handling arrows only — no
+  company shapes, logos, readable fake text, external generator,
+  prompt, seed, or license applies.
+- **u10e-opener castings pile** — five original procedural
+  die-cast aluminium archetypes (flanged housing, ribbed cover,
+  toothed ring flange, gusseted L-bracket, ported manifold block)
+  built from extruded/lathe/box/cylinder geometry in the opener
+  pages, merged per archetype and instanced (360 parts, five draw
+  calls), plus one 512px procedural PBR atlas generated at load
+  (sRGB colour + packed ORM data + bump, NoColorSpace for data;
+  cast / machined / dark-recess / oxidised zones addressed by
+  per-component UVs and vertex colours; seeded PRNG speckle, pits,
+  brushed machining lines and oxidation blotches). Generic
+  industrial forms only — no company or vehicle shapes, logos,
+  readable text, external generator, prompt, seed, or license
+  applies.
 - **Academy lesson videos** — the real lesson MP4s streamed live from
   ieshowdown.com (`https://ieshowdown.com/academy/videos/…`), 124
   lessons. Not copied into the VR pages.
