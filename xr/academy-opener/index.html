@@ -192,7 +192,7 @@
           <button id="btnStartVR" class="cbtn" type="button">Enter VR</button>
                   </div>
         <div id="startStatus" role="status">Audio loading…</div>
-        <p class="note">Build 2026.12.18-u12 · On Quest, tap the big Enter VR button — it starts the audio inside this tap, then opens the headset view.
+        <p class="note">Build 2026.12.18-u13 · On Quest, tap the big Enter VR button — it starts the audio inside this tap, then opens the headset view.
           In VR the console sits lower-left and captions lower-right, so the screens never cover each other.</p>
       </div>
     </div>
@@ -322,7 +322,7 @@
       setInterval(function(){
         var info = renderer.info && renderer.info.render ? renderer.info.render : {};
         var zone = window.__U ? window.__U.zone : 'opener';
-        el.textContent = 'Build 2026.12.18-u12\nzone: ' + zone +
+        el.textContent = 'Build 2026.12.18-u13\nzone: ' + zone +
           '\npresenting: ' + !!renderer.xr.isPresenting +
           '\ndraw calls: ' + info.calls + '\ntriangles: ' + info.triangles +
           '\nfps (XR loop): ' + (window.__u10DebugStats ? Math.round(window.__u10DebugStats.fps) : fps) +
@@ -377,7 +377,7 @@
     camera.position.set(0, 1.6, 0);
     pitchG.add(camera); alignG.add(pitchG); faceG.add(alignG); player.add(faceG);
     pitchG.rotation.x = -0.06;   /* home framing: conveyor centre, poster row above */
-    player.position.set(0, 0, 5.4);
+    player.position.set(0, 0, 10.4); /* u13: spawn moved way back (was 5.4) */
     scene.add(player);   /* camera stays inside the rig — never add it to the scene directly */
 
     /* ---------------- canvas texture helpers ---------------- */
@@ -1681,8 +1681,8 @@
         var src = p[0], x = p[1], cy = p[2];
         var state = { src: src, x: x, y: cy, z: FACE_Z, size: PW, height: PH, headlineOnly: true,
                       loaded: false, error: false,
-                      spawnAzimuthDeg: Math.round(Math.atan2(x, 5.4 - FACE_Z) * 1800 / Math.PI) / 10,
-                      spawnElevationDeg: Math.round(Math.atan2(cy - 1.6, 5.4 - FACE_Z) * 1800 / Math.PI) / 10 };
+                      spawnAzimuthDeg: Math.round(Math.atan2(x, 10.4 - FACE_Z) /* u13 spawn */ * 1800 / Math.PI) / 10,
+                      spawnElevationDeg: Math.round(Math.atan2(cy - 1.6, 10.4 - FACE_Z) /* u13 spawn */ * 1800 / Math.PI) / 10 };
         memePosterState.push(state);
         var g = new THREE.Group(); g.position.set(x, cy, 0); scene.add(g);
         var halo = new THREE.Mesh(haloGeo, haloMat);
@@ -4487,6 +4487,7 @@
       consoleHidden = !!h;
       consoleG.visible = !consoleHidden;
       showTabG.visible = consoleHidden;
+      showTabG.scale.setScalar(consoleG.scale.x * 0.62);   /* u13: collapsed tab is a small pill, not a second panel */
       showTabG.position.copy(consoleG.position);
       orientConsole(); syncConsoleState();
     }
@@ -4657,7 +4658,7 @@
       x.strokeStyle = "#FF6E14"; x.lineWidth = 4; x.strokeRect(2, 2, 508, 252);
       x.fillStyle = "#F2EDE7"; x.font = "700 30px monospace"; x.textAlign = "left"; x.textBaseline = "top";
       var lines = [
-        "2026.12.18-u12",
+        "2026.12.18-u13",
         "fps " + Math.round(debugStats.fps) + "  worst " + Math.round(debugStats.worstMs) + "ms/2s",
         "calls " + info.calls + "  tris " + Math.round(info.triangles / 1000) + "k",
         "programs " + ((renderer.info.programs || []).length),
@@ -4753,8 +4754,8 @@
 
     /* ---------------- teleport pads ---------------- */
     var VIEWS = {
-      home:       { pos: [0, 5.4],    look: [0, -2],     label: "HOME" },
-      homeVR:     { pos: [0, 4.0],    look: [0, -2],     label: "HOME VR" }, /* u10 P1-8 */
+      home:       { pos: [0, 10.4],   look: [0, -2],     label: "HOME" }, /* u13: way back */
+      homeVR:     { pos: [0, 10.4],   look: [0, -2],     label: "HOME VR" }, /* u13: way back, was 4.0 */
       queue:      { pos: [-6.9, 3.9], look: [-8.4, 0.5], label: "QUEUE" },
       bottleneck: { pos: [2.3, 4.1],  look: [1.6, -1.2], label: "BOTTLENECK" },
       stopwatch:  { pos: [6.4, 5.3],  look: [8.8, 3.2],  label: "STOPWATCH" },
@@ -5030,7 +5031,7 @@
                                 left Replay/finished stuck on screen */
 
     /* ============================================================ u11 slice
-       2026.12.18-u12 — ONE spawn-view realism slice (LOCAL ONLY).
+       2026.12.18-u13 — ONE spawn-view realism slice (LOCAL ONLY).
        Iteration 2 (after headless screenshot review of iteration 1):
        the v1 floor overlay plane washed the whole frame out (mean luma
        53.6 -> 94.9) once the u9 pass merged it — multiply blending does
@@ -5290,13 +5291,13 @@
 
       /* window.__opener is created a few lines AFTER this block, so the
          marker lives on its own global. */
-      window.__u11 = { tag: "2026.12.18-u12", depthPanels: 4, shafts: 0, bollards: 8,
+      window.__u11 = { tag: "2026.12.18-u13", depthPanels: 4, shafts: 0, bollards: 8,
                        grimePainted: grimePainted, iteration: 3 };
     })();
 
 
     /* ============================================================ u12 pass
-       2026.12.18-u12 — pile gate fix + machines + ceiling + rollout
+       2026.12.18-u13 — pile gate fix + machines + ceiling + rollout
        (LOCAL ONLY). Boss on the u11 spawn shot: "there is no pile,
        looks like parts on the floor only." Root cause found in the
        u10e data: at t=0 only 58 of 360 parts are visible and the
@@ -5524,10 +5525,100 @@
         bs.position.set(bp[0], 0.035, bp[1]); scene.add(bs);
       });
 
-      window.__u12 = { tag: "2026.12.18-u12", pileReprofiled: (typeof pileItems !== 'undefined' ? pileItems.length : 0),
+      window.__u12 = { tag: "2026.12.18-u13", pileReprofiled: (typeof pileItems !== 'undefined' ? pileItems.length : 0),
                        hopper: true, moundCore: true, trusses: 5, glowDiscs: 12,
                        housingsPainted: (typeof doneHousings !== 'undefined' ? doneHousings.length : 0),
                        beltPainted: true };
+    })();
+
+    /* ============================================================ u13 pass
+       2026.12.18-u13 — menu hidden by default + spawn way back +
+       wrist-watch remount (LOCAL ONLY).
+       Boss's first Quest 3 headset check of u12:
+       (1) "the drug menu it's on half of the space" — the DRAG TO
+           MOVE console. In VR trim (scale 0.96 at CONSOLE_HOME_VR,
+           ~1.80 m from the eye) the panel is 1.29 m wide x ~0.86 m
+           tall incl. handle and LOBBY row: ~39 deg wide x ~27 deg
+           tall of view, parked lower-left in front of the line.
+           FIX: the console now starts HIDDEN (here + on session
+           start). What remains is the collapsed SHOW tab, shrunk to
+           0.62x (see setConsoleHidden), ~12 deg wide — one ray tap
+           (or gaze dwell, or the flat Hide/Show button) brings the
+           full console back with every control intact, HIDE
+           collapses it again.
+       (2) Spawn moved WAY BACK: home / homeVR (0, 5.4) -> (0, 10.4).
+           South wall is at z=12, so the rig stands 1.6 m clear of
+           it. The full line (stations span x -8.8..+8.8 at z~-1.5)
+           now subtends ~71 deg wide from spawn instead of ~104 deg,
+           inside one Quest view. Board distance 12.6 m -> 17.6 m:
+           board headlines shrink ~29% in angular size — an accepted
+           tradeoff (see CHANGES-u13); the VR caption band is
+           head-locked, so caption legibility is unchanged.
+       (3) Wrist watches remounted on the controllers — see the
+           updateWatchAttachments source edit: grip-space position
+           (0, 0.058, 0.105) rotX -1.08 -> (±0.014 outward, 0.052,
+           0.062) rotX -1.20 with mirrored yaw/roll per hand, so the
+           case sits on top of the wrist just behind the controller
+           shell, face flat on the wrist top, top of the face toward
+           the fingers, text upright and unmirrored on both hands.
+           Hand-tracking wrist-joint mount was already correct
+           (rotX -90 deg = face normal on the back of the hand) and
+           is unchanged. */
+    (function u13Pass(){
+      if (typeof setConsoleHidden === 'function') setConsoleHidden(true);
+      var boardMesh = null;
+      scene.traverse(function(o){ if (o.isMesh && o.material === boardMat) boardMesh = o; });
+      function boardVisibilityPct(){
+        if (!boardMesh) return null;
+        scene.updateMatrixWorld(true);
+        /* Mesh-only target list, rebuilt per call (the u9 merge pass
+           runs after this block): sprites/lines/points break or spam
+           Raycaster, and rig-attached meshes are not occluders. */
+        var targets = [];
+        scene.traverse(function(o){
+          if (!o.isMesh || !o.geometry || !o.visible) return;
+          if (o.material === hitMat || o.material === hitMatDS) return;
+          var anc = o, under = false;
+          while (anc){ if (anc === player || !anc.visible){ under = true; break; } anc = anc.parent; }
+          if (!under) targets.push(o);
+        });
+        var camPos = new THREE.Vector3(); camera.getWorldPosition(camPos);
+        var rc = new THREE.Raycaster(); rc.far = 80; rc.camera = camera;
+        var nx = 21, ny = 13, hit = 0, tot = 0;
+        for (var ix = 0; ix < nx; ix++) for (var iy = 0; iy < ny; iy++){
+          var wp = new THREE.Vector3(-2.35 + 4.7 * ix / (nx - 1),
+                                     -1.36 + 2.72 * iy / (ny - 1), 0)
+            .applyMatrix4(boardMesh.matrixWorld);
+          var dir = wp.clone().sub(camPos); var dist = dir.length(); dir.normalize();
+          rc.set(camPos, dir);
+          var hits = rc.intersectObjects(targets, false);
+          tot++;
+          if (hits.length && Math.abs(hits[0].distance - dist) < 0.3) hit++;
+          else if (window.__u13) (window.__u13.boardProbeMisses = window.__u13.boardProbeMisses || []).push({
+            gx: Math.round(wp.x * 100) / 100, gy: Math.round(wp.y * 100) / 100,
+            hit: hits.length ? { d: Math.round(hits[0].distance * 100) / 100, want: Math.round(dist * 100) / 100,
+              geo: hits[0].object.geometry ? hits[0].object.geometry.type : "?",
+              pos: (function(p){ hits[0].object.getWorldPosition(p); return [Math.round(p.x*10)/10, Math.round(p.y*10)/10, Math.round(p.z*10)/10]; })(new THREE.Vector3()) } : null });
+        }
+        return Math.round(1000 * hit / tot) / 10;
+      }
+      window.__u13 = {
+        tag: "2026.12.18-u13",
+        consoleHiddenByDefault: (typeof consoleHidden !== 'undefined') ? !!consoleHidden : null,
+        spawn: { pos: [0, 10.4], oldPos: [0, 5.4], boardDistM: 17.6, oldBoardDistM: 12.6,
+                 lineWidthDeg: 71, oldLineWidthDeg: 104 },
+        consoleAngular: { beforeDeg: [39.3, 27.2], tabDeg: [12.2, 13.1] },
+        watchMount: {
+          controller: { posGrip: "x outward 0.014, y 0.052, z 0.062",
+                        rotDeg: { x: -68.8, y: "left +5.7 / right -5.7", z: "left +4.6 / right -4.6" },
+                        oldPosGrip: "x 0, y 0.058, z 0.105", oldRotDeg: { x: -61.9, y: 0, z: 0 } },
+          hand: "unchanged (wrist joint, rotX -90 deg)"
+        },
+        boardMeshFound: !!boardMesh,
+        boardVisibilityPct: boardVisibilityPct,
+        watches: { left: (typeof watchL !== 'undefined' ? watchL : null),
+                   right: (typeof watchR !== 'undefined' ? watchR : null) }
+      };
     })();
 
     var userSeeked = false;
@@ -5552,7 +5643,7 @@
         target: [-8.4, 0.55, 1.9], pool: [-8.4, 0.04, 1.9], radius: 0.9,
         aim: [-8.4, 0.04, 1.9], coneEnd: [-8.4, 0.04, 1.9],
         spotIntensity: 249, coneOpacity: 0.20, poolOpacity: 0.34 },
-      camera: { auto: false, subject: 'queue', pos: [0, 1.6, 5.4], yawDeg: 0, pitchDeg: -3.4 },
+      camera: { auto: false, subject: 'queue', pos: [0, 1.6, 10.4], yawDeg: 0, pitchDeg: -3.4 },
       reflectorStateAt: reflectorStateAt,
       posters: memePosterState,
       background: { panels: filmPanelState },
@@ -6135,6 +6226,7 @@
          a console the user already placed keeps its spot, re-clamped */
       consoleG.scale.setScalar(0.96); showTabG.scale.setScalar(0.96);
       placeConsole(consoleAtHome ? CONSOLE_HOME_VR.clone() : consoleG.position.clone(), true);
+      setConsoleHidden(consoleHidden);   /* u13: menu stays hidden by default in VR; SHOW tab brings it back */
       lastCue = "__none__";
       if (window.__opener && window.__opener.vr) window.__opener.vr.presenting = true;
       setVRButtons(false);   /* console + DOM buttons now read EXIT VR */
@@ -6507,8 +6599,22 @@
           } else {
             parent = slot.gripObj;
             attached = w.side + '-controller';
-            w.group.position.set(0, 0.058, 0.105);
-            w.group.rotation.set(-1.08, 0, 0);
+            /* u13 wrist remount (grip space: +Y up off the back of the
+               hand, +Z back toward the wrist, -Z the pointing axis).
+               Was (0, 0.058, 0.105) rotX -1.08: centred 10.5 cm behind
+               the grip origin — past the controller shell, floating
+               over the wrist strap, same square-on angle both hands.
+               Now: case sits just behind/above the shell on the wrist
+               top (z 0.062, y 0.052), nudged 14 mm outward so it clears
+               the shell, rotX -1.20 (face normal 0.93 up / 0.36 toward
+               the eyes; top of the face toward the fingers, text
+               upright), with mirror-image yaw/roll per hand (left
+               +0.10/+0.08, right -0.10/-0.08) angling each face
+               slightly toward the body's midline. No mirroring of the
+               face texture on either hand. */
+            w.group.position.set(w.side === 'left' ? -0.014 : 0.014, 0.052, 0.062);
+            w.group.rotation.set(-1.20, w.side === 'left' ? 0.10 : -0.10,
+                                 w.side === 'left' ? 0.08 : -0.08);
           }
           w.group.scale.setScalar(1);   /* full wrist size in VR */
         } else {
@@ -7232,7 +7338,7 @@
        Quest/software GL, and 30 Hz shadows are indistinguishable */
 
     /* u9 standalone perf shim: same merge/instancing as unified */
-    var U = window.__U = { version: '2026.12.18-u12', active: 'opener', zone: 'opener', errors: [] };
+    var U = window.__U = { version: '2026.12.18-u13', active: 'opener', zone: 'opener', errors: [] };
     var openerRoot = new THREE.Group(); openerRoot.name = 'openerRoot';
     scene.children.slice().forEach(function(k){
       if (k === player || k.isLight) return;
@@ -7245,7 +7351,7 @@
     function clampLobbyPos(){}
     U.debug = {};
     /* ============================================================
-       u9 perf/entry/locomotion module (build 2026.12.18-u12)
+       u9 perf/entry/locomotion module (build 2026.12.18-u13)
        Zone visibility, per-zone lights, static merge + sign atlas,
        conveyor-item instancing, floor teleport (trigger/pinch),
        debug/perf hooks. Visuals preserved; dynamic parts excluded
