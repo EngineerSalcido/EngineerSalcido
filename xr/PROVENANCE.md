@@ -1,4 +1,33 @@
-# IE Showdown VR — asset provenance (u10e-opener)
+# IE Showdown VR — asset provenance (u12)
+
+U12 is the pile-gate-fix + machines + ceiling + rollout pass on
+u11-slice. **No new external assets were generated, downloaded, or
+embedded for u12 — no media generator was used, so there are no new
+prompts to record.** Everything u12 adds is procedural: canvas paint
+composited into the existing belt and station-housing canvases at
+build time, and geometry built from materials already in the scene
+(scrap hopper, mound core, machine detail, ceiling trusses/duct/
+pipes/glow discs/skylights, conduit, bollards). Sections 1–6 below
+apply unchanged.
+
+---
+
+# Provenance record through u11-slice
+
+U11 is a spawn-view realism slice on u10e-opener. Its only new
+external assets are two original AI-generated factory photographs
+(section 6 below; verbatim prompts in
+`xr/assets-u11/GENERATION-MANIFEST.md`) and one locally assembled
+composite of them. Everything else the slice adds is procedural
+canvas work generated in code at build time (floor wear composited
+into the existing u10 grime canvas, painted floor markings, denser
+dust) or geometry built from materials already in the scene
+(bollards, conduit, cable tray). No other assets were added,
+removed, or regenerated; sections 1–5 below apply unchanged.
+
+---
+
+# Provenance record through u10e-opener
 
 U10e is a castings-pile pass on u10d-opener, scoped to the pile
 before Station 3: the only new assets are five original procedural
@@ -222,6 +251,31 @@ are the generation-sidecar / output timestamps recorded at build time.
 - **Lesson/quiz text** — titles, summaries, formulas, and quiz items
   embedded from IE Showdown Academy's own lesson data.
 
+## 6. U11 depth-panel photographs (2026.12.18-u11-slice)
+
+- **What:** two photoreal generic-factory photographs used as framed
+  "glazed opening" depth panels on the opener walls (back-wall pair +
+  one per side wall), plus `depth-back.jpg`, a 2048×768 composite of
+  the two assembled locally with PIL (no new generation). Embedded as
+  data URIs in both opener HTML files; sources kept in
+  `xr/assets-u11/`.
+- **Tool:** `media.image_gen` (model, version, seed, and settings were
+  not exposed by the tool and are NOT RECORDED). No negative prompt
+  field exists in the tool; none was sent. Text-to-image, no source
+  inputs.
+- **When:** generated 2026-12-18 (Pacific).
+- **Prompts (verbatim):** recorded in
+  `xr/assets-u11/GENERATION-MANIFEST.md` (assets `depth-left` and
+  `depth-right`).
+- **Content checks:** each image was visually inspected before
+  embedding — original generic factory only; no Tesla, no real plant
+  photos, no logos, no faces, no readable text (only tiny unreadable
+  HMI screen graphics in `depth-left`). Raw WebP outputs and the
+  tool's JSON sidecars are kept in `xr/assets-u11/` as sources.
+- **Downscale:** 1792×1344 WebP → 1024×768 JPEG q72 per photo
+  (`depth-left.jpg` 137,111 B; `depth-right.jpg` 142,011 B);
+  composite `depth-back.jpg` 278,532 B is the only one embedded.
+
 ## Gaps summary
 
 | Asset | Gap |
@@ -231,3 +285,4 @@ are the generation-sidecar / output timestamps recorded at build time.
 | Castings hall backdrop | Tool, date, prompt, and source all NOT RECORDED / UNVERIFIED |
 | Opener frames | Model/seed/settings NOT RECORDED; one reused still's original prompt NOT RECORDED; per-frame dates NOT RECORDED |
 | Opener narration voice | UNVERIFIED |
+| U11 depth-panel photos | Model/seed/settings not exposed by the tool (NOT RECORDED); verbatim prompts recorded in `xr/assets-u11/GENERATION-MANIFEST.md` |
